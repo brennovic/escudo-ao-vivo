@@ -72,10 +72,14 @@ footer { margin-top: 20px; color: var(--muted); font-size: 0.875rem; }
   border-color: #a4beba;
 }
 .face-pill--active {
-  background: var(--ink);
-  color: #fff;
-  border-color: var(--ink);
+  background: #08291f !important; /* Fundo verde escuro para contraste máximo */
+  color: #ffffff !important;
+  border: 1px solid #135540 !important;
   font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+.face-pill--active span {
+  color: #ffffff !important;
 }
 .face-pill__dot {
   width: 7px;
@@ -84,17 +88,18 @@ footer { margin-top: 20px; color: var(--muted); font-size: 0.875rem; }
   background: #99a8a6;
 }
 .face-pill--active .face-pill__dot {
-  background: var(--tone, #22b84b);
-  box-shadow: 0 0 5px var(--tone, #22b84b);
+  background: #25d366 !important;
+  box-shadow: 0 0 6px #25d366;
 }
 .face-pill__badge {
-  font-size: 0.65rem;
+  font-size: 0.68rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 1px 5px;
+  letter-spacing: 0.05em;
+  padding: 2px 7px;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.2);
-  color: #fff;
+  background: #198754 !important; /* Verde sólido com texto branco nítido */
+  color: #ffffff !important;
 }
 .stage__empty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: #8fa5a9; }
 .corner { position: absolute; width: 38px; height: 38px; border: 0 solid var(--tone); transition: border-color 0.3s; }

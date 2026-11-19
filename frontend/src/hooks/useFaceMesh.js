@@ -7,9 +7,9 @@ async function createLandmarker() {
   const options = {
     runningMode: "VIDEO",
     numFaces: 4,
-    minFaceDetectionConfidence: 0.35,
-    minFacePresenceConfidence: 0.35,
-    minTrackingConfidence: 0.35,
+    minFaceDetectionConfidence: 0.3,
+    minFacePresenceConfidence: 0.3,
+    minTrackingConfidence: 0.3,
   };
   try {
     return await FaceLandmarker.createFromOptions(fileset, {
@@ -226,7 +226,7 @@ export function useFaceMesh({
         prevTracks.forEach((t) => {
           if (matchedPrev.has(t.id)) return;
           const dist = Math.hypot(det.cx - t.cx, det.cy - t.cy);
-          if (dist < 0.28 && dist < bestDist) {
+          if (dist < 0.35 && dist < bestDist) {
             bestDist = dist;
             bestTrack = t;
           }
@@ -237,6 +237,8 @@ export function useFaceMesh({
           updatedTracks.push({
             ...det,
             id: bestTrack.id,
+            displayNum: bestTrack.displayNum,
+            missedFrames: 0,
             lastSeen: now,
           });
         } else {
@@ -244,8 +246,24 @@ export function useFaceMesh({
           updatedTracks.push({
             ...det,
             id: newId,
+            displayNum: newId,
+            missedFrames: 0,
             lastSeen: now,
           });
+        }
+      });
+
+      // Tolerância de perda no rastreador: segurar rostos por até 8 frames antes de descartar
+      const MAX_MISSED_FRAMES = 8;
+      prevTracks.forEach((t) => {
+        if (!matchedPrev.has(t.id)) {
+          const missed = (t.missedFrames || 0) + 1;
+          if (missed <= MAX_MISSED_FRAMES) {
+            updatedTracks.push({
+              ...t,
+              missedFrames: missed,
+            });
+          }
         }
       });
 

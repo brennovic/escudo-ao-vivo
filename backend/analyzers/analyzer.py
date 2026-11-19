@@ -386,7 +386,7 @@ def analyze_frame(msg: dict[str, Any], state: SessionState) -> dict[str, Any]:
             reasons: list[str] = []
             if status in ("warning", "deepfake"):
                 if raw_risk >= 0.50 or risk >= 0.50:
-                    reasons.append("Padrões de síntese facial detectados pela rede EfficientNet-B0")
+                    reasons.append("Padrões de síntese facial detectados pela rede ConvNeXt-Tiny")
                 if heatmap.get("regions"):
                     for r in heatmap["regions"][:3]:
                         reasons.append(f"{r['reason']} — {r['region']}")

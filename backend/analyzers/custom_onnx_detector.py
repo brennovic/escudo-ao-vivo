@@ -1,8 +1,8 @@
-"""Detector de Deepfakes Customizado via ONNX Runtime (EfficientNet-B0).
+"""Detector de Deepfakes Customizado via ONNX Runtime (ConvNeXt-Tiny).
 
-Executa inferência rápida em CPU (~50ms) usando modelo treinado no FaceForensics++ C23:
+Executa inferência rápida em CPU (~25ms) usando modelo v4 (Celeb-DF + Manjil-190k + WildDeepfake + SBI):
 - Singleton carregado uma única vez na inicialização.
-- Recorte do rosto com ~15% de margem a partir dos marcos do MediaPipe.
+- Recorte do rosto com ~30% de margem a partir dos marcos do MediaPipe.
 - Conversão BGR -> RGB, redimensionamento 224x224, normalização ImageNet e formato NCHW.
 - Inferência via onnxruntime com Softmax na saída.
 - Classe 0 = Original, Classe 1 = Fake.
@@ -27,7 +27,7 @@ IMAGENET_STD = np.array([0.229, 0.224, 0.225], dtype=np.float32).reshape(1, 1, 3
 
 
 class CustomONNXDetector:
-    """Detector singleton baseado em ONNX Runtime (EfficientNet-B0 CPU)."""
+    """Detector singleton baseado em ONNX Runtime (ConvNeXt-Tiny CPU)."""
 
     _instance: CustomONNXDetector | None = None
     _lock = threading.Lock()
@@ -173,7 +173,7 @@ class CustomONNXDetector:
 
     @staticmethod
     def preprocess_image(crop_bgr: np.ndarray) -> np.ndarray:
-        """Executa o pipeline padrão da EfficientNet-B0:
+        """Executa o pipeline padrão da ConvNeXt-Tiny / EfficientNet:
 
         - BGR -> RGB
         - Resize 224x224

@@ -1,4 +1,4 @@
-"""Testes automatizados do detector customizado ONNX (EfficientNet-B0)."""
+"""Testes automatizados do detector customizado ONNX (ConvNeXt-Tiny)."""
 import base64
 import cv2
 import numpy as np

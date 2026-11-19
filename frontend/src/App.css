@@ -26,8 +26,76 @@ footer { margin-top: 20px; color: var(--muted); font-size: 0.875rem; }
 .stage video, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .stage video { z-index: 0; }
 .stage .stage__heatmap { z-index: 1; pointer-events: none; }
-.stage .stage__mesh { z-index: 2; pointer-events: none; }
-.stage__legend { position: absolute; z-index: 3; right: 14px; bottom: 12px; padding: 3px 8px; border-radius: 4px; color: #fff; background: linear-gradient(90deg, #22b84b, #f4d32d, #ed3328); font-size: 0.7rem; text-shadow: 0 1px 2px #000; }
+.stage .stage__mesh { z-index: 2; pointer-events: auto; }
+.stage__legend { position: absolute; z-index: 3; right: 14px; bottom: 12px; padding: 3px 8px; border-radius: 4px; color: #fff; background: linear-gradient(90deg, #22b84b, #f4d32d, #ed3328); font-size: 0.7rem; text-shadow: 0 1px 2px #000; pointer-events: none; }
+
+/* Wrapper do palco e seletor de pessoas */
+.stage-wrapper { display: flex; flex-direction: column; gap: 10px; }
+
+/* Seletor de rostos quando há 2 ou mais pessoas */
+.face-selector {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 14px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+.face-selector__label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.face-selector__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.face-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: #f8faf9;
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+.face-pill:hover {
+  background: #eef4f2;
+  border-color: #a4beba;
+}
+.face-pill--active {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+  font-weight: 600;
+}
+.face-pill__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #99a8a6;
+}
+.face-pill--active .face-pill__dot {
+  background: var(--tone, #22b84b);
+  box-shadow: 0 0 5px var(--tone, #22b84b);
+}
+.face-pill__badge {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
 .stage__empty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: #8fa5a9; }
 .corner { position: absolute; width: 38px; height: 38px; border: 0 solid var(--tone); transition: border-color 0.3s; }
 .tl { top: 12px; left: 12px; border-top-width: 4px; border-left-width: 4px; }

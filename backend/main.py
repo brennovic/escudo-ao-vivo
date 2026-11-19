@@ -80,8 +80,32 @@ async def shield_ws(ws: WebSocket):
             if not isinstance(msg, dict):
                 await ws.send_json({"type": "error", "seq": None, "detail": "Mensagem deve ser um objeto JSON"})
                 continue
+            if msg.get("type") == "reset":
+                state = SessionState()
+                mode = getattr(SETTINGS.model, "detector_mode", "onnx")
+                if mode == "onnx":
+                    from analyzers.custom_onnx_detector import CustomONNXDetector
+                    CustomONNXDetector.get_instance().reset_state()
+                elif mode == "vision":
+                    from analyzers.vision_detector import VisionDeepfakeDetector
+                    VisionDeepfakeDetector.get_instance().reset_state()
+                log.info("estado resetado a pedido do cliente", extra={"reason": msg.get("reason")})
+                await ws.send_json({"type": "reset_ack", "status": "ok"})
+                continue
+
             if msg.get("type") != "frame":
                 continue
+
+            if msg.get("reset"):
+                state = SessionState()
+                mode = getattr(SETTINGS.model, "detector_mode", "onnx")
+                if mode == "onnx":
+                    from analyzers.custom_onnx_detector import CustomONNXDetector
+                    CustomONNXDetector.get_instance().reset_state()
+                elif mode == "vision":
+                    from analyzers.vision_detector import VisionDeepfakeDetector
+                    VisionDeepfakeDetector.get_instance().reset_state()
+                log.info("estado resetado com frame", extra={"seq": msg.get("seq")})
             t0 = time.perf_counter()
             try:
                 # OpenCV/NumPy em thread: o event loop continua livre para novos sockets

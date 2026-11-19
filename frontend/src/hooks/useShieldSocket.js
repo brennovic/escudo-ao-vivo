@@ -59,5 +59,15 @@ export function useShieldSocket(url, enabled) {
     return true;
   }, []);
 
-  return { connected, result, sendFrame };
+  const sendReset = useCallback((reason = "face_change") => {
+    const ws = wsRef.current;
+    if (!ws || ws.readyState !== WebSocket.OPEN) return false;
+    inFlight.current = false;
+    clearTimeout(watchdog.current);
+    setResult(null);
+    ws.send(JSON.stringify({ type: "reset", reason, ts: Date.now() }));
+    return true;
+  }, []);
+
+  return { connected, result, sendFrame, sendReset };
 }

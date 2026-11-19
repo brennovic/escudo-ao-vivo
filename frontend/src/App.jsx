@@ -23,21 +23,36 @@ export default function App() {
   const jitterValue = useRef(null);
 
   const { videoRef, active, error, start, stop } = useScreenCapture();
-  const { connected, result, sendFrame } = useShieldSocket(WS_URL, active && !DEMO);
+  const { connected, result, sendFrame, sendReset } = useShieldSocket(WS_URL, active && !DEMO);
   const [faceSeen, setFaceSeen] = useState(false);
+  const [selectedFaceId, setSelectedFaceId] = useState(null);
   const [blinkStats, setBlinkStats] = useState(null);
   const [scenario, setScenario] = useState(null); // cenário forçado (só no ?demo=1)
 
   const verdict = scenario ? mockVerdict(scenario) : result;
   const status = !active ? "idle" : !faceSeen ? "searching" : verdict?.status ?? "analyzing";
 
-  const onFace = useCallback(({ landmarks, width, height, now }) => {
+  const handleSelectFace = useCallback((faceId) => {
+    setSelectedFaceId((prev) => {
+      if (prev === faceId) return prev;
+      blink.current.reset();
+      jitter.current.reset();
+      jitterValue.current = null;
+      sendReset("face_switch");
+      return faceId;
+    });
+  }, [sendReset]);
+
+  const onFace = useCallback(({ landmarks, selectedFace, width, height, now }) => {
     if (landmarks) {
       faceRef.current = landmarks;
       lastFaceAt.current = now;
       blink.current.update(landmarks, width, height, now);
       jitterValue.current = jitter.current.update(landmarks);
       setFaceSeen(true);
+      if (selectedFace?.id && selectedFaceId !== selectedFace.id) {
+        setSelectedFaceId(selectedFace.id);
+      }
     } else if (now - lastFaceAt.current > 2000) {
       faceRef.current = null;
       blink.current.reset();
@@ -45,10 +60,16 @@ export default function App() {
       jitterValue.current = null;
       setFaceSeen(false);
     }
-  }, []);
+  }, [selectedFaceId]);
 
-  const { ready, loadError } = useFaceMesh({
-    videoRef, canvasRef, enabled: active, meshColor: STATUS[status].mesh, onFace,
+  const { ready, loadError, detectedFaces } = useFaceMesh({
+    videoRef,
+    canvasRef,
+    enabled: active,
+    meshColor: STATUS[status].mesh,
+    selectedFaceId,
+    onSelectFace: handleSelectFace,
+    onFace,
   });
 
   // Desenha a grade na área do vídeo que originou o recorte, respeitando a posição do crop.
@@ -111,7 +132,16 @@ export default function App() {
       </header>
 
       <main>
-      <CaptureStage videoRef={videoRef} canvasRef={canvasRef} heatmapCanvasRef={heatmapCanvasRef} active={active} status={status} />
+      <CaptureStage
+        videoRef={videoRef}
+        canvasRef={canvasRef}
+        heatmapCanvasRef={heatmapCanvasRef}
+        active={active}
+        status={status}
+        faces={detectedFaces}
+        selectedFaceId={selectedFaceId}
+        onSelectFace={handleSelectFace}
+      />
         <ShieldStatus
           status={status} verdict={verdict} active={active} connected={connected} error={error}
           blinkStats={blinkStats} onToggle={active ? stop : start} modelReady={ready} loadError={loadError}

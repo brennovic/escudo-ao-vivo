@@ -80,3 +80,14 @@ def test_analyze_frame_onnx_mode():
     assert result["metrics"]["onnx_model"] == "deepfake_detector_custom.onnx"
     assert "frame_probability" in result["metrics"]
     assert "aggregated_probability" in result["metrics"]
+
+
+def test_websocket_reset_message():
+    from fastapi.testclient import TestClient
+    from main import app
+    client = TestClient(app)
+    with client.websocket_connect("/ws") as ws:
+        ws.send_json({"type": "reset", "reason": "face_switch"})
+        ack = ws.receive_json()
+        assert ack["type"] == "reset_ack"
+        assert ack["status"] == "ok"

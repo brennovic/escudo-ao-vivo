@@ -342,6 +342,38 @@ def analyze_frame(msg: dict[str, Any], state: SessionState) -> dict[str, Any]:
         onnx_detector = CustomONNXDetector.get_instance()
         if onnx_detector.is_loaded:
             risk, raw_risk = onnx_detector.predict_frame(img, context.get("landmarks"))
+
+            # Sinais heurísticos auxiliares (piscada, tremor, mapa de calor/frequência)
+            h_signals: list[float] = []
+            if heatmap.get("grid"):
+                try:
+                    grid_arr = np.asarray(heatmap["grid"], dtype=np.float32)
+                    if grid_arr.size:
+                        h_signals.append(float(np.percentile(grid_arr, 90)))
+                except Exception:
+                    pass
+
+            if blink_valid:
+                if bpm < 5.0:
+                    h_signals.append(0.65)
+                elif bpm > 35.0:
+                    h_signals.append(0.50)
+
+            if jitter and jitter > 0.08:
+                h_signals.append(min(1.0, float(jitter) * 8.0))
+
+            r_heur = float(np.mean(h_signals)) if h_signals else 0.10
+
+            # Fusão ponderada: ONNX tem peso dominante (85%) e heurísticas contribuem com até 15%
+            base_fused = 0.85 * risk + 0.15 * r_heur
+
+            # Salvaguarda: se a probabilidade do ONNX for alta (>= 0.40),
+            # as heurísticas NUNCA puxam o risco para baixo
+            if raw_risk >= 0.40 or risk >= 0.40:
+                final_risk = max(risk, base_fused)
+            else:
+                final_risk = base_fused
+
             thresholds = {
                 "warning_on": 0.40,
                 "warning_off": 0.30,
@@ -349,28 +381,34 @@ def analyze_frame(msg: dict[str, Any], state: SessionState) -> dict[str, Any]:
                 "deep_off": 0.55,
             }
             elapsed = now - state.started_at
-            status = "analyzing" if elapsed < SETTINGS.warmup_seconds else _hysteresis(state, risk, thresholds)
+            status = "analyzing" if elapsed < SETTINGS.warmup_seconds else _hysteresis(state, final_risk, thresholds)
 
             reasons: list[str] = []
             if status in ("warning", "deepfake"):
+                if raw_risk >= 0.50 or risk >= 0.50:
+                    reasons.append("Padrões de síntese facial detectados pela rede EfficientNet-B0")
                 if heatmap.get("regions"):
                     for r in heatmap["regions"][:3]:
                         reasons.append(f"{r['reason']} — {r['region']}")
-                else:
-                    reasons.append("Padrões de síntese facial detectados pela rede EfficientNet-B0")
+                elif not reasons:
+                    reasons.append("Anomalias em frequências e bordas faciais")
 
             metrics.update({
                 "model_loaded": True,
                 "detector_mode": "onnx",
                 "onnx_model": "deepfake_detector_custom.onnx",
                 "frame_probability": round(raw_risk, 4),
-                "aggregated_probability": round(risk, 4),
+                "onnx_raw_probability": round(raw_risk, 4),
+                "onnx_smoothed_probability": round(risk, 4),
+                "heuristic_risk": round(r_heur, 4),
+                "fused_probability": round(final_risk, 4),
+                "aggregated_probability": round(final_risk, 4),
                 "warmup_elapsed_s": round(elapsed, 2),
                 "thresholds": thresholds,
             })
             return {
                 "status": status,
-                "risk": round(risk, 3),
+                "risk": round(final_risk, 3),
                 "reasons": reasons,
                 "metrics": metrics,
                 "heatmap": heatmap,

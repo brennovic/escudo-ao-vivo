@@ -155,9 +155,9 @@ class CustomONNXDetector:
                 face_w = max(10.0, max_x - min_x)
                 face_h = max(10.0, max_y - min_y)
 
-                # Margem de ~15% ao redor do rosto
-                pad_x = face_w * 0.15
-                pad_y = face_h * 0.15
+                # Margem de 30% ao redor do rosto (queixo, testa e linha do cabelo)
+                pad_x = face_w * 0.30
+                pad_y = face_h * 0.30
 
                 x1 = max(0, int(round(min_x - pad_x)))
                 y1 = max(0, int(round(min_y - pad_y)))
@@ -167,7 +167,7 @@ class CustomONNXDetector:
                 if (x2 - x1) >= 20 and (y2 - y1) >= 20:
                     return img_bgr[y1:y2, x1:x2]
             except Exception as exc:
-                log.debug("Erro no recorte facial de 15%%: %s", exc)
+                log.debug("Erro no recorte facial de 30%%: %s", exc)
 
         return img_bgr
 

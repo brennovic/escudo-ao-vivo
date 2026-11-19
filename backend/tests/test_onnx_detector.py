@@ -16,7 +16,7 @@ def test_onnx_detector_singleton_and_session():
     assert detector.output_name == "output"
 
 
-def test_onnx_detector_crop_face_15_percent():
+def test_onnx_detector_crop_face_30_percent():
     detector = CustomONNXDetector.get_instance()
     img = np.zeros((300, 300, 3), dtype=np.uint8)
     # Rosto 100x100 de (100, 100) ate (200, 200)
@@ -26,10 +26,10 @@ def test_onnx_detector_crop_face_15_percent():
         ]
     }
     crop = detector.crop_face(img, landmarks)
-    # Com 15% de margem em cada lado: 100 + 15 + 15 = 130
+    # Com 30% de margem em cada lado: 100 + 30 + 30 = 160
     h, w = crop.shape[:2]
-    assert 120 <= w <= 140
-    assert 120 <= h <= 140
+    assert 150 <= w <= 170
+    assert 150 <= h <= 170
 
 
 def test_onnx_detector_preprocessing():

@@ -1,0 +1,169 @@
+{
+  "version": 2,
+  "_doc": "Configuração do Escudo ao Vivo. Chaves '_doc' são ignoradas pelo carregador; chaves desconhecidas geram erro (evita typo silencioso). Valores ausentes usam os padrões de config.py. Unidades: px = pixels do recorte nativo; F = lado do rosto no recorte (image_size / (1 + 2*crop_padding)); log = logaritmo natural de razão rosto/referência.",
+
+  "io": {
+    "_doc": "Limites de entrada e threads. allowed_image_sizes deve casar com CROP_SIZE do front-end.",
+    "max_image_bytes": 2000000,
+    "max_message_bytes": 3000000,
+    "max_input_side": 1024,
+    "allowed_image_sizes": [256, 384, 512],
+    "max_landmark_vertices": 1000,
+    "opencv_threads": 1
+  },
+
+  "model": {
+    "_doc": "Artefato calibrado (.joblib v2) gerado por scripts/calibrate.py. Caminho relativo à pasta backend/. recheck_s > 0 reverifica o disco periodicamente (0 = verifica só uma vez por processo; ausência também é cacheada).",
+    "path": "models/model_calibrated.joblib",
+    "recheck_s": 0,
+    "detector_mode": "vision"
+  },
+
+  "geometry": {
+    "_doc": "Geometria do recorte do front-end (lado = (1 + 2*crop_padding) * rosto). Frações relativas a F. A ROI de análise (roi_scale*F, deslocada roi_center_dy*F para baixo para incluir o pescoço) é alinhada à grade do heatmap.",
+    "crop_padding": 0.9,
+    "roi_scale": 1.6,
+    "roi_center_dy": 0.12,
+    "fallback_semi_x": 0.38,
+    "fallback_semi_y": 0.46,
+    "band_frac": 0.08,
+    "inner_erode_frac": 0.10,
+    "eye_dilate_frac": 0.04,
+    "neck_gap_frac": 0.04,
+    "neck_depth_frac": 0.35,
+    "min_region_px": 120,
+    "fft_patch_max": 128,
+    "fft_patch_face_frac": 0.72,
+    "fft_center_dy": 0.06
+  },
+
+  "gating": {
+    "_doc": "Gating em 3 níveis. 'impossible' => status analyzing. 'degraded' => analisa com pesos reduzidos e aviso em reasons. 'good' => confiança máxima. Luma em escala 0..255 medida na pele do rosto.",
+    "min_face_px": 32,
+    "min_face_crop_px": 28,
+    "luma_min_impossible": 22.0,
+    "luma_max_impossible": 245.0,
+    "face_std_min": 3.0,
+    "luma_min_degraded": 45.0,
+    "luma_max_degraded": 215.0,
+    "blur_lap_degraded": 4.0,
+    "compression_degraded": 0.55,
+    "effective_scale_degraded": 0.8,
+    "occlusion_eye_dark_fraction": 0.35,
+    "quality_good_min": 0.8,
+    "allow_fallback_ellipse": true
+  },
+
+  "forensic": {
+    "_doc": "Motor forense por razões intra-frame. eps evitam explosão do log em regiões planas. texture_weight = clip((escala_efetiva - 0.5)/0.5, texture_weight_min, 1) * (1 - compression_texture_damping * compression_level). priors: para cada feature, mu/sd/dz descrevem o comportamento esperado em rosto REAL comprimido (provisório, calibrated=false); evidência = w_lado * clip((|x-mu| - dz)/sd, 0, z_cap), com w_low para x<mu e w_high para x>mu.",
+    "noise_eps": 0.4,
+    "hf_eps": 0.6,
+    "srm_clip": 24.0,
+    "compression_block_ref": 1.04,
+    "compression_block_span": 0.40,
+    "compression_grid_ref": 0.10,
+    "compression_grid_span": 0.60,
+    "texture_weight_min": 0.25,
+    "compression_texture_damping": 0.6,
+    "ref_ring_quality": 0.6,
+    "ref_ears_quality": 0.8,
+    "fallback_mask_seam_quality": 0.5,
+    "z_cap": 3.0,
+    "priors": {
+      "noise_face_ref_log":            {"family": "noise", "mu": 0.0,  "sd": 0.25, "dz": 0.30, "w_low": 0.9, "w_high": 0.4},
+      "hf_face_ref_log":               {"family": "noise", "mu": 0.0,  "sd": 0.30, "dz": 0.40, "w_low": 0.6, "w_high": 0.2},
+      "chroma_noise_face_ref_log":     {"family": "noise", "mu": 0.0,  "sd": 0.30, "dz": 0.40, "w_low": 0.5, "w_high": 0.3},
+      "spectral_tail_face_ref":        {"family": "noise", "mu": 0.0,  "sd": 0.40, "dz": 0.55, "w_low": 0.6, "w_high": 0.2},
+      "eye_cheek_sharpness_log":       {"family": "noise", "mu": 1.2,  "sd": 0.40, "dz": 0.70, "w_low": 0.0, "w_high": 0.35},
+      "lab_ab_face_neck":              {"family": "color", "mu": 3.0,  "sd": 3.0,  "dz": 4.0,  "w_low": 0.0, "w_high": 0.7},
+      "lab_L_face_neck":               {"family": "color", "mu": 6.0,  "sd": 6.0,  "dz": 12.0, "w_low": 0.15, "w_high": 0.25},
+      "lab_ab_face_ears":              {"family": "color", "mu": 3.0,  "sd": 3.0,  "dz": 5.0,  "w_low": 0.0, "w_high": 0.4},
+      "seam_jaw_noise_log":            {"family": "seam",  "mu": 0.0,  "sd": 0.25, "dz": 0.35, "w_low": 0.7, "w_high": 0.7},
+      "seam_forehead_noise_log":       {"family": "seam",  "mu": 0.0,  "sd": 0.25, "dz": 0.40, "w_low": 0.5, "w_high": 0.6},
+      "seam_cheek_noise_log":          {"family": "seam",  "mu": 0.0,  "sd": 0.25, "dz": 0.35, "w_low": 0.6, "w_high": 0.6},
+      "seam_jaw_grad_log":             {"family": "seam",  "mu": 0.0,  "sd": 0.40, "dz": 0.60, "w_low": 0.35, "w_high": 0.25},
+      "seam_cheek_grad_log":           {"family": "seam",  "mu": 0.0,  "sd": 0.40, "dz": 0.60, "w_low": 0.30, "w_high": 0.20},
+      "seam_jaw_ab":                   {"family": "seam",  "mu": 2.0,  "sd": 3.0,  "dz": 5.0,  "w_low": 0.0, "w_high": 0.5},
+      "seam_cheek_ab":                 {"family": "seam",  "mu": 2.0,  "sd": 3.0,  "dz": 5.0,  "w_low": 0.0, "w_high": 0.4},
+      "temporal_flicker_face_ref_log": {"family": "temporal", "mu": 0.0, "sd": 0.30, "dz": 0.45, "w_low": 0.0, "w_high": 0.5},
+      "flow_residual_face_s":          {"family": "temporal", "mu": 0.02, "sd": 0.05, "dz": 0.06, "w_low": 0.0, "w_high": 0.35}
+    }
+  },
+
+  "heatmap": {
+    "_doc": "Grade 16x16 sobre o recorte inteiro (alinha com scene_rect no front). Cada célula = sigmoid((|log(célula/referência)| - zona_morta)/escala), só no lado suspeito; NUNCA normalizada pelo próprio frame. Grade final = noisy-OR ponderado dos submapas, multiplicada por clip((risco - modulation_low)/(modulation_high - modulation_low), 0, 1): rosto 'safe' fica limpo.",
+    "grid_size": 16,
+    "every_n": 2,
+    "ema_alpha": 0.45,
+    "min_face_fraction": 0.25,
+    "min_edge_fraction": 0.03,
+    "reason_threshold": 0.45,
+    "max_regions": 4,
+    "modulation_low": 0.30,
+    "modulation_high": 0.65,
+    "cam_weight": 0.6,
+    "signal_weights": {"blur": 0.45, "seam": 0.9, "texture": 0.6, "srm_frequency": 0.8, "color_light": 0.6, "temporal": 0.5},
+    "dead_zones": {"blur": 0.40, "seam": 0.35, "texture": 0.40, "srm_frequency": 0.35, "color_light": 6.0, "temporal": 0.45},
+    "scales": {"blur": 0.20, "seam": 0.15, "texture": 0.20, "srm_frequency": 0.15, "color_light": 3.0, "temporal": 0.25}
+  },
+
+  "fusion": {
+    "_doc": "Fusão em log-odds: logit = prior_logit + soma das famílias (cada uma limitada em family_caps). Família 'ativa' se contribuição >= family_on. status=deepfake exige >= min_families_deepfake famílias ativas. Sinais comportamentais (jitter, piscadas) somam no máximo behavior_cap. heuristic_thresholds valem quando não há .joblib (motor heurístico, calibrated=false).",
+    "prior_logit": -2.2,
+    "family_caps": {"seam": 2.0, "noise": 2.0, "color": 1.2, "temporal": 0.8, "neural": 3.0, "model": 4.0},
+    "family_on": 0.8,
+    "min_families_deepfake": 2,
+    "neural_weight": 1.0,
+    "neural_negative_cap": -1.0,
+    "model_weight": 1.0,
+    "behavior_cap": 0.4,
+    "jitter_mu": 0.004,
+    "jitter_dz": 0.006,
+    "jitter_sd": 0.004,
+    "blink_low_bpm": 4.0,
+    "blink_high_bpm": 45.0,
+    "heuristic_thresholds": {"warning_on": 0.45, "warning_off": 0.35, "deep_on": 0.75, "deep_off": 0.62}
+  },
+
+  "temporal": {
+    "_doc": "Tudo baseado no relógio do cliente (ts em ms); sem ts usa monotonic do servidor. A janela agrega logits ponderados por qualidade nos últimos window_s segundos. Warmup a partir do 1º frame analisável, com early-exit se risco > early_exit_risk após early_exit_after_s. dwell_* = tempo mínimo que a condição precisa persistir para trocar de estado. Fluxo/mapa temporal só quando dt <= temporal_max_dt_s.",
+    "window_s": 2.5,
+    "max_history": 64,
+    "warmup_s": 2.0,
+    "early_exit_after_s": 1.2,
+    "early_exit_risk": 0.85,
+    "dwell_up_warning_s": 0.0,
+    "dwell_up_deepfake_s": 0.5,
+    "dwell_down_s": 1.0,
+    "temporal_max_dt_s": 0.5,
+    "session_reset_gap_s": 10.0,
+    "min_blink_observed_s": 20.0
+  },
+
+  "neural": {
+    "_doc": "Motor ONNX opcional (inference_onnx.py). Desativa-se silenciosamente se o arquivo ou o onnxruntime não existirem. Roda em executor próprio a cada every_n frames; o frame atual usa o último resultado com idade <= max_age_s (não bloqueia o caminho crítico). Alinhamento: lado do recorte = align_iod_scale * distância interocular; centro dos olhos em eye_y_frac da altura.",
+    "enabled": true,
+    "onnx_path": "models/deepfake_effnet_b0.onnx",
+    "every_n": 3,
+    "threads": 1,
+    "input_size": 224,
+    "max_age_s": 1.5,
+    "align_iod_scale": 3.2,
+    "eye_y_frac": 0.40,
+    "mean": [0.485, 0.456, 0.406],
+    "std": [0.229, 0.224, 0.225]
+  },
+
+  "ws": {
+    "_doc": "latest_frame_only: se chegar frame novo durante o processamento, os intermediários são descartados (o cliente recebe {type:'dropped'} se notify_dropped). max_concurrent_analyses = 0 usa os núcleos da CPU.",
+    "latest_frame_only": true,
+    "notify_dropped": true,
+    "max_concurrent_analyses": 0
+  },
+
+  "dataset": {
+    "_doc": "Usado só por scripts/ (calibração/avaliação).",
+    "jpeg_quality": 70,
+    "h264_bitrates_kbps": [150, 300, 700, 1500]
+  }
+}

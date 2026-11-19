@@ -1,0 +1,27 @@
+{
+  "version": 3,
+  "best_model": "HistGradientBoostingClassifier",
+  "metrics": {
+    "auc": 0.6675924710617765
+  },
+  "dataset": "FaceForensics++_C23_balanced_2000vids",
+  "thresholds": {
+    "warning_on": 0.45,
+    "warning_off": 0.35,
+    "deep_on": 0.75,
+    "deep_off": 0.6
+  },
+  "feature_count": 64,
+  "hyperparameters": {
+    "max_depth": 6,
+    "max_iter": 250,
+    "learning_rate": 0.05,
+    "calibration": "sigmoid_5folds"
+  },
+  "score_scaling": {
+    "low": 0.15,
+    "high": 0.55,
+    "invert": true,
+    "_doc": "Inverte a classe (p_fake = 1.0 - p_real) e estica [low, high] para [0, 1]."
+  }
+}

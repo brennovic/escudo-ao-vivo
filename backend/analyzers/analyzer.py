@@ -25,6 +25,7 @@ from .config import SETTINGS
 from .imaging import FrameInputError, decode_data_url, extract_features, extract_heatmap, to_gray
 from .tabular_detector import TabularDetector, DEFAULT_REASON_TEMPLATES
 from .vision_detector import VisionDeepfakeDetector
+from .custom_onnx_detector import CustomONNXDetector
 
 log = logging.getLogger("escudo.analyzer")
 MOCK_MODE = os.getenv("MOCK_MODE", "0") == "1"
@@ -44,7 +45,10 @@ class SessionState:
 
 def load_calibrated_model() -> dict[str, Any] | None:
     """Carregamento singleton e thread-safe do detector."""
-    mode = getattr(SETTINGS.model, "detector_mode", "vision")
+    mode = getattr(SETTINGS.model, "detector_mode", "onnx")
+    if mode == "onnx":
+        onnx_det = CustomONNXDetector.get_instance()
+        return {"session": onnx_det.session, "type": "onnx"} if onnx_det.is_loaded else None
     if mode == "vision":
         v_det = VisionDeepfakeDetector.get_instance()
         return {"model": v_det.model, "type": "vision"} if v_det.is_loaded else None
@@ -333,7 +337,48 @@ def analyze_frame(msg: dict[str, Any], state: SessionState) -> dict[str, Any]:
     if state.started_at is None:
         state.started_at = now
 
-    detector_mode = getattr(SETTINGS.model, "detector_mode", "vision")
+    detector_mode = getattr(SETTINGS.model, "detector_mode", "onnx")
+    if detector_mode == "onnx":
+        onnx_detector = CustomONNXDetector.get_instance()
+        if onnx_detector.is_loaded:
+            risk, raw_risk = onnx_detector.predict_frame(img, context.get("landmarks"))
+            thresholds = {
+                "warning_on": 0.40,
+                "warning_off": 0.30,
+                "deep_on": 0.70,
+                "deep_off": 0.55,
+            }
+            elapsed = now - state.started_at
+            status = "analyzing" if elapsed < SETTINGS.warmup_seconds else _hysteresis(state, risk, thresholds)
+
+            reasons: list[str] = []
+            if status in ("warning", "deepfake"):
+                if heatmap.get("regions"):
+                    for r in heatmap["regions"][:3]:
+                        reasons.append(f"{r['reason']} — {r['region']}")
+                else:
+                    reasons.append("Padrões de síntese facial detectados pela rede EfficientNet-B0")
+
+            metrics.update({
+                "model_loaded": True,
+                "detector_mode": "onnx",
+                "onnx_model": "deepfake_detector_custom.onnx",
+                "frame_probability": round(raw_risk, 4),
+                "aggregated_probability": round(risk, 4),
+                "warmup_elapsed_s": round(elapsed, 2),
+                "thresholds": thresholds,
+            })
+            return {
+                "status": status,
+                "risk": round(risk, 3),
+                "reasons": reasons,
+                "metrics": metrics,
+                "heatmap": heatmap,
+                "scored": True,
+                "confidence": {"level": "high", "provisional": False},
+                "analysis": {"mode": "onnx", "latency_ms": 0, "every_n": SETTINGS.heatmap_every_n},
+            }
+
     if detector_mode == "vision":
         vision_detector = VisionDeepfakeDetector.get_instance()
         if vision_detector.is_loaded:

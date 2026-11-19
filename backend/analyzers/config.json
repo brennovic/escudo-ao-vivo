@@ -16,7 +16,7 @@
     "_doc": "Artefato calibrado (.joblib v2) gerado por scripts/calibrate.py. Caminho relativo à pasta backend/. recheck_s > 0 reverifica o disco periodicamente (0 = verifica só uma vez por processo; ausência também é cacheada).",
     "path": "models/model_calibrated.joblib",
     "recheck_s": 0,
-    "detector_mode": "vision"
+    "detector_mode": "onnx"
   },
 
   "geometry": {

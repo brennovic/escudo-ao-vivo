@@ -42,7 +42,11 @@ def test_vision_detector_predict_and_ema():
     assert 0.0 <= raw <= 1.0
 
 
-def test_analyze_frame_vision_mode():
+def test_analyze_frame_vision_mode(monkeypatch):
+    from dataclasses import replace
+    import analyzers.analyzer as analyzer_mod
+    monkeypatch.setattr(analyzer_mod, "SETTINGS", replace(analyzer_mod.SETTINGS, model=replace(analyzer_mod.SETTINGS.model, detector_mode="vision")))
+
     state = SessionState()
     import cv2, base64
     img = np.full((256, 256, 3), 120, dtype=np.uint8)

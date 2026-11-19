@@ -30,7 +30,7 @@ class IOSettings:
 class ModelSettings:
     path: str = "models/deepfake_calibrated.joblib"
     recheck_s: float = 0.0
-    detector_mode: str = "vision"
+    detector_mode: str = "onnx"
 
 
 @dataclass(frozen=True)

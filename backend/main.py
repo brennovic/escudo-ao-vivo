@@ -38,7 +38,12 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 
 @app.on_event("startup")
 def startup_event():
-    if getattr(SETTINGS.model, "detector_mode", "vision") == "vision":
+    mode = getattr(SETTINGS.model, "detector_mode", "onnx")
+    if mode == "onnx":
+        from analyzers.custom_onnx_detector import CustomONNXDetector
+        log.info("Inicializando CustomONNXDetector no startup...")
+        CustomONNXDetector.get_instance()
+    elif mode == "vision":
         from analyzers.vision_detector import VisionDeepfakeDetector
         log.info("Inicializando VisionDeepfakeDetector no startup...")
         VisionDeepfakeDetector.get_instance()
@@ -53,7 +58,11 @@ def health():
 async def shield_ws(ws: WebSocket):
     await ws.accept()
     state = SessionState()  # memória por conexão (suavização temporal)
-    if getattr(SETTINGS.model, "detector_mode", "vision") == "vision":
+    mode = getattr(SETTINGS.model, "detector_mode", "onnx")
+    if mode == "onnx":
+        from analyzers.custom_onnx_detector import CustomONNXDetector
+        CustomONNXDetector.get_instance().reset_state()
+    elif mode == "vision":
         from analyzers.vision_detector import VisionDeepfakeDetector
         VisionDeepfakeDetector.get_instance().reset_state()
     log.info("cliente conectado (mock=%s)", MOCK_MODE)

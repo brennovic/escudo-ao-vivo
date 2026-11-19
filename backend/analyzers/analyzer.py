@@ -38,6 +38,7 @@ class SessionState:
     previous_gray: np.ndarray | None = None
     previous_ts: float | None = None
     probabilities: deque[float] = field(default_factory=deque)
+    forensic_history: deque[float] = field(default_factory=lambda: deque(maxlen=10))
     status: str = "analyzing"
     heatmap_ema: np.ndarray | None = None
     last_heatmap: dict[str, Any] | None = None
@@ -343,7 +344,57 @@ def analyze_frame(msg: dict[str, Any], state: SessionState) -> dict[str, Any]:
         if onnx_detector.is_loaded:
             risk, raw_risk = onnx_detector.predict_frame(img, context.get("landmarks"))
 
-            # Sinais heurísticos auxiliares (piscada, tremor, mapa de calor/frequência)
+            # 1. Sinais forenses de consistência física (SRM, iluminação rosto vs orelhas/pescoço, flow)
+            srm_delta = float(features.get("srm_face_context_delta", 0.0))
+            # quando > 0.12, aumentar fortemente o score forense (escalar de 0 a 1 entre 0.08 e 0.25)
+            srm_signal = float(np.clip((srm_delta - 0.08) / (0.25 - 0.08), 0.0, 1.0)) if srm_delta > 0.08 else 0.0
+
+            # Iluminação rosto vs orelhas e pescoço
+            # Orelhas são muito mais confiáveis que pescoço (pescoço é distorcido por golas/roupas)
+            ears_signal = 0.0
+            if features.get("ears_valid", 0.0) == 1.0:
+                diff_ears = abs(float(features.get("face_ears_luma_delta", 0.0)))
+                if diff_ears > 15.0:
+                    ears_signal = float(np.clip((diff_ears - 15.0) / 25.0, 0.0, 1.0))
+
+            neck_signal = 0.0
+            if features.get("ears_neck_valid", 0.0) == 1.0:
+                diff_neck = abs(float(features.get("face_ears_neck_luma_delta", 0.0)))
+                # Golas/roupas distorcem bastante: limiar mais alto (> 25) e teto de 0.50
+                if diff_neck > 25.0:
+                    neck_signal = float(np.clip((diff_neck - 25.0) / 30.0, 0.0, 0.50))
+
+            if features.get("ears_valid", 0.0) == 1.0:
+                luma_signal = max(ears_signal, neck_signal * 0.7)
+            else:
+                luma_signal = neck_signal
+
+            flow_res = float(features.get("flow_residual_px_s", 0.0))
+            flow_valid = float(features.get("flow_valid", 0.0)) > 0
+            # Limiar aumentado para 5.0 px/s e saturação ampla para ignorar movimentos normais de cabeça
+            flow_signal = float(np.clip((flow_res - 5.0) / 10.0, 0.0, 1.0)) if (flow_valid and flow_res > 5.0) else 0.0
+
+            # Composição do score forense físico
+            primary_forensics = [s for s in (srm_signal, luma_signal) if s > 0.0]
+            if primary_forensics:
+                forensic_score = max(primary_forensics)
+                if len(primary_forensics) > 1:
+                    forensic_score = min(1.0, forensic_score + 0.15 * min(primary_forensics))
+                if flow_signal > 0.0:
+                    forensic_score = min(1.0, forensic_score + 0.15 * flow_signal)
+            elif flow_signal > 0.0:
+                forensic_score = flow_signal * 0.35
+            else:
+                forensic_score = 0.0
+
+            # Histórico de consistência forense (mediana nos últimos 10 frames para não inflar picos curtos)
+            state.forensic_history.append(forensic_score)
+            if len(state.forensic_history) >= 4:
+                forensic_consistent = float(np.percentile(state.forensic_history, 50))
+            else:
+                forensic_consistent = float(np.median(state.forensic_history))
+
+            # 2. Sinais heurísticos auxiliares (mapa de calor, piscada atenuada, tremor, forense)
             h_signals: list[float] = []
             if heatmap.get("grid"):
                 try:
@@ -353,26 +404,57 @@ def analyze_frame(msg: dict[str, Any], state: SessionState) -> dict[str, Any]:
                 except Exception:
                     pass
 
+            # Atenuação severa da piscada: no máximo 0.10 para evitar falsos positivos em chamadas reais
             if blink_valid:
                 if bpm < 5.0:
-                    h_signals.append(0.65)
+                    h_signals.append(0.10)
                 elif bpm > 35.0:
-                    h_signals.append(0.50)
+                    h_signals.append(0.08)
 
             if jitter and jitter > 0.08:
-                h_signals.append(min(1.0, float(jitter) * 8.0))
+                h_signals.append(min(0.25, float(jitter) * 2.5))
 
             r_heur = float(np.mean(h_signals)) if h_signals else 0.10
 
-            # Fusão ponderada: ONNX tem peso dominante (85%) e heurísticas contribuem com até 15%
+            # 3. Fusão inteligente: ONNX dominante (85%) + heurísticas (15%)
             base_fused = 0.85 * risk + 0.15 * r_heur
 
-            # Salvaguarda: se a probabilidade do ONNX for alta (>= 0.40),
-            # as heurísticas NUNCA puxam o risco para baixo
+            # Salvaguarda ONNX: se risco ONNX for alto, heurísticas nunca puxam para baixo
             if raw_risk >= 0.40 or risk >= 0.40:
-                final_risk = max(risk, base_fused)
+                fused_normal = max(risk, base_fused)
             else:
-                final_risk = base_fused
+                fused_normal = base_fused
+
+            # Confirmação dupla para salvaguarda forense:
+            # forensic_consistent deve ultrapassar 0.80 E ter apoio de:
+            # - Evidência neural (raw_risk >= 0.35 ou risk >= 0.35)
+            # - OU convergência física multimodal (srm_signal >= 0.45 E luma_signal >= 0.45)
+            # - OU múltiplas heurísticas agregadas elevadas (r_heur >= 0.55)
+            has_double_confirmation = (
+                (raw_risk >= 0.35 or risk >= 0.35)
+                or (srm_signal >= 0.45 and luma_signal >= 0.45)
+                or (r_heur >= 0.55)
+            )
+
+            # Evita que forensic_consistent sozinho (com ONNX baixo, ex: 0.13) eleve o risco para 0.85
+            if forensic_consistent >= 0.80 and has_double_confirmation:
+                final_risk = max(fused_normal, forensic_consistent * 0.85)
+            else:
+                final_risk = fused_normal
+
+            # Diagnóstico temporário: imprimir a cada ~10 frames (e nos primeiros 3 frames)
+            if state.frames <= 3 or state.frames % 10 == 0:
+                logits_repr = [round(float(x), 4) for x in getattr(onnx_detector, "last_logits", [])]
+                diag_msg = (
+                    f"[ONNX DIAG] Frame #{state.frames} | "
+                    f"logits: {logits_repr} | "
+                    f"p_fake_onnx_bruto: {raw_risk:.4f} | "
+                    f"p_fake_temporal: {risk:.4f} | "
+                    f"forensic: {forensic_score:.4f} (med: {forensic_consistent:.4f}, conf: {has_double_confirmation}) | "
+                    f"risco_final: {final_risk:.4f}"
+                )
+                print(diag_msg, flush=True)
+                log.info(diag_msg)
 
             thresholds = {
                 "warning_on": 0.40,
@@ -387,6 +469,13 @@ def analyze_frame(msg: dict[str, Any], state: SessionState) -> dict[str, Any]:
             if status in ("warning", "deepfake"):
                 if raw_risk >= 0.50 or risk >= 0.50:
                     reasons.append("Padrões de síntese facial detectados pela rede ConvNeXt-Tiny")
+                if forensic_consistent >= 0.80 and has_double_confirmation:
+                    if srm_signal > 0.40:
+                        reasons.append("Divergência física de ruído (SRM) entre rosto e cenário")
+                    if luma_signal > 0.40:
+                        reasons.append("Inconsistência de iluminação entre máscara facial e orelhas/pescoço")
+                    if flow_signal > 0.40:
+                        reasons.append("Desalinhamento residual no fluxo óptico")
                 if heatmap.get("regions"):
                     for r in heatmap["regions"][:3]:
                         reasons.append(f"{r['reason']} — {r['region']}")
@@ -400,12 +489,24 @@ def analyze_frame(msg: dict[str, Any], state: SessionState) -> dict[str, Any]:
                 "frame_probability": round(raw_risk, 4),
                 "onnx_raw_probability": round(raw_risk, 4),
                 "onnx_smoothed_probability": round(risk, 4),
+                "forensic_score": round(forensic_score, 4),
+                "forensic_consistent": round(forensic_consistent, 4),
+                "forensic_confirmed": bool(has_double_confirmation),
+                "srm_signal": round(srm_signal, 4),
+                "luma_signal": round(luma_signal, 4),
+                "flow_signal": round(flow_signal, 4),
                 "heuristic_risk": round(r_heur, 4),
                 "fused_probability": round(final_risk, 4),
                 "aggregated_probability": round(final_risk, 4),
                 "warmup_elapsed_s": round(elapsed, 2),
                 "thresholds": thresholds,
             })
+
+            from . import telemetry_log
+            pose = telemetry_log.estimate_pose(context.get("landmarks"))
+            metrics.update(pose)  # yaw_proxy aparece também no JSON copiado
+            telemetry_log.log_frame(metrics, round(final_risk, 3), status, state.frames, pose)
+
             return {
                 "status": status,
                 "risk": round(final_risk, 3),

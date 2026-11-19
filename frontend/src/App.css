@@ -131,8 +131,39 @@ footer { margin-top: 20px; color: var(--muted); font-size: 0.875rem; }
 .link--ok { color: #12794a; }
 .link--down { color: #b4232f; }
 .error { color: #b4232f; margin: 12px 0 0; }
-.telemetry { margin-top: 16px; font-size: 0.8rem; color: var(--muted); }
-.telemetry pre { margin: 8px 0 0; padding: 10px; background: #f2f6f5; border-radius: 6px; overflow-x: auto; }
+.telemetry-section { margin-top: 16px; }
+.telemetry-bar { display: flex; align-items: center; justify-content: flex-start; margin-bottom: 6px; }
+.copy-telemetry-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #1e293b;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+.copy-telemetry-btn:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+.copy-telemetry-btn:active {
+  transform: translateY(1px);
+}
+.copy-telemetry-btn.copied {
+  background: #ecfdf5;
+  border-color: #34d399;
+  color: #065f46;
+}
+.telemetry { margin-top: 6px; font-size: 0.8rem; color: var(--muted); }
+.telemetry summary { cursor: pointer; user-select: none; }
+.telemetry pre { margin: 8px 0 0; padding: 10px; background: #f2f6f5; border-radius: 6px; overflow-x: auto; max-height: 260px; }
 .demo { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line); font-size: 0.8rem; }
 .demo button { padding: 4px 10px; border: 1px solid var(--line); border-radius: 99px; background: #fff; }
 

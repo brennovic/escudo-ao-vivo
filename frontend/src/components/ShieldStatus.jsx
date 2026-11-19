@@ -1,13 +1,50 @@
+import { useState } from "react";
 import { STATUS } from "../lib/status";
 import { DEMO_KEYS } from "../lib/mock";
 
 export default function ShieldStatus({
   status, verdict, active, connected, error, blinkStats, onToggle, demo, onDemo, loadError, modelReady,
 }) {
+  const [copied, setCopied] = useState(false);
   const s = STATUS[status];
   const risk = Math.round((verdict?.risk ?? 0) * 100);
   const reasons = status === "safe" ? [] : verdict?.reasons ?? [];
   const regionalReasons = verdict?.heatmap?.regions ?? [];
+
+  const getTelemetryPayload = () => ({
+    timestamp: new Date().toISOString(),
+    status: verdict?.status ?? status,
+    risk: verdict?.risk ?? 0,
+    latency_ms: verdict?.latency_ms,
+    seq: verdict?.seq,
+    reasons: verdict?.reasons ?? [],
+    piscadas: blinkStats,
+    backend: verdict?.metrics ?? {},
+    heatmap_regions: verdict?.heatmap?.regions ?? [],
+  });
+
+  const handleCopyTelemetry = async () => {
+    const payload = JSON.stringify(getTelemetryPayload(), null, 2);
+    try {
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(payload);
+      } else {
+        const textArea = document.createElement("textarea");
+        textArea.value = payload;
+        textArea.style.position = "fixed";
+        textArea.style.left = "-9999px";
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textArea);
+      }
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error("Falha ao copiar telemetria:", err);
+    }
+  };
 
   return (
     <section className="panel" style={{ "--tone": s.color }} aria-live="polite">
@@ -45,10 +82,38 @@ export default function ShieldStatus({
       )}
       {(error || loadError) && <p className="error">{error || loadError}</p>}
 
-      <details className="telemetry">
-        <summary>Telemetria (para calibrar)</summary>
-        <pre>{JSON.stringify({ piscadas: blinkStats, backend: verdict?.metrics, latencia_ms: verdict?.latency_ms }, null, 2)}</pre>
-      </details>
+      <div className="telemetry-section">
+        <div className="telemetry-bar">
+          <button
+            type="button"
+            className={`copy-telemetry-btn ${copied ? "copied" : ""}`}
+            onClick={handleCopyTelemetry}
+            title="Copiar dados completos de telemetria em JSON com um clique"
+          >
+            {copied ? (
+              <>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                <span>Telemetria copiada!</span>
+              </>
+            ) : (
+              <>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span>Copiar Telemetria</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        <details className="telemetry">
+          <summary>Ver JSON da telemetria</summary>
+          <pre>{JSON.stringify(getTelemetryPayload(), null, 2)}</pre>
+        </details>
+      </div>
 
       {demo && (
         <div className="demo" role="group" aria-label="Modo demonstração">

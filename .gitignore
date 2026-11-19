@@ -57,3 +57,5 @@ test_tmp.parquet
 backend/test_tmp.parquet
 backend/dataset_test.parquet
 deepfake_detector_custom.onnx
+backend/logs/*.csv
+logs/*.csv

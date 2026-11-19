@@ -13,6 +13,7 @@ from __future__ import annotations
 import logging
 import threading
 import time
+from collections import deque
 from pathlib import Path
 from typing import Any
 
@@ -39,12 +40,18 @@ class CustomONNXDetector:
         self.is_loaded: bool = False
         self.model_path = Path(model_path) if model_path else None
 
-        # EMA e controle de taxa
-        self.ema_alpha: float = 0.35
+        # Controle de taxa e agregação sensível a picos (Peak-Aware Sliding Window)
+        self.history: deque[float] = deque(maxlen=25)
+        self.alpha_up: float = 0.45
+        self.alpha_down: float = 0.08
         self.smoothed_risk: float = 0.08
         self.last_raw_risk: float = 0.08
         self.last_inference_time: float = 0.0
         self.min_interval_s: float = 0.05  # até 20 FPS em tempo real
+
+        # Diagnóstico
+        self.last_logits: list[float] = []
+        self.inference_count: int = 0
 
         self._load_lock = threading.Lock()
         self._predict_lock = threading.Lock()
@@ -89,12 +96,19 @@ class CustomONNXDetector:
                 return False
 
             try:
+                import os
                 import onnxruntime as ort
 
                 log.info("Carregando modelo ONNX: %s...", target_path)
                 t0 = time.perf_counter()
                 opts = ort.SessionOptions()
-                opts.intra_op_num_threads = 2
+                opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+                opts.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
+                # Em CPUs com Hyper-Threading (ex: 2 núcleos / 4 threads), metade dos núcleos lógicos
+                # evita contenção entre threads e reduz latência de inferência (~160ms vs ~280ms)
+                total_cpus = os.cpu_count() or 4
+                opts.intra_op_num_threads = max(1, total_cpus // 2) if total_cpus <= 4 else min(total_cpus, 4)
+                opts.inter_op_num_threads = 1
                 self.session = ort.InferenceSession(
                     str(target_path),
                     sess_options=opts,
@@ -123,15 +137,16 @@ class CustomONNXDetector:
                 return False
 
     def reset_state(self, initial_risk: float = 0.08) -> None:
-        """Reinicia a suavização EMA para uma nova conexão."""
+        """Reinicia o histórico temporal e a suavização para uma nova conexão ou troca de rosto."""
         with self._predict_lock:
+            self.history.clear()
             self.smoothed_risk = initial_risk
             self.last_raw_risk = initial_risk
             self.last_inference_time = 0.0
 
     @staticmethod
     def crop_face(img_bgr: np.ndarray, landmarks: dict[str, Any] | None = None) -> np.ndarray:
-        """Recorta a região da face com ~15% de margem ao redor dos marcos MediaPipe."""
+        """Recorta a região da face com ~10% de margem ao redor dos marcos MediaPipe."""
         h, w = img_bgr.shape[:2]
 
         points = []
@@ -155,9 +170,9 @@ class CustomONNXDetector:
                 face_w = max(10.0, max_x - min_x)
                 face_h = max(10.0, max_y - min_y)
 
-                # Margem de 30% ao redor do rosto (queixo, testa e linha do cabelo)
-                pad_x = face_w * 0.30
-                pad_y = face_h * 0.30
+                # Margem de 10% ao redor do rosto (preencher quadro igual treino)
+                pad_x = face_w * 0.10
+                pad_y = face_h * 0.10
 
                 x1 = max(0, int(round(min_x - pad_x)))
                 y1 = max(0, int(round(min_y - pad_y)))
@@ -167,7 +182,7 @@ class CustomONNXDetector:
                 if (x2 - x1) >= 20 and (y2 - y1) >= 20:
                     return img_bgr[y1:y2, x1:x2]
             except Exception as exc:
-                log.debug("Erro no recorte facial de 30%%: %s", exc)
+                log.debug("Erro no recorte facial de 10%%: %s", exc)
 
         return img_bgr
 
@@ -175,20 +190,20 @@ class CustomONNXDetector:
     def preprocess_image(crop_bgr: np.ndarray) -> np.ndarray:
         """Executa o pipeline padrão da ConvNeXt-Tiny / EfficientNet:
 
-        - BGR -> RGB
         - Resize 224x224
+        - BGR -> RGB
         - float32 na escala [0.0, 1.0]
         - Normalização ImageNet (mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
         - Transposição HWC -> CHW e adição de batch dimension: (1, 3, 224, 224)
         """
-        # 1. BGR -> RGB
-        img_rgb = cv2.cvtColor(crop_bgr, cv2.COLOR_BGR2RGB)
+        # 1. Resize 224x224
+        resized_bgr = cv2.resize(crop_bgr, (224, 224), interpolation=cv2.INTER_AREA)
 
-        # 2. Resize 224x224
-        resized = cv2.resize(img_rgb, (224, 224), interpolation=cv2.INTER_AREA)
+        # 2. BGR -> RGB
+        img_rgb = cv2.cvtColor(resized_bgr, cv2.COLOR_BGR2RGB)
 
         # 3. float32 [0.0, 1.0]
-        img_float = resized.astype(np.float32) / 255.0
+        img_float = img_rgb.astype(np.float32) / 255.0
 
         # 4. Normalização ImageNet
         normalized = (img_float - IMAGENET_MEAN) / IMAGENET_STD
@@ -218,14 +233,21 @@ class CustomONNXDetector:
                 return float(self.smoothed_risk), float(self.last_raw_risk)
 
             try:
-                # 1. Recorte facial com ~15% de margem
-                crop = self.crop_face(img_bgr, landmarks)
+                self.inference_count += 1
+
+                # 1. Evitar recorte duplo: o frontend já envia a face recortada e enquadrada (quadrado 384x384 ou 256x256).
+                # Só roda crop_face se a imagem não for quadrada.
+                if img_bgr.shape[0] != img_bgr.shape[1] and landmarks:
+                    crop = self.crop_face(img_bgr, landmarks)
+                else:
+                    crop = img_bgr
 
                 # 2. Pré-processamento exato (NCHW 1x3x224x224)
                 tensor = self.preprocess_image(crop)
 
                 # 3. Execução ONNX
                 logits = self.session.run(None, {self.input_name: tensor})[0]
+                self.last_logits = logits.flatten().tolist()
 
                 # 4. Função Softmax numericamente estável nos logits
                 exp_l = np.exp(logits - np.max(logits, axis=-1, keepdims=True))
@@ -233,11 +255,18 @@ class CustomONNXDetector:
 
                 # Classe 1 = Fake
                 p_fake = float(probs[0, 1])
-
                 self.last_raw_risk = p_fake
-                self.smoothed_risk = (
-                    self.ema_alpha * p_fake + (1.0 - self.ema_alpha) * self.smoothed_risk
-                )
+
+                # 5. Agregação temporal sensível a picos (Peak-Aware Sliding Window)
+                self.history.append(p_fake)
+                if len(self.history) >= 5:
+                    target_risk = float(np.percentile(self.history, 85))
+                else:
+                    target_risk = p_fake
+
+                # Subida rápida (alpha_up = 0.45) e descida lenta (alpha_down = 0.08)
+                alpha = self.alpha_up if target_risk > self.smoothed_risk else self.alpha_down
+                self.smoothed_risk = alpha * target_risk + (1.0 - alpha) * self.smoothed_risk
                 self.last_inference_time = now
             except Exception as exc:
                 log.warning("Falha na inferência ONNX: %s", exc)

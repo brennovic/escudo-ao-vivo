@@ -54,6 +54,13 @@ def health():
     return {"ok": True, "mock": MOCK_MODE}
 
 
+from analyzers import telemetry_log
+
+@app.post("/label")
+def set_label(label: str, clip: str = ""):
+    return telemetry_log.set_label(label, clip)
+
+
 @app.websocket("/ws")
 async def shield_ws(ws: WebSocket):
     await ws.accept()
@@ -66,6 +73,48 @@ async def shield_ws(ws: WebSocket):
         from analyzers.vision_detector import VisionDeepfakeDetector
         VisionDeepfakeDetector.get_instance().reset_state()
     log.info("cliente conectado (mock=%s)", MOCK_MODE)
+    # Fila de tamanho 1 para backpressure: se uma inferência demorar,
+    # frames intermediários são descartados em vez de acumular fila/latência.
+    frame_queue: asyncio.Queue[dict] = asyncio.Queue(maxsize=1)
+
+    async def frame_worker():
+        nonlocal state
+        try:
+            while True:
+                msg = await frame_queue.get()
+                try:
+                    if msg.get("reset"):
+                        state = SessionState()
+                        if mode == "onnx":
+                            from analyzers.custom_onnx_detector import CustomONNXDetector
+                            CustomONNXDetector.get_instance().reset_state()
+                        elif mode == "vision":
+                            from analyzers.vision_detector import VisionDeepfakeDetector
+                            VisionDeepfakeDetector.get_instance().reset_state()
+                        log.info("estado resetado com frame", extra={"seq": msg.get("seq")})
+                    t0 = time.perf_counter()
+                    try:
+                        result = await asyncio.to_thread(analyze_frame, msg, state)
+                    except Exception as exc:
+                        log.exception("falha ao analisar frame", extra={"seq": msg.get("seq"),
+                                                                          "error_type": type(exc).__name__})
+                        detail = str(exc) if isinstance(exc, FrameInputError) else "Falha interna ao analisar frame"
+                        await ws.send_json({"type": "error", "seq": msg.get("seq"), "detail": detail})
+                        continue
+                    latency = round((time.perf_counter() - t0) * 1000, 2)
+                    if isinstance(result.get("analysis"), dict):
+                        result["analysis"]["latency_ms"] = latency
+                    result.update(type="result", seq=msg.get("seq"), latency_ms=latency)
+                    log.info("frame analisado", extra={"seq": msg.get("seq"), "status": result["status"],
+                                                        "risk": result["risk"], "latency_ms": latency})
+                    await ws.send_json(result)
+                finally:
+                    frame_queue.task_done()
+        except asyncio.CancelledError:
+            pass
+
+    worker_task = asyncio.create_task(frame_worker())
+
     try:
         while True:
             raw = await ws.receive_text()
@@ -81,8 +130,13 @@ async def shield_ws(ws: WebSocket):
                 await ws.send_json({"type": "error", "seq": None, "detail": "Mensagem deve ser um objeto JSON"})
                 continue
             if msg.get("type") == "reset":
+                while not frame_queue.empty():
+                    try:
+                        frame_queue.get_nowait()
+                        frame_queue.task_done()
+                    except (asyncio.QueueEmpty, ValueError):
+                        break
                 state = SessionState()
-                mode = getattr(SETTINGS.model, "detector_mode", "onnx")
                 if mode == "onnx":
                     from analyzers.custom_onnx_detector import CustomONNXDetector
                     CustomONNXDetector.get_instance().reset_state()
@@ -96,32 +150,20 @@ async def shield_ws(ws: WebSocket):
             if msg.get("type") != "frame":
                 continue
 
-            if msg.get("reset"):
-                state = SessionState()
-                mode = getattr(SETTINGS.model, "detector_mode", "onnx")
-                if mode == "onnx":
-                    from analyzers.custom_onnx_detector import CustomONNXDetector
-                    CustomONNXDetector.get_instance().reset_state()
-                elif mode == "vision":
-                    from analyzers.vision_detector import VisionDeepfakeDetector
-                    VisionDeepfakeDetector.get_instance().reset_state()
-                log.info("estado resetado com frame", extra={"seq": msg.get("seq")})
-            t0 = time.perf_counter()
-            try:
-                # OpenCV/NumPy em thread: o event loop continua livre para novos sockets
-                result = await asyncio.to_thread(analyze_frame, msg, state)
-            except Exception as exc:  # frame ruim não derruba a sessão
-                log.exception("falha ao analisar frame", extra={"seq": msg.get("seq"),
-                                                                  "error_type": type(exc).__name__})
-                detail = str(exc) if isinstance(exc, FrameInputError) else "Falha interna ao analisar frame"
-                await ws.send_json({"type": "error", "seq": msg.get("seq"), "detail": detail})
-                continue
-            latency = round((time.perf_counter() - t0) * 1000, 2)
-            if isinstance(result.get("analysis"), dict):
-                result["analysis"]["latency_ms"] = latency
-            result.update(type="result", seq=msg.get("seq"), latency_ms=latency)
-            log.info("frame analisado", extra={"seq": msg.get("seq"), "status": result["status"],
-                                                "risk": result["risk"], "latency_ms": latency})
-            await ws.send_json(result)
+            # Se a fila estiver cheia (worker ocupado), descarta o frame anterior não iniciado
+            if frame_queue.full():
+                try:
+                    dropped = frame_queue.get_nowait()
+                    frame_queue.task_done()
+                    log.debug("descartando frame intermediário para evitar fila (seq=%s)", dropped.get("seq"))
+                except (asyncio.QueueEmpty, ValueError):
+                    pass
+            await frame_queue.put(msg)
     except WebSocketDisconnect:
         log.info("cliente desconectou")
+    finally:
+        worker_task.cancel()
+        try:
+            await worker_task
+        except asyncio.CancelledError:
+            pass

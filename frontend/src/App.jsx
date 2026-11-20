@@ -1,155 +1,160 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import CaptureStage from "./components/CaptureStage";
-import ShieldStatus from "./components/ShieldStatus";
-import { useScreenCapture } from "./hooks/useScreenCapture";
-import { useFaceMesh } from "./hooks/useFaceMesh";
-import { useShieldSocket } from "./hooks/useShieldSocket";
-import { BlinkTracker } from "./lib/blink";
-import { LandmarkJitterTracker } from "./lib/landmarkJitter";
-import { cropFace } from "./lib/frame";
-import { mockVerdict } from "./lib/mock";
-import { STATUS } from "./lib/status";
-import { BLINK, FRAME_INTERVAL_MS, WS_URL } from "./config";
-
-const DEMO = new URLSearchParams(location.search).has("demo"); // ?demo=1 liga os botões de cenário
+// Shell do Veraz Jovem: rotas por hash, progresso da jornada e faixa de protótipo.
+// O monitor ao vivo antigo está em src/legacy/LiveMonitorApp.jsx (não roteado, D-25).
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRota } from "./app/useRota";
+import { ROTAS, hrefDaRota, rotaVizinha } from "./app/rotas";
+import {
+  ETAPAS, apagarProgresso, carregarProgresso, concluirEtapa, etapaConcluida,
+  gerarPseudonimo, progressoVazio, salvarProgresso, seloLiberado,
+} from "./app/progresso";
+import Externo from "./app/Externo";
+import TrilhaScreen from "./features/trilha/TrilhaScreen";
+import GuardiaoScreen from "./features/guardiao/GuardiaoScreen";
 
 export default function App() {
-  const canvasRef = useRef(null);
-  const heatmapCanvasRef = useRef(null);
-  const faceRef = useRef(null);
-  const lastFaceAt = useRef(0);
-  const blink = useRef(new BlinkTracker(BLINK));
-  const jitter = useRef(new LandmarkJitterTracker());
-  const jitterValue = useRef(null);
+  const rota = useRota();
+  const [progresso, setProgresso] = useState(() => carregarProgresso());
+  // Município só na memória (não vai para o localStorage).
+  const [municipio, setMunicipio] = useState("");
+  const tituloRef = useRef(null);
+  const primeiraRenderizacao = useRef(true);
 
-  const { videoRef, active, error, start, stop } = useScreenCapture();
-  const { connected, result, sendFrame, sendReset } = useShieldSocket(WS_URL, active && !DEMO);
-  const [faceSeen, setFaceSeen] = useState(false);
-  const [selectedFaceId, setSelectedFaceId] = useState(null);
-  const [blinkStats, setBlinkStats] = useState(null);
-  const [scenario, setScenario] = useState(null); // cenário forçado (só no ?demo=1)
+  useEffect(() => {
+    salvarProgresso(progresso);
+  }, [progresso]);
 
-  const verdict = scenario ? mockVerdict(scenario) : result;
-  const status = !active ? "idle" : !faceSeen ? "searching" : verdict?.status ?? "analyzing";
+  const concluir = useCallback((etapa) => setProgresso((p) => concluirEtapa(p, etapa)), []);
+  const aoConcluir = useMemo(
+    () => Object.fromEntries(ETAPAS.map((e) => [e.id, () => concluir(e.id)])),
+    [concluir],
+  );
 
-  const handleSelectFace = useCallback((faceId) => {
-    setSelectedFaceId((prev) => {
-      if (prev === faceId) return prev;
-      blink.current.reset();
-      jitter.current.reset();
-      jitterValue.current = null;
-      sendReset("face_switch");
-      return faceId;
-    });
-  }, [sendReset]);
+  const infoRota = ROTAS.find((r) => r.id === rota);
+  const anterior = rotaVizinha(rota, -1);
+  const proxima = rotaVizinha(rota, +1);
+  const feitas = progresso.etapas.length;
 
-  const onFace = useCallback(({ landmarks, selectedFace, width, height, now }) => {
-    if (landmarks) {
-      faceRef.current = landmarks;
-      lastFaceAt.current = now;
-      blink.current.update(landmarks, width, height, now);
-      jitterValue.current = jitter.current.update(landmarks);
-      setFaceSeen(true);
-      if (selectedFace?.id && selectedFaceId !== selectedFace.id) {
-        setSelectedFaceId(selectedFace.id);
-      }
-    } else if (now - lastFaceAt.current > 2000) {
-      faceRef.current = null;
-      blink.current.reset();
-      jitter.current.reset();
-      jitterValue.current = null;
-      setFaceSeen(false);
+  // Troca de tela: volta ao topo e leva o foco ao título (leitor de tela anuncia a etapa).
+  useEffect(() => {
+    document.title = `${infoRota.titulo} · Veraz Jovem`;
+    if (primeiraRenderizacao.current) {
+      primeiraRenderizacao.current = false;
+      return;
     }
-  }, [selectedFaceId]);
+    window.scrollTo(0, 0);
+    tituloRef.current?.focus();
+  }, [rota, infoRota.titulo]);
 
-  const { ready, loadError, detectedFaces } = useFaceMesh({
-    videoRef,
-    canvasRef,
-    enabled: active,
-    meshColor: STATUS[status].mesh,
-    selectedFaceId,
-    onSelectFace: handleSelectFace,
-    onFace,
-  });
+  const apagar = () => {
+    if (!window.confirm("Apagar o progresso deste aparelho? As etapas voltam a ficar pendentes.")) return;
+    apagarProgresso();
+    setProgresso(progressoVazio());
+    setMunicipio("");
+    window.location.hash = hrefDaRota("trilha");
+  };
 
-  // Desenha a grade na área do vídeo que originou o recorte, respeitando a posição do crop.
-  useEffect(() => {
-    const canvas = heatmapCanvasRef.current, video = videoRef.current, heatmap = verdict?.heatmap;
-    if (!canvas || !video || !video.videoWidth) return;
-    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
-    const ctx = canvas.getContext("2d");
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    if (!heatmap?.grid?.length) return;
-    const [rx, ry, rw, rh] = heatmap.rect ?? [0, 0, 1, 1];
-    const grid = heatmap.grid, rows = grid.length, cols = grid[0]?.length ?? 0;
-    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-      const value = Math.max(0, Math.min(1, Number(grid[y][x]) || 0));
-      if (value < 0.08) continue;
-      const red = Math.round(255 * Math.max(0, (value - 0.45) / 0.55));
-      const green = Math.round(190 * (1 - Math.abs(value - 0.45) / 0.55));
-      ctx.fillStyle = `rgba(${red},${green},35,${0.12 + value * 0.38})`;
-      const x0 = (rx + (x / cols) * rw) * canvas.width;
-      const y0 = (ry + (y / rows) * rh) * canvas.height;
-      ctx.fillRect(x0, y0, (rw / cols) * canvas.width + 1, (rh / rows) * canvas.height + 1);
-    }
-  }, [verdict, active, videoRef]);
+  let tela;
+  if (rota === "trilha") {
+    tela = <TrilhaScreen onConcluir={aoConcluir.trilha} concluida={etapaConcluida(progresso, "trilha")} />;
+  } else if (rota === "missao") {
+    tela = <Externo id="MissaoScreen" props={{ onConcluir: aoConcluir.missao_familia }} />;
+  } else if (rota === "checar") {
+    tela = <Externo id="ChecadorScreen" props={{ onConcluir: aoConcluir.checador }} />;
+  } else {
+    tela = (
+      <GuardiaoScreen
+        progresso={progresso}
+        municipio={municipio}
+        onMunicipio={setMunicipio}
+        onNovoPseudonimo={() => setProgresso((p) => ({ ...p, pseudonimo: gerarPseudonimo() }))}
+      />
+    );
+  }
 
-  // 1 frame por segundo para o Python (recorte do rosto + estatística de piscadas)
-  useEffect(() => {
-    if (!active) return;
-    const id = setInterval(() => {
-      const landmarks = faceRef.current, video = videoRef.current;
-      if (!landmarks || !video) return;
-      const stats = blink.current.stats(performance.now());
-      setBlinkStats(stats);
-      if (DEMO) return;
-      sendFrame({ ...cropFace(video, landmarks), blink: stats, landmark_jitter: jitterValue.current });
-    }, FRAME_INTERVAL_MS);
-    return () => clearInterval(id);
-  }, [active, sendFrame, videoRef]);
-
-  // Alerta falado quando vira deepfake (impacto no pitch)
-  useEffect(() => {
-    if (status !== "deepfake" || !("speechSynthesis" in window)) return;
-    const u = new SpeechSynthesisUtterance("Atenção. Possível deepfake detectado.");
-    u.lang = "pt-BR";
-    speechSynthesis.speak(u);
-  }, [status]);
-
-  useEffect(() => { document.title = active ? `${STATUS[status].label} · Escudo ao Vivo` : "Escudo ao Vivo"; }, [active, status]);
+  const etapaDaRota = infoRota.etapa;
+  const concluidaAgora = etapaDaRota && etapaConcluida(progresso, etapaDaRota);
 
   return (
-    <div className="app" style={{ "--tone": STATUS[status].color }}>
-      <header>
-        <svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true">
-          <path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Z" fill="var(--tone)" />
-          <circle cx="12" cy="11" r="3.2" fill="#fff" />
-        </svg>
-        <div>
-          <h1>Escudo ao Vivo</h1>
-          <p>Compartilhe a aba da videochamada e veja, em tempo real, se o rosto do outro lado parece manipulado.</p>
+    <div className="shell">
+      <a className="pular" href="#conteudo" onClick={(e) => { e.preventDefault(); tituloRef.current?.focus(); }}>
+        Pular para o conteúdo
+      </a>
+      <p className="faixa-prototipo" role="note">
+        Protótipo do Ideathon — mentores e salas são fictícios
+      </p>
+
+      <header className="topo">
+        <div className="topo__linha">
+          <a className="marca" href={hrefDaRota("trilha")}>
+            <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
+              <path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Z" fill="currentColor" />
+              <path d="m8.5 11.5 2.5 2.5 4.5-5" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span>Veraz Jovem</span>
+          </a>
+          <span className="pseudonimo" title="Pseudônimo gerado pelo app. Não usamos seu nome.">
+            {progresso.pseudonimo}
+          </span>
         </div>
+
+        <nav aria-label="Etapas da jornada">
+          <ol className="jornada">
+            {ROTAS.map((r) => {
+              const feita = r.etapa ? etapaConcluida(progresso, r.etapa) : seloLiberado(progresso);
+              const atual = r.id === rota;
+              return (
+                <li key={r.id}>
+                  <a
+                    href={hrefDaRota(r.id)}
+                    className={`jornada__passo${atual ? " jornada__passo--atual" : ""}${feita ? " jornada__passo--feito" : ""}`}
+                    aria-current={atual ? "step" : undefined}
+                  >
+                    <span className="jornada__marcador" aria-hidden="true">{feita ? "✓" : r.numero}</span>
+                    <span className="jornada__nome">{r.curto}</span>
+                    {feita && <span className="visualmente-oculto"> (concluída)</span>}
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
+        <div className="progresso" aria-label={`${feitas} de ${ETAPAS.length} etapas concluídas`}>
+          <div className="progresso__barra" style={{ width: `${(feitas / ETAPAS.length) * 100}%` }} />
+        </div>
+        <p className="progresso__texto">
+          {feitas === ETAPAS.length
+            ? "Jornada completa: o selo Guardião está liberado."
+            : `${feitas} de ${ETAPAS.length} etapas concluídas`}
+        </p>
       </header>
 
-      <main>
-      <CaptureStage
-        videoRef={videoRef}
-        canvasRef={canvasRef}
-        heatmapCanvasRef={heatmapCanvasRef}
-        active={active}
-        status={status}
-        faces={detectedFaces}
-        selectedFaceId={selectedFaceId}
-        onSelectFace={handleSelectFace}
-      />
-        <ShieldStatus
-          status={status} verdict={verdict} active={active} connected={connected} error={error}
-          blinkStats={blinkStats} onToggle={active ? stop : start} modelReady={ready} loadError={loadError}
-          demo={DEMO} onDemo={setScenario}
-        />
+      <main id="conteudo" className="conteudo">
+        <p className="conteudo__etapa">Etapa {infoRota.numero} de {ROTAS.length}</p>
+        <h1 ref={tituloRef} tabIndex={-1} className="conteudo__titulo">{infoRota.titulo}</h1>
+        {tela}
+        {concluidaAgora && (
+          <p className="aviso-bloco aviso-bloco--ok" role="status">
+            ✓ Etapa concluída. {proxima ? `Siga para: ${proxima.titulo}.` : ""}
+          </p>
+        )}
       </main>
 
-      <footer>Indicador de risco, não prova pericial. As imagens são analisadas na hora e não são gravadas.</footer>
+      <nav className="passos" aria-label="Navegar entre etapas">
+        {anterior ? (
+          <a className="botao botao--secundario" href={hrefDaRota(anterior.id)}>← {anterior.curto}</a>
+        ) : <span />}
+        {proxima && (
+          <a className="botao botao--primario" href={hrefDaRota(proxima.id)}>Próxima: {proxima.curto} →</a>
+        )}
+      </nav>
+
+      <footer className="rodape">
+        <p>
+          A jornada não pede nome, CPF, telefone, e-mail nem foto. O progresso fica só neste aparelho,
+          com um pseudônimo gerado pelo app.
+        </p>
+        <button type="button" className="botao botao--texto" onClick={apagar}>Apagar meu progresso</button>
+      </footer>
     </div>
   );
 }

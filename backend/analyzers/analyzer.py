@@ -39,9 +39,54 @@ class SessionState:
     previous_ts: float | None = None
     probabilities: deque[float] = field(default_factory=deque)
     forensic_history: deque[float] = field(default_factory=lambda: deque(maxlen=10))
-    status: str = "analyzing"
+    onnx_history: deque[float] = field(default_factory=lambda: deque(maxlen=10))
+    fused_history: deque[float] = field(default_factory=lambda: deque(maxlen=10))
+    onnx_ema: float | None = None
+    fused_ema: float | None = None
+    displayed_risk: float | None = None
+    status: str = "safe"
+    candidate_status: str | None = None
+    candidate_since_time: float | None = None
+    candidate_frame_count: int = 0
     heatmap_ema: np.ndarray | None = None
     last_heatmap: dict[str, Any] | None = None
+    last_face_time: float | None = None
+    face_id: Any = None
+
+    def reset(self) -> None:
+        """Limpa completamente buffers, EMAs, contadores e estado de decisão."""
+        self.frames = 0
+        self.started_at = None
+        self.previous_gray = None
+        self.previous_ts = None
+        self.probabilities.clear()
+        self.forensic_history.clear()
+        self.onnx_history.clear()
+        self.fused_history.clear()
+        self.onnx_ema = None
+        self.fused_ema = None
+        self.displayed_risk = None
+        self.status = "safe"
+        self.candidate_status = None
+        self.candidate_since_time = None
+        self.candidate_frame_count = 0
+        self.heatmap_ema = None
+        self.last_heatmap = None
+        self.last_face_time = None
+        self.face_id = None
+
+
+def reset(state: SessionState | None = None) -> SessionState:
+    """Função utilitária de reset limpo de analisador e detectores singleton."""
+    if state is None:
+        state = SessionState()
+    state.reset()
+    mode = getattr(SETTINGS.model, "detector_mode", "onnx")
+    if mode == "onnx":
+        CustomONNXDetector.get_instance().reset_state(initial_risk=0.08)
+    elif mode == "vision":
+        VisionDeepfakeDetector.get_instance().reset_state(initial_risk=0.08)
+    return state
 
 
 def load_calibrated_model() -> dict[str, Any] | None:
@@ -206,21 +251,62 @@ def _smooth_heatmap(heatmap: dict[str, Any], state: SessionState) -> dict[str, A
     return heatmap
 
 
-def _hysteresis(state: SessionState, risk: float, thresholds: dict[str, float]) -> str:
+def _hysteresis(
+    state: SessionState,
+    risk: float,
+    thresholds: dict[str, float],
+    now: float = 0.0,
+    deep_allowed: bool = True,
+) -> str:
     warning_on = float(thresholds["warning_on"])
     warning_off = float(thresholds["warning_off"])
     deep_on = float(thresholds["deep_on"])
     deep_off = float(thresholds["deep_off"])
     current = state.status
 
+    # 1. Determinar status alvo conforme faixas de histerese
     if current == "deepfake":
-        current = "deepfake" if risk >= deep_off else "warning" if risk >= warning_off else "safe"
+        tentative = "deepfake" if risk >= deep_off else "warning" if risk >= warning_off else "safe"
     elif current == "warning":
-        current = "deepfake" if risk >= deep_on else "warning" if risk >= warning_off else "safe"
+        tentative = "deepfake" if risk >= deep_on else "warning" if risk >= warning_off else "safe"
     else:
-        current = "deepfake" if risk >= deep_on else "warning" if risk >= warning_on else "safe"
+        tentative = "deepfake" if risk >= deep_on else "warning" if risk >= warning_on else "safe"
 
-    state.status = current
+    # Trava forense para deepfake
+    if tentative == "deepfake" and not deep_allowed:
+        tentative = "warning"
+
+    # Transição inicial pós-warmup (saindo de "analyzing")
+    if current == "analyzing":
+        state.status = tentative
+        state.candidate_status = None
+        state.candidate_since_time = None
+        state.candidate_frame_count = 0
+        return tentative
+
+    # Se o sinal já está na mesma faixa que o status atual, cancela qualquer tentativa de transição
+    if tentative == current:
+        state.candidate_status = None
+        state.candidate_since_time = None
+        state.candidate_frame_count = 0
+        return current
+
+    # 2. Debounce / Dwell Time (exige 2.5s consecutivos ou 8 frames seguidos na nova faixa)
+    curr_time = now if now > 0 else time.monotonic()
+    if state.candidate_status == tentative:
+        state.candidate_frame_count += 1
+        elapsed_candidate_s = curr_time - (state.candidate_since_time or curr_time)
+        if elapsed_candidate_s >= 2.5 or state.candidate_frame_count >= 8:
+            state.status = tentative
+            state.candidate_status = None
+            state.candidate_since_time = None
+            state.candidate_frame_count = 0
+            return tentative
+    else:
+        state.candidate_status = tentative
+        state.candidate_since_time = curr_time
+        state.candidate_frame_count = 1
+
     return current
 
 
@@ -232,11 +318,27 @@ def analyze_frame(msg: dict[str, Any], state: SessionState) -> dict[str, Any]:
         return _mock(state)
 
     img, face_px, context, jitter, timestamp, scene_rect = _validate_message(msg)
-    state.frames += 1
 
     now = time.monotonic()
     if timestamp is None:
         timestamp = now
+
+    # 1. Reset explícito via payload do frame
+    if msg.get("reset"):
+        reset(state)
+
+    # 2. Reset por troca de rosto selecionado (Rosto 1 <-> Rosto 2)
+    face_id = msg.get("face_id") or msg.get("selected_face_id")
+    if face_id is not None:
+        if state.face_id is not None and state.face_id != face_id:
+            log.info("Troca de rosto selecionado detectada (%s -> %s). Resetando analisador...", state.face_id, face_id)
+            reset(state)
+        state.face_id = face_id
+
+    # 3. Reset por ausência de rosto (> 1.5s sem detectar rosto)
+    if state.last_face_time is not None and (now - state.last_face_time) > 1.5:
+        log.info("Ausência de rosto por > 1.5s (%.2fs). Resetando analisador automaticamente...", now - state.last_face_time)
+        reset(state)
 
     blink = context["blink"]
     observed = _valid_number(blink.get("observed_s", 0), "blink.observed_s", 0, 1e7)
@@ -244,6 +346,8 @@ def analyze_frame(msg: dict[str, Any], state: SessionState) -> dict[str, Any]:
     # Gating de tamanho mínimo do rosto
     if face_px < SETTINGS.min_face_px:
         state.last_heatmap = None
+        if state.last_face_time is not None and (now - state.last_face_time) > 1.5:
+            reset(state)
         metrics = {"face_px": round(face_px), "quality": {"usable": False, "small_face": True}, "model_loaded": load_calibrated_model() is not None}
         return {
             "status": "analyzing",
@@ -270,7 +374,7 @@ def analyze_frame(msg: dict[str, Any], state: SessionState) -> dict[str, Any]:
         previous_gray, dt_s = None, None
 
     features, quality = extract_features(img, context["landmarks"], previous_gray, dt_s)
-    full_analysis = state.last_heatmap is None or (state.frames - 1) % SETTINGS.heatmap_every_n == 0
+    full_analysis = state.last_heatmap is None or (state.frames) % SETTINGS.heatmap_every_n == 0
     raw_heatmap = (
         extract_heatmap(img, context["landmarks"], previous_gray, context["segmentation"])
         if full_analysis
@@ -306,6 +410,9 @@ def analyze_frame(msg: dict[str, Any], state: SessionState) -> dict[str, Any]:
 
     # Gating de qualidade
     if not quality.get("usable", True):
+        state.last_heatmap = None
+        if state.last_face_time is not None and (now - state.last_face_time) > 1.5:
+            reset(state)
         reasons_quality = []
         if quality.get("blur"):
             reasons_quality.append("Frame borrado; aguarde a câmera focar")
@@ -322,7 +429,6 @@ def analyze_frame(msg: dict[str, Any], state: SessionState) -> dict[str, Any]:
         heatmap["regions"] = []
         heatmap["method"] = "gated"
         heatmap["notice"] = "Qualidade insuficiente; mapa indisponível."
-        state.last_heatmap = None
 
         return {
             "status": "analyzing",
@@ -335,6 +441,8 @@ def analyze_frame(msg: dict[str, Any], state: SessionState) -> dict[str, Any]:
             "analysis": {"mode": "gated", "latency_ms": 0, "every_n": SETTINGS.heatmap_every_n},
         }
 
+    state.last_face_time = now
+    state.frames += 1
     if state.started_at is None:
         state.started_at = now
 
@@ -342,7 +450,9 @@ def analyze_frame(msg: dict[str, Any], state: SessionState) -> dict[str, Any]:
     if detector_mode == "onnx":
         onnx_detector = CustomONNXDetector.get_instance()
         if onnx_detector.is_loaded:
-            risk, raw_risk = onnx_detector.predict_frame(img, context.get("landmarks"))
+            risk, raw_risk = onnx_detector.predict_frame(
+                img, context.get("landmarks"), history=state.onnx_history
+            )
 
             # 1. Sinais forenses de consistência física (SRM, iluminação rosto vs orelhas/pescoço, flow)
             srm_delta = float(features.get("srm_face_context_delta", 0.0))
@@ -374,18 +484,24 @@ def analyze_frame(msg: dict[str, Any], state: SessionState) -> dict[str, Any]:
             # Limiar aumentado para 5.0 px/s e saturação ampla para ignorar movimentos normais de cabeça
             flow_signal = float(np.clip((flow_res - 5.0) / 10.0, 0.0, 1.0)) if (flow_valid and flow_res > 5.0) else 0.0
 
-            # Composição do score forense físico
-            primary_forensics = [s for s in (srm_signal, luma_signal) if s > 0.0]
-            if primary_forensics:
-                forensic_score = max(primary_forensics)
-                if len(primary_forensics) > 1:
-                    forensic_score = min(1.0, forensic_score + 0.15 * min(primary_forensics))
-                if flow_signal > 0.0:
-                    forensic_score = min(1.0, forensic_score + 0.15 * flow_signal)
-            elif flow_signal > 0.0:
-                forensic_score = flow_signal * 0.35
-            else:
-                forensic_score = 0.0
+            # Detecção de cena noturna / alto contraste (proteção da forense)
+            ears_luma = float(features.get("ears_luma", 0.0))
+            context_luma = float(features.get("context_luma", 0.0))
+            face_context_luma_delta = abs(float(features.get("face_context_luma_delta", 0.0)))
+            ears_valid = float(features.get("ears_valid", 0.0)) == 1.0
+
+            is_extreme_lighting = (
+                (ears_valid and ears_luma < 70.0)
+                or (context_luma < 95.0 and face_context_luma_delta > 40.0)
+            )
+
+            if is_extreme_lighting:
+                srm_signal *= 0.35
+                luma_signal *= 0.35
+
+            # Composição do score forense físico por média ponderada (evita saturação em 1.0 com parede lisa)
+            forensic_score = 0.35 * srm_signal + 0.45 * luma_signal + 0.20 * flow_signal
+            forensic_score = max(0.0, min(1.0, float(forensic_score)))
 
             # Histórico de consistência forense (mediana nos últimos 10 frames para não inflar picos curtos)
             state.forensic_history.append(forensic_score)
@@ -416,31 +532,51 @@ def analyze_frame(msg: dict[str, Any], state: SessionState) -> dict[str, Any]:
 
             r_heur = float(np.mean(h_signals)) if h_signals else 0.10
 
-            # 3. Fusão inteligente: ONNX dominante (85%) + heurísticas (15%)
-            base_fused = 0.85 * risk + 0.15 * r_heur
-
-            # Salvaguarda ONNX: se risco ONNX for alto, heurísticas nunca puxam para baixo
-            if raw_risk >= 0.40 or risk >= 0.40:
-                fused_normal = max(risk, base_fused)
+            # 1. Filtro Mediana (janela de 10 frames) + EMA assimétrico no onnx_smoothed_probability
+            # alpha = 0.18 subindo, alpha = 0.35 descendo rápido
+            onnx_median = float(np.median(state.onnx_history)) if state.onnx_history else raw_risk
+            if state.onnx_ema is None:
+                state.onnx_ema = onnx_median
             else:
-                fused_normal = base_fused
+                alpha = 0.18 if onnx_median >= state.onnx_ema else 0.35
+                state.onnx_ema = alpha * onnx_median + (1.0 - alpha) * state.onnx_ema
+            onnx_smoothed = float(state.onnx_ema)
 
-            # Confirmação dupla para salvaguarda forense:
-            # forensic_consistent deve ultrapassar 0.80 E ter apoio de:
-            # - Evidência neural (raw_risk >= 0.35 ou risk >= 0.35)
-            # - OU convergência física multimodal (srm_signal >= 0.45 E luma_signal >= 0.45)
-            # - OU múltiplas heurísticas agregadas elevadas (r_heur >= 0.55)
-            has_double_confirmation = (
-                (raw_risk >= 0.35 or risk >= 0.35)
-                or (srm_signal >= 0.45 and luma_signal >= 0.45)
-                or (r_heur >= 0.55)
-            )
+            # 2. Desconto para rosto muito de lado (perfil) e Fusão Ponderada Estrita
+            from . import telemetry_log
+            pose = telemetry_log.estimate_pose(context.get("landmarks"))
+            yaw_proxy = float(pose.get("yaw_proxy", 0.0))
+            is_profile = abs(yaw_proxy) > 0.25
 
-            # Evita que forensic_consistent sozinho (com ONNX baixo, ex: 0.13) eleve o risco para 0.85
-            if forensic_consistent >= 0.80 and has_double_confirmation:
-                final_risk = max(fused_normal, forensic_consistent * 0.85)
+            if is_profile:
+                w_onnx = 0.45
+                w_forensic = 0.55
             else:
-                final_risk = fused_normal
+                w_onnx = 0.65
+                w_forensic = 0.35
+
+            # Garantir estritamente que não haja bônus extra (nunca maior que max(onnx_smoothed, forensic_score))
+            fused_probability = float(w_onnx * onnx_smoothed + w_forensic * forensic_score)
+            fused_probability = min(fused_probability, max(onnx_smoothed, forensic_score))
+            fused_probability = max(0.0, min(1.0, fused_probability))
+
+            state.fused_history.append(fused_probability)
+            state.fused_ema = fused_probability
+
+            # 3. Limitador de variação por frame (Slew-Rate Limiter em ±0.025 / 2.5% por frame)
+            if state.displayed_risk is None:
+                state.displayed_risk = fused_probability
+            else:
+                delta = fused_probability - state.displayed_risk
+                clamped_delta = max(-0.025, min(0.025, delta))
+                state.displayed_risk += clamped_delta
+
+            state.displayed_risk = max(0.0, min(1.0, state.displayed_risk))
+            final_risk = float(state.displayed_risk)
+
+            # 4. Trava de confirmação forense (obrigatoriamente forensic_score >= 0.55 E consistência temporal)
+            forensic_confirmed = bool(forensic_score >= 0.55 and forensic_consistent >= 0.55)
+            has_double_confirmation = forensic_confirmed
 
             # Diagnóstico temporário: imprimir a cada ~10 frames (e nos primeiros 3 frames)
             if state.frames <= 3 or state.frames % 10 == 0:
@@ -448,8 +584,10 @@ def analyze_frame(msg: dict[str, Any], state: SessionState) -> dict[str, Any]:
                 diag_msg = (
                     f"[ONNX DIAG] Frame #{state.frames} | "
                     f"logits: {logits_repr} | "
-                    f"p_fake_onnx_bruto: {raw_risk:.4f} | "
-                    f"p_fake_temporal: {risk:.4f} | "
+                    f"p_fake_raw: {raw_risk:.4f} | "
+                    f"p_fake_onnx_ema: {onnx_smoothed:.4f} | "
+                    f"p_fused: {fused_probability:.4f} | "
+                    f"yaw: {yaw_proxy:.4f} (profile: {is_profile}) | "
                     f"forensic: {forensic_score:.4f} (med: {forensic_consistent:.4f}, conf: {has_double_confirmation}) | "
                     f"risco_final: {final_risk:.4f}"
                 )
@@ -457,24 +595,36 @@ def analyze_frame(msg: dict[str, Any], state: SessionState) -> dict[str, Any]:
                 log.info(diag_msg)
 
             thresholds = {
-                "warning_on": 0.40,
-                "warning_off": 0.30,
-                "deep_on": 0.70,
-                "deep_off": 0.55,
+                "warning_on": 0.60,
+                "warning_off": 0.50,
+                "deep_on": 0.82,
+                "deep_off": 0.72,
             }
             elapsed = now - state.started_at
-            status = "analyzing" if elapsed < SETTINGS.warmup_seconds else _hysteresis(state, final_risk, thresholds)
+            if elapsed < SETTINGS.warmup_seconds:
+                status = "analyzing"
+            else:
+                # 5. Sustentação mínima para troca de estado (Debounce / Dwell Time de 2.5s ou 8 frames)
+                if is_profile:
+                    # Frames de perfil ignorados para atualização / entrada no alerta vermelho
+                    deep_allowed = False
+                else:
+                    deep_allowed = (
+                        (fused_probability >= thresholds["deep_on"] and final_risk >= thresholds["deep_on"])
+                        or (onnx_smoothed >= 0.85 and forensic_confirmed)
+                    )
+                status = _hysteresis(state, final_risk, thresholds, now=now, deep_allowed=deep_allowed)
 
             reasons: list[str] = []
             if status in ("warning", "deepfake"):
-                if raw_risk >= 0.50 or risk >= 0.50:
-                    reasons.append("Padrões de síntese facial detectados pela rede ConvNeXt-Tiny")
-                if forensic_consistent >= 0.80 and has_double_confirmation:
-                    if srm_signal > 0.40:
+                if raw_risk >= 0.60 or onnx_smoothed >= 0.60:
+                    reasons.append("Padrões de síntese facial detectados pela rede EfficientNet-B0")
+                if forensic_consistent >= 0.40 or has_double_confirmation:
+                    if srm_signal > 0.30:
                         reasons.append("Divergência física de ruído (SRM) entre rosto e cenário")
-                    if luma_signal > 0.40:
+                    if luma_signal > 0.30:
                         reasons.append("Inconsistência de iluminação entre máscara facial e orelhas/pescoço")
-                    if flow_signal > 0.40:
+                    if flow_signal > 0.30:
                         reasons.append("Desalinhamento residual no fluxo óptico")
                 if heatmap.get("regions"):
                     for r in heatmap["regions"][:3]:
@@ -485,10 +635,11 @@ def analyze_frame(msg: dict[str, Any], state: SessionState) -> dict[str, Any]:
             metrics.update({
                 "model_loaded": True,
                 "detector_mode": "onnx",
-                "onnx_model": "deepfake_detector_custom.onnx",
+                "onnx_model": getattr(onnx_detector, "model_file_name", "effb0_deepfake_fp32.onnx"),
+                "onnx_latency_ms": round(getattr(onnx_detector, "last_inference_latency_ms", 0.0), 2),
                 "frame_probability": round(raw_risk, 4),
                 "onnx_raw_probability": round(raw_risk, 4),
-                "onnx_smoothed_probability": round(risk, 4),
+                "onnx_smoothed_probability": round(onnx_smoothed, 4),
                 "forensic_score": round(forensic_score, 4),
                 "forensic_consistent": round(forensic_consistent, 4),
                 "forensic_confirmed": bool(has_double_confirmation),
@@ -496,14 +647,13 @@ def analyze_frame(msg: dict[str, Any], state: SessionState) -> dict[str, Any]:
                 "luma_signal": round(luma_signal, 4),
                 "flow_signal": round(flow_signal, 4),
                 "heuristic_risk": round(r_heur, 4),
-                "fused_probability": round(final_risk, 4),
+                "is_extreme_lighting": bool(is_extreme_lighting),
+                "fused_probability": round(fused_probability, 4),
                 "aggregated_probability": round(final_risk, 4),
                 "warmup_elapsed_s": round(elapsed, 2),
                 "thresholds": thresholds,
             })
 
-            from . import telemetry_log
-            pose = telemetry_log.estimate_pose(context.get("landmarks"))
             metrics.update(pose)  # yaw_proxy aparece também no JSON copiado
             telemetry_log.log_frame(metrics, round(final_risk, 3), status, state.frames, pose)
 

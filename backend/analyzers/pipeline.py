@@ -12,6 +12,7 @@ from .analyzer import (
     MOCK_MODE,
     SessionState,
     analyze_frame,
+    reset,
     load_calibrated_model,
     _validate_message,
 )
@@ -29,6 +30,7 @@ __all__ = [
     "MOCK_MODE",
     "SessionState",
     "analyze_frame",
+    "reset",
     "load_calibrated_model",
     "FrameInputError",
     "decode_data_url",

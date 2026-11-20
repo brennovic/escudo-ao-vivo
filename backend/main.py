@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from analyzers.config import SETTINGS
 from analyzers.imaging import FrameInputError
-from analyzers.pipeline import MOCK_MODE, SessionState, analyze_frame
+from analyzers.pipeline import MOCK_MODE, SessionState, analyze_frame, reset
 
 class JsonFormatter(logging.Formatter):
     """Logs estruturados em JSON, sem registrar imagem ou conteúdo pessoal."""
@@ -54,6 +54,27 @@ def health():
     return {"ok": True, "mock": MOCK_MODE}
 
 
+@app.post("/reset")
+def reset_endpoint(reason: str = "manual"):
+    reset()
+    return {"ok": True, "reason": reason}
+
+
+@app.get("/model-info")
+def model_info():
+    from analyzers.custom_onnx_detector import CustomONNXDetector
+    det = CustomONNXDetector.get_instance()
+    return {
+        "loaded": det.is_loaded,
+        "model_file": det.model_file_name,
+        "input_name": det.input_name,
+        "output_name": det.output_name,
+        "last_latency_ms": round(det.last_inference_latency_ms, 2),
+        "last_raw_risk": round(det.last_raw_risk, 4),
+        "smoothed_risk": round(det.smoothed_risk, 4),
+    }
+
+
 from analyzers import telemetry_log
 
 @app.post("/label")
@@ -65,32 +86,28 @@ def set_label(label: str, clip: str = ""):
 async def shield_ws(ws: WebSocket):
     await ws.accept()
     state = SessionState()  # memória por conexão (suavização temporal)
-    mode = getattr(SETTINGS.model, "detector_mode", "onnx")
-    if mode == "onnx":
-        from analyzers.custom_onnx_detector import CustomONNXDetector
-        CustomONNXDetector.get_instance().reset_state()
-    elif mode == "vision":
-        from analyzers.vision_detector import VisionDeepfakeDetector
-        VisionDeepfakeDetector.get_instance().reset_state()
+    reset(state)            # Reset limpo no início de conexão
     log.info("cliente conectado (mock=%s)", MOCK_MODE)
     # Fila de tamanho 1 para backpressure: se uma inferência demorar,
     # frames intermediários são descartados em vez de acumular fila/latência.
     frame_queue: asyncio.Queue[dict] = asyncio.Queue(maxsize=1)
+    last_frame_ts = time.monotonic()
 
     async def frame_worker():
-        nonlocal state
+        nonlocal state, last_frame_ts
         try:
             while True:
                 msg = await frame_queue.get()
                 try:
+                    now = time.monotonic()
+                    # Troca de vídeo / ausência de frames por mais de 1.5s
+                    if (now - last_frame_ts) > 1.5:
+                        log.info("Intervalo sem frames > 1.5s (%.2fs). Resetando analisador...", now - last_frame_ts)
+                        reset(state)
+                    last_frame_ts = now
+
                     if msg.get("reset"):
-                        state = SessionState()
-                        if mode == "onnx":
-                            from analyzers.custom_onnx_detector import CustomONNXDetector
-                            CustomONNXDetector.get_instance().reset_state()
-                        elif mode == "vision":
-                            from analyzers.vision_detector import VisionDeepfakeDetector
-                            VisionDeepfakeDetector.get_instance().reset_state()
+                        reset(state)
                         log.info("estado resetado com frame", extra={"seq": msg.get("seq")})
                     t0 = time.perf_counter()
                     try:
@@ -136,13 +153,8 @@ async def shield_ws(ws: WebSocket):
                         frame_queue.task_done()
                     except (asyncio.QueueEmpty, ValueError):
                         break
-                state = SessionState()
-                if mode == "onnx":
-                    from analyzers.custom_onnx_detector import CustomONNXDetector
-                    CustomONNXDetector.get_instance().reset_state()
-                elif mode == "vision":
-                    from analyzers.vision_detector import VisionDeepfakeDetector
-                    VisionDeepfakeDetector.get_instance().reset_state()
+                reset(state)
+                last_frame_ts = time.monotonic()
                 log.info("estado resetado a pedido do cliente", extra={"reason": msg.get("reason")})
                 await ws.send_json({"type": "reset_ack", "status": "ok"})
                 continue
@@ -161,7 +173,9 @@ async def shield_ws(ws: WebSocket):
             await frame_queue.put(msg)
     except WebSocketDisconnect:
         log.info("cliente desconectou")
+        reset(state)
     finally:
+        reset(state)
         worker_task.cancel()
         try:
             await worker_task

@@ -1,0 +1,67 @@
+[
+  {
+    "id": "impa_tech",
+    "nome": "IMPA Tech Nordeste",
+    "orgao": "IMPA / Governo do Piauí",
+    "tipo": "graduacao",
+    "publico": "Concluintes do EM (olimpíadas ou Enem)",
+    "custo": "gratuito",
+    "prazo": "Inscrições de 3/11 a 23/12",
+    "destaque": "50 vagas (30 por olimpíadas, 20 pelo Enem) no bacharelado em Matemática da Tecnologia e Inovação, no Tech Park Piauí, em Teresina; turma 2027.",
+    "link": "https://impatech.edu.br/",
+    "fonte": "https://www.pi.gov.br/impa-tech-abre-inscricoes-para-50-vagas-gratuitas-no-piaui-veja-como-participar-e-confira-o-edital/",
+    "verificado_em": "2026-11-20"
+  },
+  {
+    "id": "onia",
+    "nome": "ONIA — Olimpíada Nacional de Inteligência Artificial",
+    "orgao": "Organização da ONIA",
+    "tipo": "olimpiada",
+    "publico": "Categorias EF II (6º ao 9º ano), Ensino Médio e Livre",
+    "custo": "gratuito",
+    "prazo": "2ª etapa da 2ª fase: 7 a 13/12/2026",
+    "destaque": "Seleciona estudantes para a IOAI, a olimpíada internacional de IA.",
+    "link": "https://www.oniabrasil.com.br/",
+    "fonte": "https://www.oniabrasil.com.br/",
+    "verificado_em": "2026-11-20"
+  },
+  {
+    "id": "hackers_do_bem",
+    "nome": "Hackers do Bem",
+    "orgao": "MCTI, executado pela RNP com o Senai-SP",
+    "tipo": "curso",
+    "publico": "Quem cursa ou já concluiu o ensino médio",
+    "custo": "gratuito",
+    "prazo": "Por ciclos de inscrição (o ciclo 2025/26 abriu 25 mil vagas)",
+    "destaque": "Curso on-line de cibersegurança; 50.685 certificados emitidos até nov/2026.",
+    "link": "https://agenciagov.ebc.com.br/noticias/202510/programa-hackers-do-bem-abre-inscricoes-para-25-mil-novas-vagas-em-ciberseguranca",
+    "fonte": "https://agenciagov.ebc.com.br/noticias/202510/programa-hackers-do-bem-abre-inscricoes-para-25-mil-novas-vagas-em-ciberseguranca",
+    "verificado_em": "2026-11-20"
+  },
+  {
+    "id": "piaui_oportunidades",
+    "nome": "Piauí Oportunidades",
+    "orgao": "Governo do Piauí (plataforma administrada pelo PIT)",
+    "tipo": "cursos",
+    "publico": "Quem tem conta gov.br",
+    "custo": "gratuito",
+    "prazo": "Plataforma aberta; cada curso tem o seu prazo",
+    "destaque": "Mais de 1.140 cursos gratuitos e oportunidades de emprego.",
+    "link": "https://piauioportunidades.pi.gov.br/",
+    "fonte": "https://www.pi.gov.br/governo-do-piaui-oferece-plataforma-gratuita-com-mais-de-mil-cursos-e-oportunidades-de-emprego-saiba-como-acessar/",
+    "verificado_em": "2026-11-20"
+  },
+  {
+    "id": "faculdade_pit",
+    "nome": "Faculdade PIT no interior",
+    "orgao": "Faculdade PIT",
+    "tipo": "graduacao",
+    "publico": "Estudantes de 14 municípios do Piauí: Amarante, Água Branca, Baixa Grande do Ribeiro, Batalha, Canto do Buriti, Castelo do Piauí, Curimatá, Elesbão Veloso, Guadalupe, Miguel Alves, Paulistana, Piracuruca, Simões e Simplício Mendes",
+    "custo": "não informado na fonte conferida",
+    "prazo": "Unidades a partir de 2027",
+    "destaque": "60 vagas em cada unidade; mais de 1.580 vagas no total.",
+    "link": "https://conectapiaui.com.br/noticia/educacao/faculdade-pit-anuncia-expansao-para-14-municipios-do-piaui-e-lanca-3-novos-cursos-19147.html",
+    "fonte": "https://conectapiaui.com.br/noticia/educacao/faculdade-pit-anuncia-expansao-para-14-municipios-do-piaui-e-lanca-3-novos-cursos-19147.html",
+    "verificado_em": "2026-11-20"
+  }
+]

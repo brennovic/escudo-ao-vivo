@@ -1,0 +1,60 @@
+{
+  "versao": "2026-11-20.1",
+  "titulo": "Como uma IA aprende (e por que ela às vezes diz \"não sei\")",
+  "contexto": {
+    "texto": "Esta etapa é feita no laboratório de informática da escola, com o professor junto.",
+    "normas": [
+      "A Lei 15.100/2025 só permite usar aparelhos eletrônicos na aula para fins pedagógicos, com orientação do professor.",
+      "A Resolução CNE/CP nº 1/2026 (art. 23) pede mediação do professor no uso de IA generativa nos Anos Finais do Ensino Fundamental."
+    ]
+  },
+  "passos": [
+    {
+      "id": "exemplos",
+      "titulo": "1. Exemplos",
+      "texto": "Uma IA não nasce sabendo. Para aprender a separar rosto original de rosto manipulado, ela recebe milhares de exemplos já marcados por pessoas: \"este é original\", \"este foi manipulado\".",
+      "lembrete": "Se os exemplos forem poucos ou parecidos demais entre si, a IA aprende errado."
+    },
+    {
+      "id": "treino",
+      "titulo": "2. Treino",
+      "texto": "No treino, a IA chuta uma resposta para cada exemplo, compara com a marcação e se ajusta um pouquinho. Repete isso muitas vezes até errar menos. Ela não entende o vídeo como a gente: ela acha padrões nos pixels.",
+      "lembrete": "Padrão de pixel muda quando o vídeo é comprimido, borrado ou o rosto aparece pequeno."
+    },
+    {
+      "id": "acerta_e_erra",
+      "titulo": "3. Acerta e erra",
+      "texto": "Toda IA erra. Às vezes aponta manipulação onde não tem (falso positivo); às vezes deixa passar uma manipulação (falso negativo). Por isso a Resolução CNE/CP nº 1/2026 diz que detectores de IA, por causa desses erros, não devem servir de base para punir ninguém.",
+      "lembrete": "Resultado de IA é pista, não prova."
+    },
+    {
+      "id": "inconclusivo",
+      "titulo": "4. Dizer \"inconclusivo\" é honesto",
+      "texto": "Quando a imagem perdeu detalhes (vídeo repassado várias vezes no WhatsApp, por exemplo), a resposta mais honesta é \"inconclusivo\": a IA não tem informação suficiente. Inventar uma certeza seria pior.",
+      "lembrete": "Na dúvida, confirme por outro canal: ligue para a pessoa ou pergunte a Palavra-Segredo da família."
+    }
+  ],
+  "verificacao": {
+    "pergunta": "Um vídeo de um parente pedindo Pix chegou muito comprimido, e a IA do laboratório respondeu \"inconclusivo\". O que fazer?",
+    "opcoes": [
+      {
+        "id": "a",
+        "texto": "Fazer o Pix, porque a IA não achou manipulação.",
+        "correta": false,
+        "feedback": "Não. \"Inconclusivo\" quer dizer que a IA não conseguiu analisar: não é um sinal verde."
+      },
+      {
+        "id": "b",
+        "texto": "Confirmar por outro canal: ligar para o número antigo da pessoa ou perguntar a Palavra-Segredo.",
+        "correta": true,
+        "feedback": "Isso! A IA ajuda, mas quem decide é você — confirmando por outro caminho."
+      },
+      {
+        "id": "c",
+        "texto": "Mandar o vídeo de novo até a IA dar outra resposta.",
+        "correta": false,
+        "feedback": "Não. Repetir não melhora o vídeo. O caminho é confirmar com a pessoa por outro canal."
+      }
+    ]
+  }
+}

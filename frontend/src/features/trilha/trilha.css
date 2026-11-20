@@ -1,0 +1,31 @@
+/* Tela 1 — Trilha */
+.trilha { display: grid; gap: 20px; }
+.trilha__contexto { margin-top: 0; border-left-color: var(--cor-primaria); background: var(--cor-primaria-clara); }
+.trilha__contexto p { font-size: 0.95rem; }
+.trilha__parte { padding-top: 8px; border-top: 2px solid var(--cor-superficie-2); }
+.trilha__num {
+  display: inline-grid; place-items: center; width: 32px; height: 32px; margin-right: 6px; border-radius: 50%;
+  background: var(--cor-primaria); color: var(--cor-sobre-primaria); font-size: 1rem; vertical-align: middle;
+}
+.trilha__fim { border-width: 2px; }
+.trilha__checklist { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 4px; }
+.trilha__checklist .feito { color: var(--cor-ok); font-weight: 600; }
+.trilha__dica { margin: 8px 0 0; font-size: 0.9rem; color: var(--cor-texto-suave); }
+
+.microlicao__progresso { margin: 0 0 6px; font-weight: 700; color: var(--cor-primaria); }
+.microlicao__trilho { display: flex; gap: 6px; margin-bottom: 12px; }
+.microlicao__ponto { flex: 1; height: 6px; border-radius: 99px; background: var(--cor-superficie-2); }
+.microlicao__ponto--feito { background: var(--cor-primaria); }
+.microlicao__cartao { margin: 0; padding: 16px; border: 1px solid var(--cor-borda); border-radius: var(--raio); background: var(--cor-superficie); min-height: 180px; }
+.microlicao__lembrete { margin: 0; padding: 10px 12px; border-radius: var(--raio-pequeno); background: var(--cor-atencao-fundo); color: var(--cor-atencao-texto); font-weight: 600; }
+.microlicao__verificacao legend { font-weight: 700; padding: 0 4px; margin-bottom: 8px; }
+.microlicao__nav { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 12px; }
+.microlicao__ok { color: var(--cor-ok); font-weight: 700; }
+
+.opcao {
+  display: flex; gap: 10px; align-items: flex-start; min-height: var(--alvo-toque); margin-top: 8px; padding: 10px 12px;
+  border: 2px solid var(--cor-borda); border-radius: var(--raio-pequeno); cursor: pointer;
+}
+.opcao input { width: 22px; height: 22px; margin-top: 2px; flex: none; }
+.opcao--certa { border-color: var(--cor-ok); background: var(--cor-ok-fundo); }
+.opcao--errada { border-color: var(--cor-alerta); background: var(--cor-alerta-fundo); }

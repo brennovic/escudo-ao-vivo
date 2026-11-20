@@ -1,0 +1,16 @@
+{
+  "name": "Veraz Jovem",
+  "short_name": "Veraz Jovem",
+  "description": "Cidadania digital contra golpes e deepfakes, da escola à comunidade. Protótipo do Ideathon.",
+  "lang": "pt-BR",
+  "start_url": "./#/trilha",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f6f1",
+  "theme_color": "#0b5d4b",
+  "icons": [
+    { "src": "icons/icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/icone-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

@@ -1,5 +1,7 @@
 # Auditoria do Modelo de Deepfake
 
+> ℹ️ **Nota de 20/11/2026 (noite):** a §0 (EfficientNet-B0 V2 fp32) **continua válida** e é a base do laboratório didático do Veraz Jovem (D-19). As seções 1–9 descrevem o ConvNeXt v4 e a fusão do monitor ao vivo, que saiu da jornada (D-25).
+
 > Data: 19/11/2026, **atualizada em 20/11/2026** · Baseada em código, configurações e testes deste checkout. Nenhum treino foi executado, nenhum checkpoint foi alterado.
 > Protocolo de referência: dossiê, Seção 9.2 (14 itens) e Seção 5.2 (EVAL-VERAZ).
 

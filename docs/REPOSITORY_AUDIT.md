@@ -1,5 +1,7 @@
 # Auditoria do Repositório — `escudo-ao-vivo`
 
+> ⚠️ **Nota de 20/11/2026 (noite):** auditoria **válida como retrato do código**, mas escrita para o Escudo Veraz. As recomendações sobre monitor ao vivo, `/verificar`, upload e C2PA estão **obsoletas** (D-25). O que vale para o Veraz Jovem: achados sobre o backend, o detector ONNX, o `cropFace` e os testes, usados pelo laboratório didático. Plano vigente: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
+
 > Data da auditoria: 19/11/2026, **atualizada em 20/11/2026** · Escopo: leitura completa do código, testes seguros executados localmente, sem alterações em código, dados, checkpoints ou Git.
 > Documentos relacionados: [MODEL_AUDIT.md](MODEL_AUDIT.md) · [TECHNICAL_RISKS.md](TECHNICAL_RISKS.md) · [REUSE_STRATEGY.md](REUSE_STRATEGY.md)
 

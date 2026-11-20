@@ -1,5 +1,7 @@
 # Estratégia de Reaproveitamento
 
+> ⛔ **Obsoleto em 20/11/2026 (noite).** Era o plano de reaproveitamento do Escudo Veraz (Estratégia C, D-01), substituído pela arquitetura híbrida do Veraz Jovem (D-18). O que se reaproveita agora está em [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md) (§3 e Anexo A). Mantido como histórico.
+
 > Como transformar o `escudo-ao-vivo` no protótipo do **Escudo Veraz** aproveitando o máximo do trabalho existente sem herdar seus problemas estruturais.
 > Base de evidências: [REPOSITORY_AUDIT.md](REPOSITORY_AUDIT.md) e [MODEL_AUDIT.md](MODEL_AUDIT.md).
 

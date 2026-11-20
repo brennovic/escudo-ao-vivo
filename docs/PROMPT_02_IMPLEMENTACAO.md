@@ -1,5 +1,7 @@
 # PROMPT 02 — IMPLEMENTAÇÃO DA PRIMEIRA ETAPA (Desbloqueio + Núcleo de Decisão Honesta)
 
+> ⛔ **Obsoleto em 20/11/2026 (noite). Não colar no Claude Code.** Foi escrito para o Escudo Veraz (WebSocket ao vivo). Use os prompts por pessoa em [`docs/prompts/`](prompts/): `PROMPT_BRENNO.md`, `PROMPT_CADU.md`, `PROMPT_EU.md`. Mantido como histórico.
+
 Você é o engenheiro líder do Escudo Veraz trabalhando no repositório `escudo-ao-vivo` (FastAPI + React/Vite + MediaPipe + ONNX Runtime). A auditoria da Missão 01 está em `docs/` — leia `REPOSITORY_AUDIT.md`, `MODEL_AUDIT.md`, `REUSE_STRATEGY.md`, `TARGET_ARCHITECTURE.md`, `DECISIONS.md` e `IMPLEMENTATION_PLAN.md` antes de qualquer alteração. Esta etapa cobre **somente** as tarefas T0.1–T0.5 e T1.1–T1.5 do plano.
 
 ## Fatos verificados que você deve assumir (atualizados em 20/11)

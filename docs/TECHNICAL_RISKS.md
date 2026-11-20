@@ -2,6 +2,61 @@
 
 > Severidade: **Crítica** (impede a demo ou expõe a equipe), **Alta**, **Média**, **Baixa**. Evidências em [REPOSITORY_AUDIT.md](REPOSITORY_AUDIT.md) e [MODEL_AUDIT.md](MODEL_AUDIT.md).
 
+## Atualização de 20/11 (noite) — Veraz Jovem
+
+Com o pivô (D-17 a D-28 em [DECISIONS.md](DECISIONS.md)), vários riscos do monitor ao vivo deixam de valer e surgem outros, de integração, conteúdo e ética.
+
+### Status dos riscos anteriores
+
+| ID | Status |
+|---|---|
+| R-01 | ✅ Resolvido |
+| R-02 | ⚠️ Reduzido: fp32 V2 recebido; treino, dados e métricas seguem desconhecidos → o lab é **didático**, sem promessa de acurácia |
+| R-03 | ⚠️ Continua no código legado; **no laboratório é obrigatório** devolver INCONCLUSIVO sem modelo (VJ-21) |
+| R-04, R-10, R-12, R-15, R-16, R-17 | ⏸️ **Fora de escopo**: monitor ao vivo, heatmap, upload e `/verificar` não entram na jornada |
+| R-05 | ⚠️ Vale para o lab: estado por requisição (VJ-21) |
+| R-06 | ⚠️ Vale: o lab usa o mesmo `cropFace` do treino declarado (margem 10%) |
+| R-07 | ⚠️ Vale, mas o efeito é menor: o lab **mostra** falsos positivos e incerteza como lição |
+| R-08 | ⚠️ Vale para o backend do lab (Brenno fixa versões do que o lab usa) |
+| R-09 | 🔴 **Sobe para Crítico** (ver R-25) |
+| R-11 | ⏸️ Fora de escopo (C2PA no roadmap) |
+| R-13 | ⚠️ Vale: testes do lab sem rede e com `skipif` sem `.onnx` |
+| R-14 | ⚠️ Vale: o model card declara as bases e o uso só didático |
+| R-18 | ⚠️ Vale: backend só em `127.0.0.1` |
+| R-19, R-20 | ⚠️ Mitigados por VJ-20 (caminho + hash; sem int8) |
+| R-21 | ⏸️ Fora de escopo (reset do WebSocket) |
+| R-22 | ✅ Resolvido: repositório privado (404 sem autenticação, conferido em 20/11) |
+| R-23 | ⚠️ Vale: só mídia autorizada (D-20) |
+| R-24 | ⚠️ Vale: `main` = `escudo-veraz` até `5e52412`; original na tag `v4.0.0` |
+| C-01 a C-06 | Substituídos pelos riscos competitivos abaixo |
+
+### Novos riscos
+
+| ID | Risco | Sev. | Mitigação | Dono |
+|---|---|---|---|---|
+| R-25 | MediaPipe baixado no `postinstall` (`frontend/public/mediapipe/`, fora do Git): sem internet no evento, o lab fica sem detecção de rosto | **Crítica** | Rodar `npm ci` hoje; copiar a pasta para pendrive; teste em modo avião (VJ-40); sem rosto ⇒ INCONCLUSIVO explicado | Brenno |
+| R-26 | Três pessoas no mesmo frontend com Claude Code: conflitos e build quebrado na véspera | **Alta** | Pastas com dono único (TEAM_PLAN §2); contratos congelados; stubs na 1ª hora; `git pull --rebase` antes de cada push; só o Eu edita `App.jsx` e `package.json` | Todos |
+| R-27 | Filtro da mentoria burlável ("nove oito...", "8 6 9 9", "zap", emojis) ou bloqueando frases comuns ("tenho 15 anos", "aula 3") | **Alta** | Testes adversariais e lista de controle (VJ-30); na tela, dizer que o filtro é uma das camadas, junto com professor visível e denúncia | Eu |
+| R-28 | O checador passa falsa sensação de segurança quando não acha sinais | **Alta** (ética) | Sem nível "seguro"; rótulo "não achei sinais fortes — isso não garante"; ação padrão sempre "confirme por outro canal" | Cadu |
+| R-29 | Número errado no slide diante de banca do governo | **Alta** | Só [FONTES_VERIFICADAS.md](FONTES_VERIFICADAS.md) (D-26); revisão cruzada às 8h de 22/11 | Eu |
+| R-30 | Mentores ou instituições parecerem parceiros reais | **Alta** (ética/regulamento 1.3.2.b) | Mentores fictícios rotulados "exemplo"; no pitch, parcerias são "a buscar", nunca "confirmadas" | Eu |
+| R-31 | O lab ser lido como "vigilância por IA" ou "detector que funciona" | **Alta** | Sem câmera, sem upload (D-20); mensagem central = "às vezes a IA tem que dizer *inconclusivo*"; citar o glossário da Res. CNE/CP 1/2026 (item 34) | Brenno + Eu |
+| R-32 | Backend do lab falhar no palco | **Média** | A jornada não depende dele; plano B rotulado (VJ-25); demo ao vivo só se a banca pedir, o pitch usa capturas | Brenno |
+| R-33 | Escopo grande demais para o tempo | **Alta** | P0 enxuto (4 telas); P1 só depois do teste integrado de 21/11, 23h | Eu |
+| R-34 | Links de oportunidades quebrados ou prazos vencidos | **Média** | `verificado_em` em cada item; a tela mostra a data; checar de novo em 22/11 de manhã | Eu |
+| R-35 | Prometer financiamento indisponível (Centelha 3 já está em contratação) | **Média** | No modelo de negócio, citar "editais estaduais de inovação" sem valores; CPSI com números da LC 182 | Eu |
+| R-36 | Interpretação errada da Lei 14.811 ("voluntários", prazo de 6 meses) | **Média** | Usar a redação de FONTES_VERIFICADAS §3; mentores só por instituições âncora | Eu |
+| R-37 | Uso de código pré-existente (detector, monitor) questionado pela organização | **Média** | Perguntar na abertura (21/11, 13h50); deixar claro que o detector é do integrante Brenno, anterior ao evento, e que a jornada foi feita no evento | Eu |
+
+### Riscos competitivos (Veraz Jovem)
+
+| ID | Risco | Mitigação |
+|---|---|---|
+| C-07 | Ser visto como "mais um app educativo" | Abrir pelo dado do Procon/MPPI e pelo dado de que metade dos pais aprende com os filhos; mostrar a ponte concreta para PIT, IMPA Tech e Piauí Oportunidades |
+| C-08 | Banca de segurança pública × banca de inovação | Os primeiros 50 s amarram as duas frases do desafio |
+| C-09 | "Por que não usar o Piauí Oportunidades?" | Não competimos: somos a ponte segura até ele, para quem ainda tem menos de 18 anos e não tem conta gov.br/PC |
+| C-10 | Pergunta sobre acurácia do detector | "Não prometemos detecção. O lab ensina por que a IA às vezes não sabe, como pede a Resolução CNE/CP 1/2026" |
+
 ## Atualização de 20/11
 
 | ID | Novo status |

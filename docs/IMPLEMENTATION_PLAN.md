@@ -1,3 +1,78 @@
+# Plano de Implementação
+
+## Atualização de 20/11/2026 (noite) — Plano do Veraz Jovem (vigente)
+
+> Substitui as Fases 0–6 abaixo, que eram do "Escudo Veraz" e ficam como histórico (status de cada uma na tabela de transição no fim desta seção).
+> Arquitetura e contratos: [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md). Donos, horários e critérios por pessoa: [TEAM_PLAN.md](TEAM_PLAN.md). Números: só [FONTES_VERIFICADAS.md](FONTES_VERIFICADAS.md).
+> **Code freeze: 22/11, 10h.** PDF na GRITE: até 13h de 22/11 (meta: 11h30).
+
+### P0 — sem isso não há demo honesta (até o freeze)
+
+| ID | Tarefa | Dono | Depende de | Critério de aceitação |
+|---|---|---|---|---|
+| VJ-00 | Vitest no `package.json`; `npm test` roda; shell com as 4 rotas importando stubs de cada dono; monitor ao vivo movido para `src/legacy/` sem ser roteado | Eu | — | `npm run build` e `npm test` passam; as 4 rotas abrem |
+| VJ-01 | Stubs dos componentes de cada dono exportando o nome combinado (`LabDetector`, `QuizPrebunking`, `ChecadorScreen`, `MissaoScreen`) | Cada dono | VJ-00 | Build passa com os stubs |
+| VJ-10 | `regras.json` com os 6 golpes P0 e sinais de pedido de dados | Cadu | — | Validação do esquema no teste |
+| VJ-11 | `casos_teste.json` com ≥ 5 positivos e ≥ 5 negativos por golpe | Cadu | VJ-10 | Arquivo revisado por Eu |
+| VJ-12 | `engine/antigolpe` conforme contrato §4.1 | Cadu | VJ-10 | Todos os casos de teste passam; nenhuma saída com "seguro" ou "é golpe" |
+| VJ-13 | Tela 3 "Posso enviar meus dados?" (colar texto, resultado explicado, ações, canais) | Cadu | VJ-12 | 3 exemplos prontos em 1 clique; resultado em < 300 ms |
+| VJ-14 | Tela 2 Missão Família (Palavra-Segredo local, checklist 2FA/BC Protege+/B.O. Fácil/MED 2.0) | Cadu | VJ-00 | Textos batem com FONTES_VERIFICADAS; nada sai do aparelho |
+| VJ-15 | `<QuizPrebunking/>` com 3 cenários (Familiar em Apuros, Emprego dos Sonhos, Golpe da Tarefa) | Cadu | VJ-10 | Feedback explicado em cada resposta |
+| VJ-20 | Backend do lab: modelo por caminho explícito + SHA-256; sem int8 nem `deepfake_detector_custom.onnx` no fallback; `GET /api/v1/health` | Brenno | — | Hash errado ⇒ `disponivel:false`; teste pytest |
+| VJ-21 | `POST /api/v1/lab/analisar`: gate de rosto/qualidade, sessão por requisição, agregação e 3 estados (contrato §4.5) | Brenno | VJ-20 | Sem modelo ⇒ INCONCLUSIVO; quadro borrado ⇒ INCONCLUSIVO; duas requisições não se influenciam |
+| VJ-22 | Mensagens pedagógicas por estado e motivo (`lab/textos.py`) | Brenno | VJ-21 | Revisadas por Eu (sem "real", "100%", "seguro") |
+| VJ-23 | Amostras autorizadas (≥ 1 real e ≥ 1 manipulada de integrante adulto) + `README_CONSENT.md` + `GET /api/v1/lab/amostras` | Brenno | — | Consentimento escrito; mídia fora do Git |
+| VJ-24 | `<LabDetector/>`: escolher amostra → transformação → extrair 8 quadros com MediaPipe → enviar → mostrar estado, motivo, "o que fazer" e "detalhes técnicos" recolhidos | Brenno | VJ-21 | Mesma amostra dá resultados diferentes com compressão forte (demonstra o INCONCLUSIVO) |
+| VJ-25 | Plano B do lab: backend fora ⇒ explicação + capturas rotuladas "resultado gravado em 21/11" | Brenno | VJ-24 | Testado com o backend desligado |
+| VJ-26 | `MODEL_CARD.md` (hash, shapes, latência medida, limites, dados de treino declarados) + medições em `docs/MEASUREMENTS.md` | Brenno | VJ-20 | Nenhum número sem comando executado |
+| VJ-27 | `scripts/start_demo.ps1` sobe backend e frontend | Brenno | VJ-21 | Sobe em < 15 s em modo avião |
+| VJ-30 | `engine/mentoria` conforme contrato §4.2 + testes adversariais (número por extenso, com espaços, com pontos, "me chama no zap") | Eu | VJ-00 | ≥ 30 casos; nenhum falso bloqueio em frases comuns da lista de controle |
+| VJ-31 | Tela 4: Selo Guardião (JSON formato OB 3.0, não assinado, rotulado) + sala de mentoria (mentores fictícios rotulados "exemplo", sem mensagem privada, botão de denúncia) + oportunidades curadas | Eu | VJ-30 | Digitar telefone ou CPF é bloqueado ao vivo; links e datas batem com FONTES_VERIFICADAS |
+| VJ-32 | Tela 1: container da Trilha + microlição "como uma IA aprende" (integra `LabDetector` e `QuizPrebunking`) | Eu | VJ-01 | Fluxo Trilha → Missão → Checador → Guardião clicável de ponta a ponta |
+| VJ-33 | PWA: manifest + service worker cacheando o build | Eu | VJ-00 | Recarregar sem rede abre as 4 telas |
+| VJ-40 | Teste integrado em modo avião no notebook da demo | Todos | tudo acima | Checklist do TEAM_PLAN marcado |
+| VJ-41 | Capturas reais das telas para o slide 6 | Eu | VJ-40 | Capturas sem edição de conteúdo |
+| VJ-42 | Deck de 10 slides em PDF + roteiro de 180 s ([SLIDES_CONTEUDO.md](SLIDES_CONTEUDO.md)) | Eu | VJ-41 | Ensaio entre 165 e 175 s; todos os números com ✅/⚠️ |
+| VJ-43 | Submissão na GRITE | Eu | VJ-42 | Comprovante até 11h30 de 22/11 |
+
+### P1 — se sobrar tempo depois do P0 estável
+
+| ID | Tarefa | Dono |
+|---|---|---|
+| VJ-50 | Web Share Target no Android (compartilhar do WhatsApp direto para o checador) | Cadu |
+| VJ-51 | Explicar no checador por que cada sinal pesa (destaque do trecho no texto) | Cadu |
+| VJ-52 | Calibração simples dos limiares do lab com as amostras autorizadas (`calibration.json`, N declarado) | Brenno |
+| VJ-53 | Painel "para a família" em linguagem simples (visual law) com o que o aluno fez, sem dados pessoais | Eu |
+| VJ-54 | Exportar o selo como arquivo `.json` e cartão com QR que aponta para a explicação do formato | Eu |
+| VJ-55 | Leitura em voz alta (Web Speech) do resultado do checador para idosos | Cadu |
+
+### P2 — pós-evento (roadmap do slide 10)
+
+`onnxruntime-web` no laboratório (sem servidor); bot de WhatsApp opt-in reaproveitando `regras.json`; selo assinado (Open Badges 3.0 / W3C VC 2.0) por emissor institucional; login escolar com sinal etário sem biometria; painel parental (ECA Digital, arts. 17–18); orientador vocacional com LLM soberano sob mediação docente; credenciamento de mentores com certidões (art. 59-A do ECA); C2PA como conteúdo da trilha; retreino do detector com bases licenciadas e protocolo por identidade.
+
+### Testes obrigatórios (Veraz Jovem)
+
+- `npm test`: casos do antigolpe (positivos e negativos por golpe), filtro da mentoria (adversariais e controle), validação do esquema de `regras.json` e `oportunidades.json`.
+- `pytest backend/tests/test_lab_*.py`: hash, sem modelo ⇒ INCONCLUSIVO, gate, sessões isoladas, limites do payload (422/404).
+- `npm run build` num clone limpo; demo em modo avião.
+- Revisão humana de todos os textos de tela: nenhum "seguro", "real", "100%", "é golpe"; nenhum número fora de FONTES_VERIFICADAS.
+
+### Transição: o que acontece com as fases antigas
+
+| Fase antiga | Status |
+|---|---|
+| Fase 0 (desbloqueio) | T0.1 ✅, T0.2 ✅; T0.3 → VJ-20/VJ-26; T0.4/T0.5 → dentro de VJ-20 (Brenno), restritos ao que o lab usa |
+| Fase 1 (decisão honesta) | Absorvida por VJ-20 a VJ-22, no endpoint do laboratório em vez do WebSocket |
+| Fase 2 (UX do modo ao vivo) | **Obsoleta** (monitor ao vivo fora da jornada) |
+| Fase 3 (C2PA, upload, `/verificar`, antigolpe em Python) | **Obsoleta**; o antigolpe renasce como VJ-10 a VJ-13 no navegador |
+| Fase 4 (demo) | Reescrita como VJ-23, VJ-27, VJ-40, VJ-41 |
+| Fase 5 (diferenciais) | T5.3/T5.4 viraram P0 (Telas 1, 2 e 4); T5.6 → VJ-33; T5.7 → VJ-55; T5.1 → VJ-52; demais obsoletas |
+| Fase 6 (pós-evento) | Substituída pelo P2 acima |
+
+---
+
+## Histórico — Plano do Escudo Veraz (19–20/11/2026), obsoleto
+
 # Plano de Implementação — Escudo Veraz sobre o `escudo-ao-vivo`
 
 > Estratégia C (híbrida). Branch `escudo-veraz`. Tarefas pequenas, verificáveis e em ordem de dependência.

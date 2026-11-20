@@ -1,0 +1,73 @@
+{
+  "versao": "2026-11-20.1",
+  "aviso": "Salas, mentores, professores e mensagens desta tela são fictícios (exemplo) e vivem só na memória da página. Nenhuma pessoa ou instituição real aparece como parceira.",
+  "dominios_homologados": [
+    "pi.gov.br",
+    "piauioportunidades.pi.gov.br",
+    "gov.br",
+    "oniabrasil.com.br",
+    "impatech.edu.br",
+    "agenciagov.ebc.com.br",
+    "conectapiaui.com.br",
+    "cetic.br"
+  ],
+  "motivos_denuncia": [
+    { "id": "pediu_dado", "texto": "Pediu telefone, endereço, foto ou outro dado pessoal" },
+    { "id": "conversa_privada", "texto": "Chamou para conversar fora da sala" },
+    { "id": "ofensiva", "texto": "Mensagem ofensiva, assustadora ou de cunho sexual" },
+    { "id": "dinheiro", "texto": "Pediu dinheiro ou ofereceu pagamento, prêmio ou vaga" },
+    { "id": "outro", "texto": "Outro motivo" }
+  ],
+  "salas": [
+    {
+      "id": "python-iniciante",
+      "tema": "Primeiros passos em Python",
+      "instituicao_ancora": "Exemplo: instituição parceira",
+      "professor_visivel": true,
+      "mensagens_privadas": false,
+      "professor": { "pseudonimo": "Prof.ª Exemplo (professora da turma)", "papel": "professor" },
+      "mentores": [
+        { "pseudonimo": "Mentora Exemplo A", "papel": "mentor", "descricao": "exemplo: estudante de computação" },
+        { "pseudonimo": "Mentor Exemplo B", "papel": "mentor", "descricao": "exemplo: desenvolvedor voluntário" }
+      ],
+      "mensagens": [
+        { "id": "py1", "autor": { "pseudonimo": "Prof.ª Exemplo (professora da turma)", "papel": "professor" }, "texto": "Bem-vindos! Esta sala é só em grupo e eu acompanho tudo. Dúvida boba não existe.", "status": "publicada" },
+        { "id": "py2", "autor": { "pseudonimo": "Mentora Exemplo A", "papel": "mentor" }, "texto": "Primeiro desafio: escrevam um programa que pergunta a idade e diz quantos anos faltam para 18. Postem o código aqui.", "status": "publicada" },
+        { "id": "py3", "autor": { "pseudonimo": "Guardião Babaçu 12", "papel": "aluno" }, "texto": "Consegui! Usei input() e int(). Mas deu erro quando digitei letra.", "status": "publicada" },
+        { "id": "py4", "autor": { "pseudonimo": "Mentor Exemplo B", "papel": "mentor" }, "texto": "Ótimo erro para aprender: amanhã vemos try/except. Errar faz parte de programar.", "status": "publicada" }
+      ]
+    },
+    {
+      "id": "onia-preparacao",
+      "tema": "Preparação para a ONIA",
+      "instituicao_ancora": "Exemplo: instituição parceira",
+      "professor_visivel": true,
+      "mensagens_privadas": false,
+      "professor": { "pseudonimo": "Prof. Exemplo (professor de matemática)", "papel": "professor" },
+      "mentores": [
+        { "pseudonimo": "Mentora Exemplo C", "papel": "mentor", "descricao": "exemplo: ex-participante de olimpíadas" }
+      ],
+      "mensagens": [
+        { "id": "on1", "autor": { "pseudonimo": "Mentora Exemplo C", "papel": "mentor" }, "texto": "A ONIA é a Olimpíada Nacional de IA. É gratuita e tem categorias para o EF II, o ensino médio e uma categoria livre.", "status": "publicada" },
+        { "id": "on2", "autor": { "pseudonimo": "Guardião Pequi 5", "papel": "aluno" }, "texto": "Precisa saber programar para participar?", "status": "publicada" },
+        { "id": "on3", "autor": { "pseudonimo": "Prof. Exemplo (professor de matemática)", "papel": "professor" }, "texto": "Confiram as regras no site oficial: oniabrasil.com.br. Vamos estudar juntos aqui na sala.", "status": "publicada" }
+      ]
+    },
+    {
+      "id": "hackers-do-bem",
+      "tema": "Como funciona o Hackers do Bem",
+      "instituicao_ancora": "Exemplo: instituição parceira",
+      "professor_visivel": true,
+      "mensagens_privadas": false,
+      "professor": { "pseudonimo": "Prof.ª Exemplo (professora de informática)", "papel": "professor" },
+      "mentores": [
+        { "pseudonimo": "Mentor Exemplo D", "papel": "mentor", "descricao": "exemplo: profissional de cibersegurança" }
+      ],
+      "mensagens": [
+        { "id": "hb1", "autor": { "pseudonimo": "Mentor Exemplo D", "papel": "mentor" }, "texto": "O Hackers do Bem é um curso gratuito e on-line de cibersegurança, para quem cursa ou já concluiu o ensino médio.", "status": "publicada" },
+        { "id": "hb2", "autor": { "pseudonimo": "Guardião Seriema 31", "papel": "aluno" }, "texto": "Hacker do bem é quem protege sistemas, certo?", "status": "publicada" },
+        { "id": "hb3", "autor": { "pseudonimo": "Mentor Exemplo D", "papel": "mentor" }, "texto": "Isso! E a primeira regra é nunca passar senha nem código de verificação para ninguém.", "status": "publicada" }
+      ]
+    }
+  ]
+}

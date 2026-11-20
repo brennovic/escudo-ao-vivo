@@ -1,20 +1,18 @@
-"""Detector de Deepfakes Customizado via ONNX Runtime (EfficientNet-B0 v2).
+"""Detector de Deepfakes via ONNX Runtime (EfficientNet-B0 V2 fp32).
 
-Executa inferência rápida em CPU (~20ms) usando EfficientNet-B0 v2 exportado em ONNX:
-- Suporta effb0_deepfake_fp32.onnx (produção padrão, ~15.27 MB, ~20ms) com fallback para effb0_deepfake_int8.onnx (~4.11 MB).
-- Caminho configurável via variável de ambiente ESCUDO_ONNX_MODEL ou constante.
-- Singleton carregado uma única vez na inicialização (sem recarregar por requisição).
-- Recorte do rosto com ~10% de margem a partir dos marcos do MediaPipe.
-- Conversão BGR -> RGB, redimensionamento 224x224, float32 [0.0, 1.0], normalização ImageNet e formato NCHW.
-- Entrada: 'input', shape (batch_size, 3, 224, 224).
-- Saída: 'logits', shape (batch_size, 2).
-- Mapeamento: Classe 0 = real, Classe 1 = fake (deepfake).
-- Softmax estável com extração de prob_fake = probs[1].
-- Agregação temporal balanceada (mediana de 15 a 20 frames) para filtrar ruídos espúrios de webcam.
+Configuração segura para o laboratório didático do Veraz Jovem:
+- Caminho explícito via variável de ambiente VERAZ_MODEL_PATH (sem fallback silencioso).
+- Verificação obrigatória de integridade via SHA-256 antes de inicializar a sessão.
+- Sem fallback automático para int8 nem para deepfake_detector_custom.onnx.
+- Função de inferência pura (predict_pure) sem estado global entre requisições.
+- Entrada: 'input', shape (batch_size, 3, 224, 224), RGB normalizado ImageNet.
+- Saída: 'logits', shape (batch_size, 2) sem softmax no grafo (Classe 0 = real, Classe 1 = fake).
 """
 from __future__ import annotations
 
+import hashlib
 import logging
+import math
 import os
 import threading
 import time
@@ -27,33 +25,57 @@ import numpy as np
 
 log = logging.getLogger("escudo.onnx_detector")
 
-# Configuração do modelo: padrão FP32 (produção calibrada), fallback INT8
-DEFAULT_MODEL_NAME = os.getenv("ESCUDO_ONNX_MODEL", "effb0_deepfake_fp32.onnx")
-FALLBACK_MODEL_NAME = "effb0_deepfake_int8.onnx"
+MODEL_ID = "effb0-v2-fp32"
+SHA256_ESPERADO = "ab5dede2c8862108da88c4eb9c8de5ed54bfb1cfa80da8283567c849abd48d3a"
+DEFAULT_MODEL_NAMES = (
+    "effb0_deepfake_fp32V2.onnx",
+    "effb0_deepfake_fp32.onnx",
+)
+DEFAULT_MODEL_NAME = DEFAULT_MODEL_NAMES[0]
 
 # Normalização padrão ImageNet
 IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32).reshape(1, 1, 3)
 IMAGENET_STD = np.array([0.229, 0.224, 0.225], dtype=np.float32).reshape(1, 1, 3)
-# Aliases para compatibilidade retroativa
+# Aliases mantidos por compatibilidade com testes legados
 VIT_MEAN = IMAGENET_MEAN
 VIT_STD = IMAGENET_STD
 
 
+def calcular_sha256(caminho: Path) -> str:
+    """Calcula o digest SHA-256 em hexadecimal minúsculo lendo o arquivo em blocos."""
+    digest = hashlib.sha256()
+    with caminho.open("rb") as fh:
+        for bloco in iter(lambda: fh.read(1024 * 1024), b""):
+            digest.update(bloco)
+    return digest.hexdigest()
+
+
 class CustomONNXDetector:
-    """Detector singleton baseado em ONNX Runtime (EfficientNet-B0 CPU)."""
+    """Detector baseado em ONNX Runtime (EfficientNet-B0 V2 fp32 em CPU)."""
 
     _instance: CustomONNXDetector | None = None
     _lock = threading.Lock()
 
-    def __init__(self, model_path: str | Path | None = None):
+    def __init__(
+        self,
+        model_path: str | Path | None = None,
+        expected_sha256: str = SHA256_ESPERADO,
+    ):
         self.session = None
         self.input_name: str = "input"
         self.output_name: str = "logits"
         self.is_loaded: bool = False
-        self.model_path = Path(model_path) if model_path else None
+        self._explicit_path: Path | None = Path(model_path) if model_path else None
+        self.model_path: Path | None = self._explicit_path
         self.model_file_name: str = DEFAULT_MODEL_NAME
 
-        # Controle de taxa e agregação temporal balanceada (janela de 10 frames)
+        self.model_id: str = MODEL_ID
+        self.expected_sha256: str = expected_sha256.lower()
+        self.sha256: str | None = None
+        self.sha256_ok: bool = False
+        self.load_error: str | None = None
+
+        # Estado legado usado apenas por predict_frame (WebSocket do monitor antigo)
         self.history: deque[float] = deque(maxlen=10)
         self.alpha_up: float = 0.18
         self.alpha_down: float = 0.35
@@ -61,9 +83,9 @@ class CustomONNXDetector:
         self.last_raw_risk: float = 0.08
         self.last_inference_time: float = 0.0
         self.last_inference_latency_ms: float = 0.0
-        self.min_interval_s: float = 0.05  # até 20 FPS em tempo real
+        self.min_interval_s: float = 0.05
 
-        # Diagnóstico
+        # Diagnóstico legado
         self.last_logits: list[float] = []
         self.inference_count: int = 0
 
@@ -79,63 +101,98 @@ class CustomONNXDetector:
                     cls._instance.load_model()
         return cls._instance
 
+    @classmethod
+    def reset_instance(cls) -> None:
+        """Descarta o singleton atual (usado em testes e recarga controlada)."""
+        with cls._lock:
+            cls._instance = None
+
     def _find_model_file(self) -> Path | None:
-        if self.model_path and self.model_path.is_file():
-            return self.model_path
+        """Resolve o caminho do modelo fp32 sem fallback para int8 ou ViT."""
+        # 1. Caminho explícito passado no construtor: não faz fallback silencioso.
+        if self._explicit_path is not None:
+            return self._explicit_path.resolve() if self._explicit_path.is_file() else None
 
-        # Se um caminho ou nome foi passado explicitamente, priorizá-lo
-        requested_name = self.model_path.name if self.model_path else None
+        # 2. Variável de ambiente VERAZ_MODEL_PATH: caminho explícito obrigatório.
+        if "VERAZ_MODEL_PATH" in os.environ:
+            env_path = os.environ["VERAZ_MODEL_PATH"].strip()
+            if not env_path:
+                return None
+            candidato = Path(env_path)
+            return candidato.resolve() if candidato.is_file() else None
 
-        models_to_try = []
-        if requested_name:
-            models_to_try.append(requested_name)
-        if DEFAULT_MODEL_NAME not in models_to_try:
-            models_to_try.append(DEFAULT_MODEL_NAME)
-        if FALLBACK_MODEL_NAME not in models_to_try:
-            models_to_try.append(FALLBACK_MODEL_NAME)
-        models_to_try.append("deepfake_detector_custom.onnx")
-
-        for m_name in models_to_try:
-            candidates = [
-                Path("backend/models") / m_name,
-                Path("models") / m_name,
-                Path(m_name),
-                Path(__file__).resolve().parents[1] / "models" / m_name,
-                Path(__file__).resolve().parents[2] / m_name,
-                Path(__file__).resolve().parents[2] / "backend" / "models" / m_name,
-            ]
-            for c in candidates:
-                if c.is_file():
-                    return c.resolve()
+        # 3. Busca local restrita somente aos nomes esperados do fp32 V2.
+        backend_dir = Path(__file__).resolve().parents[1]
+        repo_dir = backend_dir.parent
+        for nome in DEFAULT_MODEL_NAMES:
+            candidatos = (
+                backend_dir / "models" / nome,
+                Path("backend/models") / nome,
+                Path("models") / nome,
+                repo_dir / nome,
+                Path(nome),
+            )
+            for caminho in candidatos:
+                if caminho.is_file():
+                    return caminho.resolve()
         return None
 
     def load_model(self) -> bool:
-        """Carrega a sessão ONNX Runtime com provedor de execução CPU."""
-        if self.is_loaded:
+        """Valida o SHA-256 e inicializa a sessão ONNX Runtime em CPU."""
+        if self.is_loaded and self.sha256_ok:
             return True
 
         with self._load_lock:
-            if self.is_loaded:
+            if self.is_loaded and self.sha256_ok:
                 return True
+
+            self.is_loaded = False
+            self.session = None
+            self.sha256 = None
+            self.sha256_ok = False
+            self.load_error = None
 
             target_path = self._find_model_file()
             if target_path is None:
-                log.error("Modelo ONNX customizado '%s' não encontrado.", DEFAULT_MODEL_NAME)
+                self.load_error = "arquivo_ausente"
+                log.warning(
+                    "Modelo ONNX fp32 não encontrado (defina VERAZ_MODEL_PATH)."
+                )
                 return False
 
             try:
-                import os
+                digest = calcular_sha256(target_path)
+            except OSError as exc:
+                self.load_error = "erro_leitura"
+                log.error("Falha ao ler arquivo do modelo ONNX: %s", exc)
+                return False
+
+            self.sha256 = digest
+            if digest.lower() != self.expected_sha256:
+                self.sha256_ok = False
+                self.load_error = "sha256_divergente"
+                log.error(
+                    "SHA-256 do modelo '%s' não confere (obtido=%s..., esperado=%s...). Modelo bloqueado.",
+                    target_path.name,
+                    digest[:8],
+                    self.expected_sha256[:8],
+                )
+                return False
+
+            self.sha256_ok = True
+
+            try:
                 import onnxruntime as ort
 
-                log.info("Carregando modelo ONNX: %s...", target_path)
+                log.info("Carregando modelo ONNX verificado: %s", target_path.name)
                 t0 = time.perf_counter()
                 opts = ort.SessionOptions()
                 opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
                 opts.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
-                # Em CPUs com Hyper-Threading (ex: 2 núcleos / 4 threads), metade dos núcleos lógicos
-                # evita contenção entre threads e reduz latência de inferência
                 total_cpus = os.cpu_count() or 4
-                opts.intra_op_num_threads = max(1, total_cpus // 2) if total_cpus <= 4 else min(total_cpus, 4)
+                opts.intra_op_num_threads = (
+                    max(1, total_cpus // 2) if total_cpus <= 4 else min(total_cpus, 4)
+                )
                 opts.inter_op_num_threads = 1
                 self.session = ort.InferenceSession(
                     str(target_path),
@@ -150,24 +207,34 @@ class CustomONNXDetector:
 
                 dt = (time.perf_counter() - t0) * 1000
                 log.info(
-                    "Modelo ONNX '%s' carregado em %.1f ms! Input: '%s' (shape: %s), Output: '%s' (shape: %s)",
+                    "Modelo ONNX '%s' carregado em %.1f ms (sha256=%s).",
                     target_path.name,
                     dt,
-                    self.input_name,
-                    inputs[0].shape if inputs else "unknown",
-                    self.output_name,
-                    outputs[0].shape if outputs else "unknown",
+                    digest[:8],
                 )
                 self.model_path = target_path
                 self.model_file_name = target_path.name
                 self.is_loaded = True
+                self.load_error = None
                 return True
             except Exception as exc:
+                self.session = None
+                self.is_loaded = False
+                self.load_error = "erro_sessao_onnx"
                 log.exception("Erro ao inicializar sessão ONNX: %s", exc)
                 return False
 
+    def status_modelo(self) -> dict[str, Any]:
+        """Retorna o bloco 'modelo' no formato do contrato GET /api/v1/health."""
+        return {
+            "id": self.model_id,
+            "disponivel": bool(self.is_loaded and self.sha256_ok and self.session is not None),
+            "sha256": self.sha256,
+            "sha256_ok": bool(self.sha256_ok),
+        }
+
     def reset_state(self, initial_risk: float = 0.08) -> None:
-        """Reinicia o histórico temporal e a suavização para uma nova conexão ou troca de rosto."""
+        """Reinicia o histórico temporal legado para uma nova conexão WS."""
         with self._predict_lock:
             self.history.clear()
             self.smoothed_risk = initial_risk
@@ -185,7 +252,7 @@ class CustomONNXDetector:
             if isinstance(oval, list) and len(oval) >= 3:
                 points = oval
             else:
-                for k, v in landmarks.items():
+                for v in landmarks.values():
                     if isinstance(v, list) and v and isinstance(v[0], (list, tuple)):
                         points.extend(v)
 
@@ -200,7 +267,6 @@ class CustomONNXDetector:
                 face_w = max(10.0, max_x - min_x)
                 face_h = max(10.0, max_y - min_y)
 
-                # Margem de 10% ao redor do rosto (preencher quadro igual treino)
                 pad_x = face_w * 0.10
                 pad_y = face_h * 0.10
 
@@ -218,36 +284,55 @@ class CustomONNXDetector:
 
     @staticmethod
     def preprocess_image(crop_bgr: np.ndarray) -> np.ndarray:
-        """Executa o pipeline padrão EfficientNet-B0 idêntico ao treino:
-
-        1. Converter para RGB (vindo de BGR do OpenCV)
-        2. Redimensionar para 224x224
-        3. Converter para float32 e dividir por 255.0 ([0.0, 1.0])
-        4. Normalizar com ImageNet (mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
-        5. Transpor de HWC para CHW e adicionar batch dimension: (1, 3, 224, 224)
-        """
-        # 1. Resize 224x224
+        """Pré-processamento padrão EfficientNet-B0 (RGB 224x224, ImageNet, NCHW)."""
         resized_bgr = cv2.resize(crop_bgr, (224, 224), interpolation=cv2.INTER_AREA)
-
-        # 2. BGR -> RGB
         img_rgb = cv2.cvtColor(resized_bgr, cv2.COLOR_BGR2RGB)
-
-        # 3. float32 [0.0, 1.0]
         img_float = img_rgb.astype(np.float32) / 255.0
-
-        # 4. Normalização ImageNet: (img - mean) / std
         normalized = (img_float - IMAGENET_MEAN) / IMAGENET_STD
-
-        # 5. Transposição para formato NCHW (1, 3, 224, 224)
         chw = np.transpose(normalized, (2, 0, 1))
-        tensor = np.expand_dims(chw, axis=0).astype(np.float32)
-        return tensor
+        return np.expand_dims(chw, axis=0).astype(np.float32)
 
     @staticmethod
     def preprocess_batch(crops_bgr: list[np.ndarray]) -> np.ndarray:
-        """Pré-processamento em lote para múltiplos rostos/frames (N, 3, 224, 224)."""
+        """Pré-processamento em lote para múltiplos recortes (N, 3, 224, 224)."""
         tensors = [CustomONNXDetector.preprocess_image(c) for c in crops_bgr]
-        return np.concatenate(tensors, axis=0) if tensors else np.empty((0, 3, 224, 224), dtype=np.float32)
+        return (
+            np.concatenate(tensors, axis=0)
+            if tensors
+            else np.empty((0, 3, 224, 224), dtype=np.float32)
+        )
+
+    @staticmethod
+    def _softmax_prob_fake(logits: np.ndarray) -> tuple[float, float]:
+        """Aplica softmax numericamente estável em logits [1, 2] -> (prob_real, prob_fake)."""
+        arr = np.asarray(logits, dtype=np.float64)
+        if arr.ndim == 1:
+            arr = arr.reshape(1, -1)
+        if arr.shape[-1] < 2 or not np.all(np.isfinite(arr)):
+            raise RuntimeError("Logits inválidos retornados pelo modelo ONNX.")
+        shifted = arr - np.max(arr, axis=-1, keepdims=True)
+        exp_l = np.exp(shifted)
+        probs = exp_l / np.sum(exp_l, axis=-1, keepdims=True)
+        prob_real = float(probs[0, 0])
+        prob_fake = float(probs[0, 1])
+        if not (math.isfinite(prob_real) and math.isfinite(prob_fake)):
+            raise RuntimeError("Probabilidade não finita após softmax.")
+        return prob_real, prob_fake
+
+    def predict_pure(self, crop_bgr: np.ndarray) -> tuple[float, float]:
+        """Inferência totalmente sem estado: retorna (prob_fake, latencia_ms).
+
+        Não lê nem altera histórico, suavização ou qualquer atributo de sessão.
+        """
+        if not (self.is_loaded and self.sha256_ok and self.session is not None):
+            raise RuntimeError("modelo_indisponivel")
+
+        tensor = self.preprocess_image(crop_bgr)
+        t0 = time.perf_counter()
+        logits = self.session.run(None, {self.input_name: tensor})[0]
+        latency_ms = (time.perf_counter() - t0) * 1000.0
+        _, prob_fake = self._softmax_prob_fake(logits)
+        return prob_fake, latency_ms
 
     def predict_frame(
         self,
@@ -255,48 +340,31 @@ class CustomONNXDetector:
         landmarks: dict[str, Any] | None = None,
         history: deque[float] | None = None,
     ) -> tuple[float, float]:
-        """Inferência ONNX do frame retornando (smoothed_risk, raw_risk).
-
-        - Classe 0 = Real
-        - Classe 1 = Fake (Deepfake)
-        """
-        if not self.is_loaded:
+        """Inferência legada para o monitor ao vivo (WebSocket), com suavização temporal."""
+        if not (self.is_loaded and self.sha256_ok and self.session is not None):
             return 0.1, 0.1
 
         now = time.monotonic()
         with self._predict_lock:
-            # Controle de taxa para não sobrecarregar
             if (now - self.last_inference_time) < self.min_interval_s:
                 return float(self.smoothed_risk), float(self.last_raw_risk)
 
             try:
                 self.inference_count += 1
-
-                # 1. Evitar recorte duplo: o frontend já envia a face recortada e enquadrada (quadrado 384x384 ou 256x256).
-                # Só roda crop_face se a imagem não for quadrada.
                 if img_bgr.shape[0] != img_bgr.shape[1] and landmarks:
                     crop = self.crop_face(img_bgr, landmarks)
                 else:
                     crop = img_bgr
 
-                # 2. Pré-processamento exato (NCHW 1x3x224x224)
                 tensor = self.preprocess_image(crop)
-
-                # 3. Execução ONNX
                 t_infer_start = time.perf_counter()
                 logits = self.session.run(None, {self.input_name: tensor})[0]
                 self.last_inference_latency_ms = (time.perf_counter() - t_infer_start) * 1000
                 self.last_logits = logits.flatten().tolist()
 
-                # 4. Função Softmax numericamente estável nos logits: exp(x - max(x)) / sum(...)
-                exp_l = np.exp(logits - np.max(logits, axis=-1, keepdims=True))
-                probs = exp_l / np.sum(exp_l, axis=-1, keepdims=True)
-
-                # Classe 0 = real, Classe 1 = fake (deepfake)
-                prob_fake = float(probs[0, 1])
+                _, prob_fake = self._softmax_prob_fake(logits)
                 self.last_raw_risk = prob_fake
 
-                # 5. Agregação temporal balanceada (mediana de 15 frames)
                 if history is not None and history is not self.history:
                     history.append(prob_fake)
                 self.history.append(prob_fake)
@@ -307,7 +375,6 @@ class CustomONNXDetector:
                     alpha = self.alpha_up if median_val >= self.smoothed_risk else self.alpha_down
                     aggregated_score = alpha * median_val + (1.0 - alpha) * self.smoothed_risk
                 else:
-                    # Warmup (< 3 frames): média combinada com EMA assimétrico
                     mean_val = float(np.mean(hist))
                     alpha = self.alpha_up if mean_val >= self.smoothed_risk else self.alpha_down
                     aggregated_score = alpha * mean_val + (1.0 - alpha) * self.smoothed_risk
@@ -320,19 +387,20 @@ class CustomONNXDetector:
             return float(self.smoothed_risk), float(self.last_raw_risk)
 
     def predict_single(self, crop_bgr: np.ndarray) -> dict[str, Any]:
-        """Inferência direta de um recorte facial único com métricas completas."""
-        if not self.is_loaded:
-            return {"error": "Model not loaded", "prob_fake": 0.0, "prob_real": 1.0, "latency_ms": 0.0}
+        """Inferência direta de um recorte facial único, sem estado compartilhado."""
+        if not (self.is_loaded and self.sha256_ok and self.session is not None):
+            return {
+                "error": "Model not loaded",
+                "prob_fake": 0.0,
+                "prob_real": 1.0,
+                "latency_ms": 0.0,
+            }
 
         tensor = self.preprocess_image(crop_bgr)
         t0 = time.perf_counter()
         logits = self.session.run(None, {self.input_name: tensor})[0]
-        latency_ms = (time.perf_counter() - t0) * 1000
-
-        exp_l = np.exp(logits - np.max(logits, axis=-1, keepdims=True))
-        probs = exp_l / np.sum(exp_l, axis=-1, keepdims=True)
-        prob_real = float(probs[0, 0])
-        prob_fake = float(probs[0, 1])
+        latency_ms = (time.perf_counter() - t0) * 1000.0
+        prob_real, prob_fake = self._softmax_prob_fake(logits)
 
         return {
             "prob_real": prob_real,

@@ -4,8 +4,9 @@ import time
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 import pytest
+
+pd = pytest.importorskip("pandas", reason="Pipeline tabular legado é opcional (D-10) e requer pandas")
 
 from analyzers.tabular_detector import TabularDetector
 from train_tabular import train_and_calibrate, FEATURE_REASONS_PT

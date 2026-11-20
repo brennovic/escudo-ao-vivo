@@ -61,3 +61,7 @@ deepfake_detector_custom.onnx
 backend/logs/*.csv
 logs/*.csv
 *.onnx.data
+
+# Amostras autorizadas do laboratório (fora do Git, exceto consentimento)
+demo_assets_authorized/*
+!demo_assets_authorized/README_CONSENT.md

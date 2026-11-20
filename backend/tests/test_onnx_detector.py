@@ -1,4 +1,4 @@
-"""Testes automatizados do detector customizado ONNX (ConvNeXt-Tiny)."""
+"""Testes automatizados do detector customizado ONNX (EfficientNet-B0 V2 fp32)."""
 import base64
 import cv2
 import numpy as np
@@ -6,6 +6,12 @@ import pytest
 
 from analyzers.analyzer import SessionState, analyze_frame, _hysteresis, reset
 from analyzers.custom_onnx_detector import CustomONNXDetector, IMAGENET_MEAN, IMAGENET_STD
+
+_ONNX_DISPONIVEL = CustomONNXDetector()._find_model_file() is not None
+pytestmark = pytest.mark.skipif(
+    not _ONNX_DISPONIVEL,
+    reason="Arquivo .onnx fp32 V2 ausente neste clone (fora do Git pela D-15)",
+)
 
 
 def test_onnx_detector_singleton_and_session():

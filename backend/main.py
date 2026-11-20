@@ -1,6 +1,6 @@
-"""Escudo ao Vivo - servidor FastAPI (WebSocket).
+"""Veraz Jovem / Escudo ao Vivo - servidor FastAPI local (127.0.0.1).
 
-Rodar:  uvicorn main:app --reload --host 0.0.0.0 --port 8000
+Rodar:  uvicorn main:app --host 127.0.0.1 --port 8000
 """
 import asyncio
 import json
@@ -13,6 +13,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from analyzers.config import SETTINGS
 from analyzers.imaging import FrameInputError
 from analyzers.pipeline import MOCK_MODE, SessionState, analyze_frame, reset
+from routers.lab import router as lab_router
+
+CORS_ORIGINS_PERMITIDAS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:4173",
+    "http://127.0.0.1:4173",
+]
 
 class JsonFormatter(logging.Formatter):
     """Logs estruturados em JSON, sem registrar imagem ou conteúdo pessoal."""
@@ -32,8 +40,14 @@ handler.setFormatter(JsonFormatter())
 logging.basicConfig(level=logging.INFO, handlers=[handler], force=True)
 log = logging.getLogger("escudo")
 
-app = FastAPI(title="Escudo ao Vivo")
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+app = FastAPI(title="Veraz Jovem — Laboratório Didático de IA")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=CORS_ORIGINS_PERMITIDAS,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["*"],
+)
+app.include_router(lab_router)
 
 
 @app.on_event("startup")

@@ -1,6 +1,13 @@
-"""Testes automatizados do detector de deepfake baseado em visão computacional."""
+"""Testes automatizados do detector de deepfake baseado em visão computacional (legado/opcional)."""
+import os
 import numpy as np
 import pytest
+
+pytestmark = pytest.mark.skipif(
+    os.getenv("VERAZ_RUN_VISION_TESTS", "0") != "1",
+    reason="Modo ViT legado exige download do HuggingFace (arquivado pela D-10; defina VERAZ_RUN_VISION_TESTS=1 para rodar)",
+)
+
 from PIL import Image
 
 from analyzers.analyzer import SessionState, analyze_frame

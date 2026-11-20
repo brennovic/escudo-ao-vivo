@@ -17,9 +17,10 @@ const ctx = off.getContext("2d");
 
 const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
 
-/** Recorta rosto, cabelo, ombros e fundo próximo; retorna a posição para sobrepor o mapa. */
-export function cropFace(video, landmarks) {
-  const vw = video.videoWidth, vh = video.videoHeight;
+/** Recorta o rosto com margem configurada (aceita <video> ou <canvas>). */
+export function cropFace(video, landmarks, jpegQuality = JPEG_QUALITY) {
+  const vw = video.videoWidth || video.width;
+  const vh = video.videoHeight || video.height;
   let minX = 1, minY = 1, maxX = 0, maxY = 0;
   for (const p of landmarks) {
     if (p.x < minX) minX = p.x;
@@ -50,7 +51,7 @@ export function cropFace(video, landmarks) {
   const bounded = (poly) => poly.map(([x, y]) => [Math.max(0, Math.min(CROP_SIZE - 1, x)),
     Math.max(0, Math.min(CROP_SIZE - 1, y))]);
   return {
-    image: off.toDataURL("image/jpeg", JPEG_QUALITY), face_px: Math.round(faceSide),
+    image: off.toDataURL("image/jpeg", jpegQuality), face_px: Math.round(faceSide),
     image_size: CROP_SIZE, scene_rect: [sx / vw, sy / vh, side / vw, side / vh],
     landmarks: {
       face_oval: oval, left_eye: polygon(LEFT_EYE), right_eye: polygon(RIGHT_EYE),

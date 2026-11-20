@@ -4,7 +4,7 @@ export const FRAME_INTERVAL_MS = 1000; // 1 frame/s para o backend
 export const DETECT_INTERVAL_MS = 40;  // ~25 fps de malha/piscadas, rodando no navegador
 export const ACK_TIMEOUT_MS = 3000;    // se o backend não responder, libera o próximo envio
 
-export const CROP_SIZE = 384;          // cena ao redor da cabeça, ombros e fundo próximo
+export const CROP_SIZE = 384;          // recorte quadrado do rosto com margem de 10%
 export const CROP_PADDING = 0.10;       // margem de 10% ao redor da caixa delimitadora do rosto
 export const JPEG_QUALITY = 0.7;
 

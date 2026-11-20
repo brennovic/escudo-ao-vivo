@@ -1,83 +1,174 @@
-# Plano da Equipe — Divisão em 3 Frentes e Decisões Pendentes
+# Plano da Equipe — Veraz Jovem
 
-> Criado em 20/11/2026. As tarefas (T*) vêm de [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). As decisões humanas (H*) precisam de resposta da equipe antes do início do sprint.
-> Calendário: hoje (20/11) preparação · 21/11, 13h50, abertura do Ideathon · 22/11, 10h, *code freeze* · 22/11, 13h, prazo do PDF na GRITE · pitch de até 3 min.
+> **Reescrito em 20/11/2026 (noite).** O plano anterior (3 frentes do Escudo Veraz) está no [Anexo](#anexo--plano-anterior-escudo-veraz-obsoleto).
+> Tarefas `VJ-xx`: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). Contratos: [TARGET_ARCHITECTURE.md §4](TARGET_ARCHITECTURE.md). Números: [FONTES_VERIFICADAS.md](FONTES_VERIFICADAS.md). Prompts prontos: [`docs/prompts/`](prompts/).
 
-## 1. Três frentes com donos de arquivos separados
+## 1. Calendário
 
-O objetivo é que duas pessoas nunca editem os mesmos arquivos. Cada frente tem um dono e um revisor.
+| Quando | O quê |
+|---|---|
+| **20/11, 22h30** | **S0** — chamada de 15 min: cada um leu o próprio prompt e aceitou os contratos |
+| 20/11, até 23h59 | Eu: VJ-00 (shell + Vitest) no ar; cada dono sobe o stub do próprio componente |
+| **21/11, 11h** | **S1** — motores com testes verdes; lab respondendo INCONCLUSIVO sem modelo |
+| 21/11, 13h50 | Abertura do Ideathon (perguntas à organização: §8) |
+| 21/11, tarde | Oficinas e mentorias: validar a narrativa com os mentores |
+| **21/11, 17h** | **S2** — telas P0 com conteúdo real, integradas no shell |
+| **21/11, 23h** | **S3** — teste integrado em **modo avião** (VJ-40) + capturas para os slides (VJ-41). P1 só depois daqui |
+| **22/11, 8h** | **S4** — correções, revisão de textos e números, 1º ensaio cronometrado |
+| **22/11, 10h** | **Code freeze**: depois disso, só correção de bug bloqueante, com aviso no grupo |
+| 22/11, 11h30 | Eu submete o PDF na GRITE (prazo final: 13h) |
+| 22/11, após 13h | Pitch de até 3 min |
 
-### Frente A — IA, Modelo e Avaliação
-**Perfil:** quem treinou o detector (sugestão: Brenno). **Revisor:** Frente B.
-**Arquivos:** `backend/analyzers/ml/**`, `backend/analyzers/custom_onnx_detector.py`, `backend/models/**`, `backend/scripts/{calibrate,evaluate,test_inference_video}.py`, `docs/MODEL_AUDIT.md`.
+## 2. Quem é dono de quê (sem sobreposição)
 
-| Ordem | Tarefa | Prior. | Entregável verificável |
-|---|---|---|---|
-| A1 | Entregar as informações do **EfficientNet-B0 V2**: bases, contagem por classe, divisão, métricas, notebook/script, `.pth` | P0 | Seção preenchida em `backend/models/MODEL_CARD.md` |
-| A2 | Model card + caminho/SHA-256 fixos + int8 e `deepfake_detector_custom.onnx` fora do fallback automático (T0.3, D-13, D-14) | P0 | `/health` mostra o hash; hash errado ⇒ modelo não carrega |
-| A3 | `DetectorAdapter` + `DetectorSession` (estado por conexão) + `NullDetector` (T1.1, T1.2) | P0 | `test_adapter_sessions.py` verde |
-| A4 | `DecisionGate` em 3 estados (T1.3): sem modelo ou qualidade ruim ⇒ INCONCLUSIVO | P0 | `test_decision_3states.py` verde |
-| A5 | Gravar ≥10 clipes **reais autorizados** da equipe e medir FPR e latência no notebook da demo (T4.3) | P0 | `docs/MEASUREMENTS.md` com números medidos |
-| A6 | Gerar a mídia **manipulada autorizada** (integrante adulto, com consentimento) para o cenário 2 (T4.1) | P0 | Arquivo + `README_CONSENT.md` |
-| A7 | Calibração com os clipes da equipe (T5.1) | P1 | `models/calibration.json` com N declarado |
-| A8 | XAI por oclusão (ou Grad-CAM com o `.pth`) só em `/verificar` (T5.2) | P1 | Mapa oculto em INCONCLUSIVO + teste de randomização |
+Regra: **só o dono edita os arquivos da sua área.** Precisa de mudança na área de outro? Peça no grupo. Leitura é livre.
 
-### Frente B — Full-stack, Segurança e Demo
-**Perfil:** quem integra com o Claude Code. **Revisor:** Frente A (contratos de ML) e Frente C (textos).
-**Arquivos:** `backend/main.py`, `backend/analyzers/analyzer.py`, `backend/routers/**`, `backend/provenance/**`, `backend/context/engine.py`, `backend/security/**`, `backend/requirements*.txt`, `backend/tests/**` (exceto os testes de ML da Frente A), `frontend/src/**` (exceto `frontend/src/content/**`), `scripts/start_demo*`.
+| Caminho | Dono |
+|---|---|
+| `backend/**` (inclui `routers/lab.py`, `lab/**`, `analyzers/**`, `models/MODEL_CARD.md`, `tests/**`, `requirements*.txt`) | **Brenno** |
+| `frontend/src/features/lab/**` | **Brenno** |
+| `frontend/src/lib/**`, `frontend/src/hooks/**`, `frontend/src/components/**` (legado), `frontend/src/config.js`, `frontend/scripts/setup-mediapipe.mjs` | **Brenno** |
+| `demo_assets_authorized/**` (fora do Git, exceto `README_CONSENT.md`), `scripts/**`, `.gitignore` | **Brenno** |
+| `docs/MODEL_AUDIT.md`, `docs/MEASUREMENTS.md` | **Brenno** |
+| `frontend/src/engine/antigolpe/**` | **Cadu** |
+| `frontend/src/data/golpes/**` (`regras.json`, `casos_teste.json`, `canais.json`, `quiz.json`) | **Cadu** |
+| `frontend/src/features/golpes/**` (Tela 3 + `QuizPrebunking`) | **Cadu** |
+| `frontend/src/features/missao/**` (Tela 2) | **Cadu** |
+| `frontend/package.json`, `package-lock.json`, `index.html`, `vite.config.js` | **Eu** |
+| `frontend/src/main.jsx`, `App.jsx`, `App.css`, `app/**`, `legacy/**` | **Eu** |
+| `frontend/src/features/trilha/**`, `features/guardiao/**` | **Eu** |
+| `frontend/src/engine/mentoria/**`, `data/trilha/**`, `data/mentoria.json`, `data/oportunidades.json` | **Eu** |
+| `frontend/public/manifest.webmanifest`, `public/sw.js`, `public/icons/**` | **Eu** |
+| `pitch/**`, `README.md`, `docs/**` (exceto os dois do Brenno) | **Eu** |
 
-| Ordem | Tarefa | Prior. | Entregável verificável |
-|---|---|---|---|
-| B1 | Fixar dependências + testes sem rede/artefato com `skipif` (T0.4, T0.5) | P0 | `pytest` verde em venv limpo |
-| B2 | Congelar os **contratos JSON** (`/health`, WS, `/analyze/context`, `/analyze/media`) | P0 | `docs/API_CONTRACTS.md` aprovado por A e C |
-| B3 | Integrar o gate de A no `analyze_frame`, eliminar o "safe" sem modelo, corrigir o reset de 1,5 s (T1.4, T1.5, R-21) | P0 | Testes de contrato do WS verdes |
-| B4 | Leitor C2PA com 5 estados (T3.3) | P0 | `test_c2pa_reader.py` verde |
-| B5 | Motor antigolpe (engine) lendo o catálogo de regras da Frente C + `POST /analyze/context` (T3.1, T3.2) | P0 | Casos de teste de C passam |
-| B6 | `POST /analyze/media` com upload seguro e descarte (T3.5) | P0 | 415, 413 e pasta temporária vazia testados |
-| B7 | UI ao vivo em 3 estados, sem % e sem heatmap heurístico (T2.1–T2.4) | P0 | Revisão visual com C |
-| B8 | Página `/verificar` (T3.6) | P0 | Fluxo completo < 5 s local |
-| B9 | `start_demo` + teste em modo avião (T4.2) | P0 | Sobe em < 15 s sem internet |
-| B10 | Assinar a mídia autêntica com certificado de teste C2PA (T3.4) | P0 | Leitor retorna VALIDA |
-| B11 | `/escola` e PWA offline (T5.3, T5.6) com o conteúdo de C | P1 | Funciona sem rede |
+Dependências entre áreas (só leitura):
+- Tela 1 (Eu) importa `LabDetector` (Brenno) e `QuizPrebunking` (Cadu).
+- Tela 4 (Eu) e Tela 2 (Cadu) leem `data/golpes/canais.json` (Cadu).
+- Quem precisar de uma dependência npm nova pede ao Eu (dono do `package.json`).
 
-### Frente C — Produto, Conteúdo, Negócio e Pitch
-**Perfil:** quem apresenta. **Revisor:** A (afirmações técnicas) e B (viabilidade).
-**Arquivos:** `backend/context/rules/*.json` e `piaui_channels.json` (dados), `frontend/src/content/**` (textos, roteiros), `demo_assets_authorized/README_CONSENT.md`, `pitch/**`, `docs/{PITCH,QA_BANCA}.md`.
+Nomes de exportação combinados (não mudar):
 
-| Ordem | Tarefa | Prior. | Entregável verificável |
-|---|---|---|---|
-| C1 | Catálogo de golpes em dados (Familiar em Apuros, Falsa Central, Falso Advogado, Falso Vendedor/Boleto, Emprego dos Sonhos/Falsa Mentoria IA, dados sensíveis): sinais, explicação, ações e **5 exemplos positivos + 5 negativos por golpe** | P0 | JSON + casos de teste entregues a B |
-| C2 | Canais oficiais verificados (BO Fácil, Procon/MPPI, SaferNet, Disque 100, Ligue 180, BC Protege+, MED), com fonte e data de consulta | P0 | `piaui_channels.json` com fontes |
-| C3 | Textos da UI dos 3 estados + aviso de privacidade + rota sem upload para montagem íntima | P0 | Revisado contra "nada de 100% real" |
-| C4 | Termo de consentimento e roteiro dos 3 cenários da demo (com A) | P0 | `README_CONSENT.md` assinado |
-| C5 | Deck de 10 slides em PDF + roteiros de 180 s e 120 s | P0 | PDF < 10 MB; ensaio entre 170 e 175 s |
-| C6 | Perguntas à organização na abertura (21/11, 13h50): peso da 2ª pergunta do desafio, uso de código e modelos prévios | P0 | Respostas registradas neste arquivo |
-| C7 | Roteiros dos 3 microcenários de prebunking + Missão Familiar + trilha Guardiões de IA (H-08) | P1 | Conteúdo em `frontend/src/content/` |
-| C8 | Submissão na GRITE entre 11h30 e 12h de 22/11 | P0 | Comprovante |
+| Arquivo | Export |
+|---|---|
+| `features/lab/LabDetector.jsx` | `export default function LabDetector()` |
+| `features/golpes/QuizPrebunking.jsx` | `export default function QuizPrebunking({ onConcluir })` |
+| `features/golpes/ChecadorScreen.jsx` | `export default function ChecadorScreen({ onConcluir })` |
+| `features/missao/MissaoScreen.jsx` | `export default function MissaoScreen({ onConcluir })` |
+| `engine/antigolpe/index.js` | `analisarMensagem`, `VERSAO_REGRAS` |
+| `engine/mentoria/index.js` | `filtrarMensagem` |
 
-### Dependências entre as frentes
+`onConcluir()` avisa o shell que a etapa foi feita (para o selo). Sem argumentos com dados pessoais.
 
-```
-B2 (contratos) ──► A3/A4 ──► B3 ──► B7
-   │           └─► C1/C2 ──► B5 ──► B8 ──► B9 ──► C5 (capturas reais)
-   └─► B4 ──► B10 (precisa de C4/A6 para a mídia)
-A5/A6 (clipes autorizados) ──► A7 (calibração) e C5 (capturas)
-```
+## 3. Brenno — laboratório didático de IA
 
-Pontos de sincronização: **hoje à noite** (contratos congelados e decisões H respondidas) · **21/11, 16h** (núcleo backend) · **21/11, 22h** (1º teste integrado offline) · **22/11, 10h** (freeze).
+**Objetivo:** "veja uma IA tentando detectar deepfake, e por que às vezes ela diz *inconclusivo*". Ensina IA e senso crítico; não promete detecção; não vigia ninguém.
 
-## 2. Decisões humanas pendentes
-
-| ID | Decisão | Opções | Recomendação | Quem decide | Até |
+| # | Tarefa | Entregável verificável | Critério de aceitação | Depende de | Até |
 |---|---|---|---|---|---|
-| H-01 | A `main` recebeu os mesmos commits da `escudo-veraz` | (a) Deixar como está e congelar a `main`; o original fica na tag `v4.0.0`. (b) Voltar a `main` para `v4.0.0` (*force push*, destrutivo) | **(a)**: nada se perde, e a tag preserva o original | Brenno (dono do repo) | hoje |
-| H-02 | O repositório é **público** | (a) Tornar privado até depois do pitch. (b) Manter público sem enviar docs e estratégia. (c) Manter público com tudo | **(a)**: a auditoria e o plano revelam a estratégia às outras equipes; reabrir depois como open source (o regulamento incentiva, item 1.3.1) | Equipe; Brenno executa | hoje |
-| H-03 | A Release `v4.0.0` publica pesos treinados em bases de uso não comercial | (a) Manter. (b) Tornar privada ou remover até checar as licenças | **(b)** enquanto o repo for público | Brenno | antes do evento |
-| H-04 | Versionar o dossiê e o PDF do regulamento no repositório? | Sim / Não | **Não**: o dossiê é estratégia; o regulamento é documento de terceiros (basta citar) | Equipe | hoje |
-| H-05 | Modelo da demo | (a) EfficientNet-B0 V2 fp32. (b) ConvNeXt v4. (c) Nenhum (só C2PA + antigolpe) | **(a)**, com INCONCLUSIVO como padrão seguro; (c) é o plano B automático | A + equipe | hoje |
-| H-06 | Peça central da demo e dos slides | (a) Fluxo `/verificar` (arquivo + mensagem), com o modo ao vivo como bônus/"Elemento Futuro". (b) Modo ao vivo como centro | **(a)**: funciona no celular, cobre golpes sem deepfake e é o caso INCONCLUSIVO + antigolpe do dossiê; o ao vivo entra em 1 captura e no Q&A | Equipe | hoje |
-| H-07 | Quem aparece na mídia manipulada autorizada, com qual ferramenta, e quem assina o consentimento | — | Um integrante adulto; nenhum clipe de celebridade (Silvio Santos/Elon Musk ficam fora) | Equipe | hoje |
-| H-08 | Peso da 2ª pergunta do desafio ("jovens do interior / IA / mentoria segura / dados"), que **está no regulamento** | (a) Tela real Guardiões de IA + ~20% do pitch. (b) Só menção no slide 7 | **(a)**, e confirmar na abertura (C6) | Equipe; C pergunta à organização | 21/11, 13h50 |
-| H-09 | Nomes nas frentes A, B e C e quem apresenta o pitch | — | A = Brenno; B = quem opera o Claude Code; C = quem apresenta | Equipe | hoje |
-| H-10 | Fine-tuning com frames da telemetria antes do evento | Sim / Não | **Não**: sem tempo para validar, e os frames contêm rostos de terceiros | A + equipe | hoje |
-| H-11 | Entregas pendentes do Brenno e prazo | Informações de treino do V2; `.pth`; CSVs de telemetria; esclarecer qual arquivo é `deepfake_detector_custom.onnx` (o script de exportação do ViT grava com esse nome) | Hoje à noite: pelo menos as bases e a divisão do V2 | Brenno | hoje |
+| B1 | **R-25**: `npm ci` e cópia de `frontend/public/mediapipe/` para pendrive | Pasta presente; app abre sem rede | Lab detecta rosto em modo avião | — | S0 |
+| B2 | **VJ-20** Modelo por caminho explícito (`VERAZ_MODEL_PATH`) + SHA-256 esperado; sem int8 e sem `deepfake_detector_custom.onnx` no fallback; `GET /api/v1/health` | `test_lab_health.py` | Hash errado ou arquivo ausente ⇒ `disponivel:false` | — | S1 |
+| B3 | **VJ-21** `POST /api/v1/lab/analisar`: valida payload, gate de rosto/qualidade (reaproveita `imaging.py`), sessão por requisição, agregação (média + dispersão), 3 estados | `test_lab_decisao.py` | Sem modelo ⇒ INCONCLUSIVO/`modelo_indisponivel`; quadro borrado ⇒ INCONCLUSIVO/`baixa_qualidade`; sem rosto ⇒ `sem_rosto`; 17 quadros ⇒ 422; id desconhecido ⇒ 404; duas requisições seguidas não se influenciam | B2 | S1 (sem modelo) · S2 (completo) |
+| B4 | **VJ-23** Amostras autorizadas: ≥ 1 vídeo real e ≥ 1 manipulado **de integrante adulto que consente**; `README_CONSENT.md` assinado; `GET /api/v1/lab/amostras` | Arquivos em `demo_assets_authorized/` (fora do Git) | Nenhuma celebridade, nenhum menor, nenhum terceiro | H-07 | S1 |
+| B5 | **VJ-22** Textos pedagógicos por estado e motivo (`lab/textos.py`) | Textos revisados pelo Eu | Sem "real", "falso com certeza", "100%", "seguro"; cada texto diz o que fazer na vida real | B3 | S2 |
+| B6 | **VJ-24** `<LabDetector/>`: escolher amostra → escolher transformação (original, compressão forte, desfoque, rosto pequeno) → extrair 8 quadros com MediaPipe + `cropFace` → enviar → mostrar estado, motivo, "o que fazer" e "detalhes técnicos" recolhidos | Componente no shell | A mesma amostra muda de estado com compressão forte; nenhum % na área principal | B3, B4, VJ-00 | S2 |
+| B7 | **VJ-25** Plano B: backend fora ⇒ "Laboratório indisponível agora" + explicação + capturas rotuladas "resultado gravado em 21/11" | Testado com o backend desligado | Nenhum resultado gravado é apresentado como ao vivo | B6 | S3 |
+| B8 | **VJ-26** `backend/models/MODEL_CARD.md` + `docs/MEASUREMENTS.md` | Arquivos | Hash, shapes, latência p50/p95 medida no notebook da demo, bases declaradas, limites, uso só didático; nenhum número sem comando | B2 | S3 |
+| B9 | **VJ-27** `scripts/start_demo.ps1` (backend em `127.0.0.1` + frontend) | Script | Sobe em < 15 s em modo avião | B3 | S3 |
+| P1 | **VJ-52** Calibração simples dos limiares com as amostras (`calibration.json`, N declarado) | Arquivo | `calibrado:true` só com o arquivo presente | S3 | depois de S3 |
+
+**Não toca:** `engine/**`, `features/{golpes,missao,trilha,guardiao}/**`, `App.jsx`, `package.json`. Não cria rota de upload nem usa câmera. Não versiona `.onnx` nem mídia.
+
+## 4. Cadu — motor antigolpe e "Posso enviar meus dados?"
+
+**Por que este bloco:** é a lógica mais densa e mais testável do produto (regras explicáveis, muitos casos), e reúne tudo o que é "golpe" num só dono: motor, quiz, checador e Missão Família.
+
+| # | Tarefa | Entregável verificável | Critério de aceitação | Depende de | Até |
+|---|---|---|---|---|---|
+| C1 | **VJ-01** Stubs de `QuizPrebunking`, `ChecadorScreen`, `MissaoScreen` | Build passa | Exports conforme §2 | VJ-00 | S0 |
+| C2 | **VJ-10** `regras.json`: sinais (com regex e peso) e os 6 golpes P0 (Familiar em Apuros, Falsa Central, Falso Advogado, Falso Vendedor, Emprego dos Sonhos, Golpe da Tarefa) + `canais.json` (B.O. Fácil, Procon/MPPI, BC Protege+, MED 2.0, SaferNet) com fonte e `verificado_em` | Arquivos + teste de esquema | Textos e números só de FONTES_VERIFICADAS | — | S1 (≥ 3 golpes) · S2 (6) |
+| C3 | **VJ-11** `casos_teste.json` | Arquivo | ≥ 5 positivos e ≥ 5 negativos por golpe; negativos realistas (mãe pedindo pão, banco avisando sem pedir senha, vaga real) | C2 | S1 (3 golpes) · S2 (6) |
+| C4 | **VJ-12** `engine/antigolpe`: normalização (minúsculas, acentos, números escritos, "pix"/"p1x"), sinais, golpes, pedidos de dados, `posso_enviar`, ações, canais | `*.test.js` verdes | Contrato §4.1 exato; todos os casos passam; nunca "seguro"/"é golpe"; função pura, sem rede | C2, C3, VJ-00 | S1 (3 golpes) · S2 |
+| C5 | **VJ-13** Tela 3 "Posso enviar meus dados?": colar texto, 3 exemplos em 1 clique, resultado com sinais destacados, resposta "Posso enviar?", ações e canais | Tela no shell | Resultado < 300 ms; texto colado não é guardado; aviso fixo de triagem educativa | C4 | S2 |
+| C6 | **VJ-14** Tela 2 Missão Família: gerador de Palavra-Segredo (`crypto.getRandomValues`, lista de palavras local), checklist (2FA no WhatsApp, BC Protege+, salvar B.O. Fácil, MED 2.0), "missão cumprida" chama `onConcluir` | Tela no shell | Nada sai do aparelho; textos conferidos em FONTES_VERIFICADAS | C2 (canais) | S2 |
+| C7 | **VJ-15** `<QuizPrebunking/>`: 3 cenários (Familiar em Apuros, Emprego dos Sonhos, Golpe da Tarefa) com feedback explicado | Componente | Cada resposta explica o sinal; cenários fictícios | C2 | S3 |
+| P1 | **VJ-50** Web Share Target (Android) · **VJ-51** destaque dos trechos · **VJ-55** leitura em voz alta | — | — | S3 | depois de S3 |
+
+**Não toca:** `backend/**`, `features/{lab,trilha,guardiao}/**`, `engine/mentoria/**`, `App.jsx`, `package.json`.
+
+## 5. Eu — shell, mentoria segura, oportunidades e slides
+
+| # | Tarefa | Entregável verificável | Critério de aceitação | Depende de | Até |
+|---|---|---|---|---|---|
+| E1 | **VJ-00** Vitest no `package.json` (`npm test`); `App.jsx` vira shell com rotas `#/trilha`, `#/missao`, `#/checar`, `#/guardiao`; monitor ao vivo movido para `src/legacy/LiveMonitorApp.jsx` (não roteado); stubs provisórios que cada dono substitui | Push na `escudo-veraz` | `npm run build` e `npm test` passam | — | S0 |
+| E2 | **VJ-30** `engine/mentoria` + testes adversariais | `*.test.js` verdes | Contrato §4.2; ≥ 30 casos (número por extenso, com espaços/pontos, "me chama no zap", e-mail, @, chave Pix, link fora da lista); lista de controle sem falso bloqueio ("tenho 15 anos", "aula 3", "2027") | E1 | S1 |
+| E3 | **VJ-32** Tela 1 Trilha: container + microlição "como uma IA aprende" (exemplos, treino, erro, *inconclusivo*) + `LabDetector` + `QuizPrebunking` | Tela | Fluxo Trilha → Missão → Checador → Guardião clicável | E1, B6, C7 (stubs servem até lá) | S2 |
+| E4 | **VJ-31** Tela 4: Selo Guardião (JSON formato OB 3.0, não assinado, rotulado) + sala de mentoria (mentores fictícios "exemplo", professor visível, sem mensagem privada, denúncia) + oportunidades curadas | Tela | Telefone/CPF bloqueados ao vivo; oportunidades com link, fonte e data de verificação | E2 | S2 |
+| E5 | Perguntas à organização na abertura (§8) e validação da narrativa com os mentores | Respostas anotadas neste arquivo | — | — | 21/11, 13h50–18h |
+| E6 | **VJ-33** PWA (manifest + service worker) | — | Sem rede, as 4 telas abrem após recarregar | E1 | S3 |
+| E7 | **VJ-40/41** Teste integrado em modo avião + capturas | Checklist §7 marcado | — | todos | S3 |
+| E8 | **VJ-42** Deck de 10 slides em PDF a partir de [SLIDES_CONTEUDO.md](SLIDES_CONTEUDO.md) + ≥ 3 ensaios | `pitch/veraz-jovem.pdf` | < 10 MB; ensaio entre 165 e 175 s; todos os números ✅/⚠️ | E7 | 22/11, 10h |
+| E9 | **VJ-43** Submissão na GRITE | Comprovante | — | E8 | 22/11, 11h30 |
+
+**Não toca:** `backend/**`, `features/{lab,golpes,missao}/**`, `engine/antigolpe/**`, `data/golpes/**`.
+
+## 6. Dependências
+
+```
+E1 (shell + Vitest) ─┬─► C1 stubs ─► C2 regras ─► C3 casos ─► C4 motor ─► C5 Tela 3
+                     │                    └──────────────────────────────► C6 Tela 2, C7 quiz
+                     ├─► E2 filtro ─► E4 Tela 4
+                     ├─► B6 LabDetector ◄── B3 endpoint ◄── B2 modelo+hash
+                     │                       ▲
+                     │                  B4 amostras (H-07)
+                     └─► E3 Tela 1 (usa B6 e C7)
+Tudo ─► S3: E7 teste em modo avião + capturas ─► E8 deck ─► E9 submissão
+```
+
+## 7. Sincronizações e checklists
+
+| Ponto | Pronto quando |
+|---|---|
+| **S0** (20/11, 22h30) | Prompts lidos; contratos §4 aceitos sem mudança; H-07 decidida; E1 combinado para até 23h59 |
+| **S1** (21/11, 11h) | `npm test` verde com antigolpe (≥ 3 golpes) e filtro (≥ 15 casos); `pytest backend/tests/test_lab_*.py` verde; `/api/v1/lab/analisar` devolve INCONCLUSIVO sem modelo; amostras gravadas e consentimento assinado |
+| **S2** (21/11, 17h) | As 4 telas com conteúdo real no shell; lab funcionando com o modelo; feedback dos mentores anotado |
+| **S3** (21/11, 23h) | Checklist abaixo 100% marcado; capturas feitas |
+| **S4** (22/11, 8h) | Bugs do S3 corrigidos; textos revisados (nenhum "seguro", "real", "100%", "é golpe"); números do deck conferidos em FONTES_VERIFICADAS |
+
+Checklist do teste integrado (S3), no notebook da demo em **modo avião**:
+
+- [ ] `scripts/start_demo.ps1` sobe tudo em < 15 s
+- [ ] Trilha: microlição, lab com amostra real, com amostra manipulada e com compressão forte (INCONCLUSIVO), quiz
+- [ ] Lab com o backend desligado mostra o plano B rotulado
+- [ ] Missão: Palavra-Segredo gerada; checklist marcado
+- [ ] Checador: os 3 exemplos + 1 mensagem legítima (não pode dar ALTO)
+- [ ] Guardião: selo gerado; telefone e CPF bloqueados na sala; links das oportunidades com data
+- [ ] Recarregar a página sem rede abre as 4 telas (PWA)
+- [ ] `/api/v1/health` mostra o hash do fp32
+- [ ] Nenhum dado pessoal pedido em nenhuma tela
+
+## 8. Decisões e perguntas pendentes
+
+| ID | Pergunta | Recomendação | Quem decide | Até |
+|---|---|---|---|---|
+| H-07 | Quem aparece nas amostras do lab, com qual ferramenta é feita a versão manipulada, quem assina o consentimento | Brenno (adulto, dono do detector), ferramenta de código aberto local; consentimento escrito no `README_CONSENT.md` | Brenno + equipe | S0 |
+| H-12 | Quem fala no pitch e em qual parte | Eu: problema e solução (slides 1–5); Cadu: protótipo e segurança (6–7); Brenno: ecossistema, negócio e futuro (8–10). Ou uma só voz, se ensaiar melhor | Equipe | S2 |
+| H-13 | Perguntas à organização na abertura | (1) A banca espera as duas frases do desafio integradas? (2) Podemos usar código feito antes do evento por um integrante (o detector)? (3) O pitch é só com o PDF ou pode haver demo ao vivo? (4) "Barreira de entrada" = menor barreira de implementação é melhor? | Eu pergunta | 21/11, 13h50 |
+| H-01 | `main` = `escudo-veraz` até `5e52412` | Deixar como está; ninguém mexe na `main` nem na tag `v4.0.0` | Brenno | — |
+| H-03 | Release `v4.0.0` com pesos treinados em bases não comerciais | Com o repo privado, a urgência caiu; revisar licenças antes de tornar público | Brenno | pós-evento |
+
+Respostas da organização (preencher em 21/11): …
+
+## 9. Regras de Git
+
+- Todos trabalham na `escudo-veraz`. **Ninguém mexe na `main` nem na tag `v4.0.0`.**
+- Antes de cada push: `git pull --rebase origin escudo-veraz`; depois `npm test` / `pytest` da sua área.
+- Commits pequenos, em português, terminando com a linha `Co-Authored-By` que o Claude Code sugerir.
+- Nunca versionar `.onnx`, mídia de pessoas ou `frontend/public/mediapipe/`.
+- `git add` só dos arquivos da sua área (nada de `git add -A`).
+- Sem `git push --force`, `git reset --hard` ou `git clean`.
+
+---
+
+## Anexo — plano anterior (Escudo Veraz), obsoleto
+
+O plano de 3 frentes (A: IA/modelo; B: full-stack/segurança/demo; C: produto/pitch) e as decisões H-01 a H-11 estão em `git show 38dfdfe:docs/TEAM_PLAN.md`. Status das decisões antigas: H-01 e H-03 seguem acima; H-02 resolvida (repo privado); H-04 resolvida (dossiê e regulamento versionados pela equipe); H-05 → fp32 V2 (D-19); H-06 e H-08 → substituídas pelo Veraz Jovem (D-17); H-07 segue acima; H-09 → divisão deste plano; H-10 → não fazer fine-tuning (D-03); H-11 → entregas do Brenno viram B2 e B8.

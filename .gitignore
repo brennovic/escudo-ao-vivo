@@ -60,3 +60,4 @@ backend/dataset_test.parquet
 deepfake_detector_custom.onnx
 backend/logs/*.csv
 logs/*.csv
+*.onnx.data

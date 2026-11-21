@@ -7,6 +7,7 @@ import {
 } from "./labApi";
 import { extrairQuadrosDaAmostra } from "./extrairQuadros";
 import { TRANSFORMACOES } from "./transformacoes";
+import LabOnlinePanel from "./LabOnlinePanel";
 import "./LabDetector.css";
 
 const AVISO_FIXO =
@@ -172,6 +173,7 @@ function BlocoPlanoB({ motivoTexto, onTentarReconectar, carregando }) {
 }
 
 export default function LabDetector() {
+  const [abaAtiva, setAbaAtiva] = useState("offline"); // offline (P0) | online (experimental)
   const [statusConexao, setStatusConexao] = useState("carregando"); // carregando | online | offline
   const [saude, setSaude] = useState(null);
   const [amostras, setAmostras] = useState([]);
@@ -318,6 +320,33 @@ export default function LabDetector() {
         )}
       </div>
 
+      {statusConexao === "online" && (
+        <div className="lab-abas" role="tablist" aria-label="Modo do laboratório">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={abaAtiva === "offline"}
+            className={`lab-aba ${abaAtiva === "offline" ? "ativa" : ""}`}
+            onClick={() => setAbaAtiva("offline")}
+          >
+            Laboratório Offline (Trilha)
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={abaAtiva === "online"}
+            className={`lab-aba ${abaAtiva === "online" ? "ativa" : ""}`}
+            onClick={() => setAbaAtiva("online")}
+          >
+            Experimental Online (IA + Áudio + Contexto)
+          </button>
+        </div>
+      )}
+
+      {abaAtiva === "online" && statusConexao === "online" ? (
+        <LabOnlinePanel />
+      ) : (
+      <>
       {statusConexao === "online" && !modeloDisponivel && (
         <div className="lab-alerta-inline" role="status">
           O modelo ONNX verificado não está carregado no backend agora. Você ainda
@@ -549,6 +578,9 @@ export default function LabDetector() {
             </div>
           </details>
         </div>
+      )}
+
+      </>
       )}
 
       <p className="lab-aviso-fixo">{resultado?.aviso || AVISO_FIXO}</p>

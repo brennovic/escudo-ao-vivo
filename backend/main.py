@@ -6,14 +6,19 @@ import asyncio
 import json
 import logging
 import time
+from pathlib import Path
 
+from dotenv import load_dotenv
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+
+load_dotenv(Path(__file__).resolve().with_name(".env"))
 
 from analyzers.config import SETTINGS
 from analyzers.imaging import FrameInputError
 from analyzers.pipeline import MOCK_MODE, SessionState, analyze_frame, reset
 from routers.lab import router as lab_router
+from routers.lab_online import router as lab_online_router
 
 CORS_ORIGINS_PERMITIDAS = [
     "http://localhost:5173",
@@ -48,6 +53,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(lab_router)
+app.include_router(lab_online_router)
 
 
 @app.on_event("startup")

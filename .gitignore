@@ -65,3 +65,8 @@ logs/*.csv
 # Amostras autorizadas do laboratório (fora do Git, exceto consentimento)
 demo_assets_authorized/*
 !demo_assets_authorized/README_CONSENT.md
+
+# Variáveis de ambiente locais (nunca versionar chaves de API)
+.env
+backend/.env
+frontend/.env.local

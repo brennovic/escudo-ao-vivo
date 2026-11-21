@@ -419,3 +419,26 @@
   font-weight: 600;
   color: #364958;
 }
+
+.lab-abas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lab-aba {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1.5px solid #cbd7e2;
+  background: #ffffff;
+  color: #243644;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.lab-aba.ativa {
+  background: #145f91;
+  border-color: #145f91;
+  color: #ffffff;
+}

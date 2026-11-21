@@ -79,6 +79,9 @@
   .phone .cap { font-size: 21px; font-weight: 700; margin-top: auto; padding-top: 6px; }
   .phone .mark { mark { background: #ffd59a; } }
   mark { background: #ffd59a; padding: 0 2px; border-radius: 3px; }
+  .phones { min-height: 0; } .phone { min-height: 0; }
+  .phone .shot { display: block; width: 100%; height: 0; flex: 1 1 0; object-fit: cover; object-position: top center; border-radius: 14px; border: 1px solid var(--grey-l); background: #fff; }
+  .real { position: absolute; top: -14px; right: 18px; background: #1d6b3a; color: #fff; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; letter-spacing: .06em; }
   .draft { position: absolute; top: -14px; right: 18px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; letter-spacing: .06em; }
 
   /* conformidade */
@@ -254,14 +257,12 @@
   <h1>Roda offline, e <em>nenhuma mensagem sai do aparelho</em>.</h1>
   <div class="body">
     <div class="phones">
-      <div class="phone"><span class="draft">ESBOÇO · TROCAR PELA CAPTURA REAL</span>
+      <div class="phone"><span class="real">CAPTURA REAL · 21/11</span>
         <div class="bar-top">Posso enviar meus dados?</div>
-        <div class="msg">"Parabéns, você foi aprovado! Para garantir a vaga, <mark>pague a taxa de cadastro</mark> e <mark>mande uma selfie segurando o RG</mark> <mark>até hoje</mark>."</div>
-        <div class="res coral"><b>Não envie.</b>Sinais fortes de golpe (Emprego dos Sonhos): taxa antes da seleção, selfie com documento e pressa.</div>
-        <div class="res teal" style="font-size:19px">Confirme a vaga no site oficial. Na dúvida: B.O. Fácil (0800 086 0190).</div>
+        <img class="shot" src="capturas/checador-nao-envie.png" alt="Checador mostrando Sinais fortes de golpe e Não envie para uma vaga que pede selfie com RG e taxa">
         <div class="cap">Checador antigolpe explicável</div>
       </div>
-      <div class="phone"><span class="draft">ESBOÇO · TROCAR PELA CAPTURA REAL</span>
+      <div class="phone"><span class="draft">ESBOÇO · AGUARDA AMOSTRA AUTORIZADA</span>
         <div class="bar-top">Laboratório de IA</div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
           <div class="res sun" style="font-size:19px"><b style="font-size:22px">Original</b>Indícios de manipulação</div>
@@ -271,12 +272,9 @@
         <div class="res teal"><b>Às vezes a IA precisa dizer que não sabe.</b>O certo é confirmar por outro canal.</div>
         <div class="cap">IA explicada, sem câmera nem rosto de aluno</div>
       </div>
-      <div class="phone"><span class="draft">ESBOÇO · TROCAR PELA CAPTURA REAL</span>
-        <div class="bar-top">Sala: Primeiros passos em Python</div>
-        <div class="msg" style="font-size:19px"><b>Mentora (exemplo):</b> Hoje vamos ver listas!</div>
-        <div class="msg" style="font-size:19px; opacity:.6"><b>Você:</b> me chama no zap (86) 9••••-••12</div>
-        <div class="res coral"><b>Mensagem bloqueada</b>A sala não aceita telefone. Combine tudo aqui, com o professor junto.</div>
-        <div class="res" style="background:var(--grey-l); font-size:19px">Professor visível · sem mensagem privada · botão de denúncia</div>
+      <div class="phone"><span class="real">CAPTURA REAL · 21/11</span>
+        <div class="bar-top">Sala de mentoria (exemplo)</div>
+        <img class="shot" src="capturas/sala-bloqueia-telefone.png" alt="Sala de mentoria bloqueando telefone e convite para conversa privada antes de publicar">
         <div class="cap">Mentoria segura em grupo</div>
       </div>
     </div>

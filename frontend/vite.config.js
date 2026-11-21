@@ -47,8 +47,41 @@ function precachePwa() {
   };
 }
 
+/**
+ * Segurança (Q5): política de conteúdo só no build (no `npm run dev` o HMR do Vite precisa de mais).
+ * O app só fala com ele mesmo e com o laboratório local (127.0.0.1:8000). 'wasm-unsafe-eval'
+ * permite o WebAssembly do MediaPipe sem liberar eval de JavaScript.
+ */
+const LAB = "http://127.0.0.1:8000 http://localhost:8000";
+export const POLITICA_CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'wasm-unsafe-eval'",
+  "style-src 'self' 'unsafe-inline'",
+  `img-src 'self' data: blob: ${LAB}`,
+  `media-src 'self' blob: ${LAB}`,
+  `connect-src 'self' ${LAB}`,
+  "worker-src 'self' blob:",
+  "font-src 'self'",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'none'",
+].join("; ");
+
+function segurancaNoBuild() {
+  return {
+    name: "veraz-csp",
+    apply: "build",
+    transformIndexHtml(html) {
+      const metas =
+        `<meta http-equiv="Content-Security-Policy" content="${POLITICA_CSP}" />\n` +
+        `    <meta name="referrer" content="no-referrer" />\n    `;
+      return html.replace(/(<meta charset="UTF-8" \/>\s*)/, `$1${metas}`);
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), precachePwa()],
+  plugins: [react(), precachePwa(), segurancaNoBuild()],
   define: { __VERSAO_BUILD__: JSON.stringify(VERSAO_BUILD) },
   // Vitest: os motores (antigolpe, mentoria) e o progresso são JS puro, sem DOM.
   test: { environment: "node" },

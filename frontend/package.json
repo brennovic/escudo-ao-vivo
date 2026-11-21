@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "postinstall": "node scripts/setup-mediapipe.mjs"
+    "postinstall": "node scripts/setup-mediapipe.mjs",
+    "e2e": "vite build && node e2e/jornada.mjs"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.2.3",

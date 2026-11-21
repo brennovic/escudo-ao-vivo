@@ -1,4 +1,4 @@
-// Tela 2 "Missão Família" (VJ-14): o jovem leva para casa um check-up de 15 minutos.
+// Tela 2 "Missão Família" (VJ-14): visual limpo com card hero e check-up em acordeões.
 // Nada é guardado: a Palavra-Segredo e as caixas marcadas somem ao sair da tela.
 import { useState } from "react";
 import canaisJson from "../../data/golpes/canais.json";
@@ -11,15 +11,15 @@ const MINIMO = 3;
 const ITENS = [
   {
     id: "palavra_segredo",
-    titulo: "Combinar a Palavra-Segredo",
+    titulo: "Combinar a Palavra-Segredo (obrigatório)",
     como: "Escolham juntos, pessoalmente, uma palavra que só a família sabe. Se alguém pedir dinheiro por mensagem, pergunte a palavra antes de qualquer Pix.",
     fonte: null,
   },
   {
     id: "whatsapp_duas_etapas",
-    titulo: "Ativar a verificação em duas etapas no WhatsApp",
-    como: "No WhatsApp: Configurações → Conta → Verificação em duas etapas → Ativar. Crie uma senha que só você sabe. Assim, mesmo que alguém consiga o código do SMS, não entra na sua conta.",
-    fonte: { nome: "Central de Ajuda do WhatsApp", link: "https://faq.whatsapp.com/1920866721452534/?cms_platform=android&locale=pt_BR" },
+    titulo: "Ativar confirmação em duas etapas no WhatsApp",
+    como: "No WhatsApp: Configurações → Conta → Confirmação em duas etapas. Crie um PIN que só você sabe.",
+    fonte: { nome: "Central de Ajuda do WhatsApp", link: null },
   },
   {
     id: "bc_protege",
@@ -29,7 +29,7 @@ const ITENS = [
   },
   {
     id: "bo_facil",
-    titulo: `Salvar o B.O. Fácil na agenda: ${CANAIS.bo_facil.contato}`,
+    titulo: `Salvar o B.O. Fácil na agenda (${CANAIS.bo_facil.contato})`,
     como: CANAIS.bo_facil.como,
     fonte: { nome: CANAIS.bo_facil.fonte_nome, link: CANAIS.bo_facil.fonte },
   },
@@ -58,46 +58,49 @@ export default function MissaoScreen({ onConcluir }) {
 
   return (
     <div className="missao">
-      <p>
-        Leve esta missão para casa: 15 minutos com a sua família para fechar as portas que os golpistas mais usam no
-        Piauí. Você explica, eles fazem no celular deles.
+      <p className="missao__intro">
+        15 minutos com a sua família para fechar as portas que os golpistas mais usam no Piauí.
       </p>
 
-      <section className="cartao missao__palavra" aria-labelledby="missao-palavra">
+      <section className="missao__palavra" aria-labelledby="missao-palavra">
         <h2 id="missao-palavra">1. Palavra-Segredo da família</h2>
-        <p>Uma sugestão sorteada agora (pode trocar ou inventar outra):</p>
-        <p className="missao__sugestao" aria-live="polite">
-          {palavra}
-        </p>
-        <button type="button" className="botao botao--secundario" onClick={() => setPalavra(gerarPalavraSegredo())}>
-          Sortear outra
-        </button>
+        <div className="missao__palavra-linha">
+          <p className="missao__sugestao" aria-live="polite">
+            {palavra}
+          </p>
+          <button type="button" className="botao botao--roxo" onClick={() => setPalavra(gerarPalavraSegredo())}>
+            Sortear outra
+          </button>
+        </div>
         <p className="missao__nota">
-          Combine pessoalmente e não escreva a palavra em mensagem. O Veraz Jovem não guarda essa palavra.
+          Combine pessoalmente e não escreva em mensagem. O Veraz Jovem não guarda essa palavra.
         </p>
       </section>
 
       <section className="missao__checklist" aria-labelledby="missao-checkup">
         <h2 id="missao-checkup">2. Check-up da família</h2>
-        <p>
-          Marque o que vocês fizeram. Para cumprir a missão: a Palavra-Segredo e pelo menos mais {MINIMO - 1} itens.
+        <p className="missao__intro">
+          Marque a Palavra-Segredo e pelo menos mais {MINIMO - 1} itens para concluir.
         </p>
         <ul className="missao__itens">
           {ITENS.map((item) => (
-            <li key={item.id} className={`cartao missao__item${feitos.has(item.id) ? " missao__item--feito" : ""}`}>
+            <li key={item.id} className={`missao__item${feitos.has(item.id) ? " missao__item--feito" : ""}`}>
               <label className="missao__marcar">
                 <input type="checkbox" checked={feitos.has(item.id)} onChange={() => alternar(item.id)} />
                 <span>{item.titulo}</span>
               </label>
-              <p>{item.como}</p>
-              {item.fonte &&
-                (item.fonte.link ? (
-                  <a className="missao__fonte" href={item.fonte.link} target="_blank" rel="noopener noreferrer">
-                    Fonte: {item.fonte.nome} ↗
-                  </a>
-                ) : (
-                  <span className="missao__fonte">Onde achar: {item.fonte.nome}</span>
-                ))}
+              <details className="missao__detalhe">
+                <summary>Como fazer</summary>
+                <p>{item.como}</p>
+                {item.fonte &&
+                  (item.fonte.link ? (
+                    <a className="missao__fonte" href={item.fonte.link} target="_blank" rel="noopener noreferrer">
+                      Fonte: {item.fonte.nome} ↗
+                    </a>
+                  ) : (
+                    <span className="missao__fonte">Onde achar: {item.fonte.nome}</span>
+                  ))}
+              </details>
             </li>
           ))}
         </ul>
@@ -108,14 +111,13 @@ export default function MissaoScreen({ onConcluir }) {
           {feitos.size} de {ITENS.length} itens feitos
         </p>
         {cumprida ? (
-          <p className="aviso-bloco aviso-bloco--ok" role="status">
-            Missão cumprida! Sua família está mais preparada. Quando receberem uma mensagem estranha, a próxima etapa
-            ajuda a checar.
+          <p className="aviso-bloco aviso-bloco--ok" role="status" style={{ margin: 0 }}>
+            ✓ Missão cumprida! Sua família está mais preparada.
           </p>
         ) : (
           <button
             type="button"
-            className="botao botao--primario botao--largo"
+            className="botao botao--verde"
             disabled={!pronto}
             onClick={() => {
               setCumprida(true);

@@ -1,12 +1,12 @@
 // Extrai 8 quadros espaçados de uma amostra autorizada no navegador,
-// aplica a transformação didática e recorta o rosto com MediaPipe + cropFace.
-import { FaceLandmarker, FilesetResolver } from "@mediapipe/tasks-vision";
+// aplica a transformação didática, desenha a malha facial em tempo real e recorta com cropFace.
+import { DrawingUtils, FaceLandmarker, FilesetResolver } from "@mediapipe/tasks-vision";
 import { CROP_SIZE, MP_MODEL_PATH, MP_WASM_PATH } from "../../config";
 import { cropFace } from "../../lib/frame";
 import { aplicarTransformacao } from "./transformacoes";
 
 const TOTAL_QUADROS = 8;
-const LIMITE_BYTES_JPEG = 195_000; // margem de segurança abaixo de 200 kB
+const LIMITE_BYTES_JPEG = 195_000;
 
 let landmarkerPromise = null;
 
@@ -36,6 +36,36 @@ async function obterLandmarkerImagem() {
   return landmarkerPromise;
 }
 
+/** Desenha o quadro transformado + malha facial do MediaPipe (estilo scanner ao vivo) em um data URL. */
+export function renderizarQuadroComMalha(canvasOrigem, landmarks, cor = "#38d9a9") {
+  const out = document.createElement("canvas");
+  out.width = canvasOrigem.width;
+  out.height = canvasOrigem.height;
+  const ctx = out.getContext("2d");
+  ctx.drawImage(canvasOrigem, 0, 0);
+
+  if (landmarks && landmarks.length > 0) {
+    const drawing = new DrawingUtils(ctx);
+    drawing.drawConnectors(landmarks, FaceLandmarker.FACE_LANDMARKS_TESSELATION, {
+      color: `${cor}66`,
+      lineWidth: 0.9,
+    });
+    drawing.drawConnectors(landmarks, FaceLandmarker.FACE_LANDMARKS_FACE_OVAL, {
+      color: cor,
+      lineWidth: 2.2,
+    });
+    drawing.drawConnectors(landmarks, FaceLandmarker.FACE_LANDMARKS_LEFT_EYE, {
+      color: "#ffffff",
+      lineWidth: 1.5,
+    });
+    drawing.drawConnectors(landmarks, FaceLandmarker.FACE_LANDMARKS_RIGHT_EYE, {
+      color: "#ffffff",
+      lineWidth: 1.5,
+    });
+  }
+  return out.toDataURL("image/jpeg", 0.82);
+}
+
 function carregarVideo(url) {
   return new Promise((resolve, reject) => {
     const video = document.createElement("video");
@@ -48,16 +78,8 @@ function carregarVideo(url) {
       video.removeEventListener("loadeddata", onLoaded);
       video.removeEventListener("error", onError);
     };
-
-    const onLoaded = () => {
-      limpar();
-      resolve(video);
-    };
-
-    const onError = () => {
-      limpar();
-      reject(new Error("Não foi possível carregar o vídeo da amostra autorizada."));
-    };
+    const onLoaded = () => { limpar(); resolve(video); };
+    const onError = () => { limpar(); reject(new Error("Não foi possível carregar o vídeo autorizado.")); };
 
     video.addEventListener("loadeddata", onLoaded, { once: true });
     video.addEventListener("error", onError, { once: true });
@@ -73,16 +95,8 @@ function irParaInstante(video, tempoSegundos) {
       resolve();
       return;
     }
-
-    const onSeeked = () => {
-      video.removeEventListener("error", onError);
-      resolve();
-    };
-    const onError = () => {
-      video.removeEventListener("seeked", onSeeked);
-      reject(new Error("Falha ao posicionar o vídeo para extração de quadro."));
-    };
-
+    const onSeeked = () => { video.removeEventListener("error", onError); resolve(); };
+    const onError = () => { video.removeEventListener("seeked", onSeeked); reject(new Error("Falha ao posicionar o vídeo.")); };
     video.addEventListener("seeked", onSeeked, { once: true });
     video.addEventListener("error", onError, { once: true });
     video.currentTime = alvo;
@@ -111,32 +125,26 @@ function recorteCentralFallback(canvas, qualidadeJpeg) {
 }
 
 function garantirLimiteJpeg(dataUrl, canvasOrigem, landmarks) {
-  let atual = dataUrl;
-  let b64 = extrairBase64Puro(atual);
-  if (tamanhoBytesBase64(b64) <= LIMITE_BYTES_JPEG) {
-    return b64;
-  }
+  let b64 = extrairBase64Puro(dataUrl);
+  if (tamanhoBytesBase64(b64) <= LIMITE_BYTES_JPEG) return b64;
   for (const q of [0.55, 0.4, 0.25]) {
     const novo = landmarks
       ? cropFace(canvasOrigem, landmarks, q).image
       : recorteCentralFallback(canvasOrigem, q);
     b64 = extrairBase64Puro(novo);
-    if (tamanhoBytesBase64(b64) <= LIMITE_BYTES_JPEG) {
-      return b64;
-    }
+    if (tamanhoBytesBase64(b64) <= LIMITE_BYTES_JPEG) return b64;
   }
   return b64;
 }
 
-/**
- * Extrai 8 quadros espaçados da amostra, aplicando a transformação no navegador.
- * Se o MediaPipe não carregar (degradação graciosa §7), envia quadros com
- * rosto_detectado: false para que o backend responda INCONCLUSIVO / sem_rosto.
- */
+const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+
 export async function extrairQuadrosDaAmostra({
   urlVideo,
   transformacao,
   onProgresso,
+  onQuadroVisual,
+  atrasoVisualMs = 190,
 }) {
   let landmarker = null;
   let mediapipeIndisponivel = false;
@@ -155,8 +163,9 @@ export async function extrairQuadrosDaAmostra({
   const passo = TOTAL_QUADROS > 1 ? (fim - inicio) / (TOTAL_QUADROS - 1) : 0;
 
   const quadros = [];
-  let previaDataUrl = null;
-  const indicePrevia = Math.floor(TOTAL_QUADROS / 2);
+  let ultimoFrameComMalha = null;
+  let ultimoCanvas = null;
+  let ultimosLandmarks = null;
 
   try {
     for (let i = 0; i < TOTAL_QUADROS; i++) {
@@ -166,17 +175,14 @@ export async function extrairQuadrosDaAmostra({
 
       const { canvas, qualidadeJpeg } = await aplicarTransformacao(video, transformacao);
 
-      if (i === indicePrevia) {
-        previaDataUrl = canvas.toDataURL("image/jpeg", Math.min(qualidadeJpeg, 0.72));
-      }
-
       let rostoDetectado = false;
       let ladoRostoPx = 0;
       let imagemB64 = "";
+      let landmarks = null;
 
       if (landmarker) {
         const det = landmarker.detect(canvas);
-        const landmarks = det?.faceLandmarks?.[0] ?? null;
+        landmarks = det?.faceLandmarks?.[0] ?? null;
         if (landmarks) {
           const recorte = cropFace(canvas, landmarks, qualidadeJpeg);
           rostoDetectado = true;
@@ -190,11 +196,29 @@ export async function extrairQuadrosDaAmostra({
         imagemB64 = garantirLimiteJpeg(fallbackUrl, canvas, null);
       }
 
+      // Gera visualização em tempo real com a malha facial desenhada (igual ao Escudo ao Vivo!)
+      const frameVisual = renderizarQuadroComMalha(canvas, landmarks, "#38d9a9");
+      ultimoFrameComMalha = frameVisual;
+      ultimoCanvas = canvas;
+      ultimosLandmarks = landmarks;
+
+      onQuadroVisual?.({
+        indice: i + 1,
+        total: TOTAL_QUADROS,
+        frameVisual,
+        rostoDetectado,
+        ladoRostoPx,
+      });
+
       quadros.push({
         imagem_jpeg_b64: imagemB64,
         rosto_detectado: rostoDetectado,
         lado_rosto_px: ladoRostoPx,
       });
+
+      if (atrasoVisualMs > 0) {
+        await esperar(atrasoVisualMs);
+      }
     }
   } finally {
     video.pause();
@@ -204,7 +228,9 @@ export async function extrairQuadrosDaAmostra({
 
   return {
     quadros,
-    previaDataUrl,
+    previaDataUrl: ultimoFrameComMalha,
+    ultimoCanvas,
+    ultimosLandmarks,
     mediapipeIndisponivel,
   };
 }

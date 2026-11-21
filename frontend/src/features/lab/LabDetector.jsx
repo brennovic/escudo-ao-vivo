@@ -5,7 +5,7 @@ import {
   listarAmostras,
   urlMidiaAmostra,
 } from "./labApi";
-import { extrairQuadrosDaAmostra } from "./extrairQuadros";
+import { extrairQuadrosDaAmostra, renderizarQuadroComMalha } from "./extrairQuadros";
 import { TRANSFORMACOES } from "./transformacoes";
 import LabOnlinePanel from "./LabOnlinePanel";
 import "./LabDetector.css";
@@ -15,180 +15,114 @@ const AVISO_FIXO =
 
 const ICONES_ESTADO = {
   INDICIOS: "!",
-  SEM_INDICIOS_SUFICIENTES: "—",
+  SEM_INDICIOS_SUFICIENTES: "✓",
   INCONCLUSIVO: "?",
 };
 
-const ROTULOS_MOTIVO = {
-  modelo_indisponivel: "Modelo indisponível ou hash não verificado",
-  sem_rosto: "Rosto não localizado nos quadros",
-  rosto_pequeno: "Rosto pequeno demais na imagem",
-  baixa_qualidade: "Imagem sem nitidez ou com compressão forte",
-  faixa_de_incerteza: "Pontuação na faixa de incerteza",
-  quadros_discordantes: "Quadros com notas muito diferentes entre si",
-  erro_inferencia: "Falha técnica na inferência",
+const CORES_MALHA = {
+  INDICIOS: "#ff4d4f",
+  SEM_INDICIOS_SUFICIENTES: "#22c55e",
+  INCONCLUSIVO: "#f59e0b",
 };
 
-const TRES_ESTADOS_GUIA = [
-  {
-    estado: "INDICIOS",
-    titulo: "Indícios de manipulação",
-    icone: "!",
-    texto:
-      "A IA notou padrões parecidos com os de vídeos manipulados que ela estudou. Serve como alerta para checar por outro canal — nunca como prova definitiva.",
-  },
-  {
-    estado: "SEM_INDICIOS_SUFICIENTES",
-    titulo: "Sem indícios suficientes",
-    icone: "—",
-    texto:
-      "A IA não encontrou sinais fortes nos quadros avaliados. Isso nunca garante que o vídeo não foi alterado; golpes e técnicas novas podem passar sem alerta.",
-  },
-  {
-    estado: "INCONCLUSIVO",
-    titulo: "Inconclusivo",
-    icone: "?",
-    texto:
-      "Faltou informação (compressão do WhatsApp, desfoque, rosto distante ou dúvida do modelo). Assumir a incerteza evita chutes enganosos.",
-  },
-];
+const ICONES_TRANSF = {
+  original: "▶",
+  compressao_forte: "💬",
+  desfoque: "💧",
+  rosto_pequeno: "👤",
+};
+
+const ROTULOS_TRANSF = {
+  original: "Original",
+  compressao_forte: "WhatsApp",
+  desfoque: "Desfoque",
+  rosto_pequeno: "Rosto Pequeno",
+};
+
+const ROTULOS_MOTIVO = {
+  modelo_indisponivel: "Modelo indisponível ou hash não verificado.",
+  sem_rosto: "Rosto não localizado nos quadros.",
+  rosto_pequeno: "Rosto pequeno demais para avaliar.",
+  baixa_qualidade: "Compressão ou desfoque apagou detalhes.",
+  faixa_de_incerteza: "Resultado ficou na faixa de dúvida.",
+  quadros_discordantes: "Quadros tiveram notas muito diferentes.",
+  erro_inferencia: "Falha técnica na inferência.",
+};
 
 const EXEMPLOS_PLANO_B = [
   {
     id: "gravado-indicios",
-    estado: "INDICIOS",
-    titulo: "Amostra manipulada — Original",
-    rotuloEstado: "Indícios de manipulação",
-    imagem: "/lab-planob/indicios.png",
-    explicacao:
-      "No vídeo sem compressão extra, o detector local encontra padrões visuais de manipulação e orienta confirmar por outro canal.",
+    titulo: "Manipulado · Original",
+    estado: "Indícios de manipulação",
+    texto: "A IA encontra sinais e pede confirmação por outro canal.",
   },
   {
     id: "gravado-inconclusivo",
-    estado: "INCONCLUSIVO",
-    titulo: "Mesma amostra manipulada — Compressão forte (WhatsApp)",
-    rotuloEstado: "Inconclusivo (baixa qualidade)",
-    imagem: "/lab-planob/inconclusivo.png",
-    explicacao:
-      "Depois da compressão forte, os detalhes finos desaparecem. A mesma amostra passa de indícios para inconclusivo, mostrando por que a IA sozinha não basta.",
+    titulo: "Manipulado · WhatsApp",
+    estado: "Inconclusivo",
+    texto: "A compressão apaga detalhes e a mesma amostra vira Inconclusivo.",
   },
   {
     id: "gravado-sem-indicios",
-    estado: "SEM_INDICIOS_SUFICIENTES",
-    titulo: "Amostra autorizada sem edição — Original",
-    rotuloEstado: "Sem indícios suficientes",
-    imagem: "/lab-planob/sem-indicios.png",
-    explicacao:
-      "A IA não encontra sinais fortes de manipulação, mas reforça: se houver pedido de Pix ou dados, confirme pela Palavra-Segredo da família.",
+    titulo: "Sem edição · Original",
+    estado: "Sem indícios suficientes",
+    texto: "Sem sinais fortes, mas nunca prova autenticidade.",
   },
 ];
 
-function CapturaGravada({ src, alt }) {
-  const [erro, setErro] = useState(false);
-  if (erro) return null;
-  return (
-    <img
-      className="lab-captura-img"
-      src={src}
-      alt={alt}
-      loading="lazy"
-      onError={() => setErro(true)}
-    />
-  );
-}
-
-function BlocoPlanoB({ motivoTexto, onTentarReconectar, carregando }) {
+function BlocoPlanoB({ onTentarReconectar }) {
   return (
     <section className="lab-card" aria-label="Laboratório didático de IA indisponível">
       <div className="lab-header">
-        <div>
-          <h3>Laboratório didático de IA</h3>
-          <p className="lab-subtitulo">
-            Veja como uma IA tenta detectar manipulação visual e por que, muitas
-            vezes, a resposta mais honesta é <strong>inconclusivo</strong>.
-          </p>
+        <div className="lab-header-titulo">
+          <span className="lab-header-icone" aria-hidden="true">🧪</span>
+          <div>
+            <h3>Laboratório Didático de IA</h3>
+            <p className="lab-subtitulo">Laboratório indisponível agora — o resto do app segue funcionando.</p>
+          </div>
         </div>
-        <span className="lab-badge-status lab-badge-off">
-          Laboratório indisponível agora
-        </span>
-      </div>
-
-      <div className="lab-alerta-inline" role="status">
-        <strong>Laboratório indisponível agora.</strong> {motivoTexto} O restante
-        do Veraz Jovem continua funcionando normalmente sem servidor.
-      </div>
-
-      <div className="lab-acoes">
-        <button
-          type="button"
-          className="lab-btn-secundario"
-          onClick={onTentarReconectar}
-          disabled={carregando}
-        >
-          {carregando ? "Verificando..." : "Tentar reconectar"}
+        <button type="button" className="botao botao--secundario" onClick={onTentarReconectar}>
+          Reconectar
         </button>
       </div>
 
-      <div>
-        <p className="lab-bloco-titulo" style={{ marginBottom: 8 }}>
-          Os 3 estados possíveis do laboratório
-        </p>
-        <div className="lab-planob-estados">
-          {TRES_ESTADOS_GUIA.map((item) => (
-            <div key={item.estado} className="lab-planob-card">
-              <h5>
-                [{item.icone}] {item.titulo}
-              </h5>
-              <p>{item.texto}</p>
-            </div>
-          ))}
-        </div>
+      <div className="lab-planob-grid">
+        {EXEMPLOS_PLANO_B.map((ex) => (
+          <article key={ex.id} className="lab-planob-card">
+            <span className="lab-selo-gravado">resultado gravado em 21/11</span>
+            <h4 style={{ margin: 0, fontSize: "0.95rem" }}>{ex.titulo}</h4>
+            <p style={{ margin: 0, fontSize: "0.84rem", color: "#4f5d7a" }}>
+              <strong>{ex.estado}</strong> — {ex.texto}
+            </p>
+          </article>
+        ))}
       </div>
 
-      <div>
-        <p className="lab-bloco-titulo" style={{ marginBottom: 8 }}>
-          Exemplos gravados para estudo (não são análise ao vivo)
-        </p>
-        <div className="lab-planob-estados">
-          {EXEMPLOS_PLANO_B.map((ex) => (
-            <article key={ex.id} className="lab-planob-card">
-              <span className="lab-selo-gravado">resultado gravado em 21/11</span>
-              <h5>{ex.titulo}</h5>
-              <p>
-                <strong>Estado:</strong> {ex.rotuloEstado}
-              </p>
-              <p>{ex.explicacao}</p>
-              <CapturaGravada
-                src={ex.imagem}
-                alt={`${ex.titulo} — resultado gravado em 21/11`}
-              />
-            </article>
-          ))}
-        </div>
+      <div className="lab-rodape">
+        <span>ℹ {AVISO_FIXO}</span>
       </div>
-
-      <p className="lab-aviso-fixo">{AVISO_FIXO}</p>
     </section>
   );
 }
 
 export default function LabDetector() {
-  const [abaAtiva, setAbaAtiva] = useState("offline"); // offline (P0) | online (experimental)
-  const [statusConexao, setStatusConexao] = useState("carregando"); // carregando | online | offline
+  const [abaLab, setAbaLab] = useState("offline"); // offline | online
+  const [statusConexao, setStatusConexao] = useState("carregando");
   const [saude, setSaude] = useState(null);
   const [amostras, setAmostras] = useState([]);
   const [amostraId, setAmostraId] = useState("");
   const [transformacao, setTransformacao] = useState("original");
 
   const [analisando, setAnalisando] = useState(false);
+  const [progressoPct, setProgressoPct] = useState(0);
   const [progressoTexto, setProgressoTexto] = useState("");
+  const [frameAoVivo, setFrameAoVivo] = useState(null);
+  const [infoRostoAoVivo, setInfoRostoAoVivo] = useState("");
   const [erroExecucao, setErroExecucao] = useState("");
-  const [avisoMediapipe, setAvisoMediapipe] = useState(false);
 
-  const [resultado, setResultado] = useState(null);
-  const [previaUrl, setPreviaUrl] = useState(null);
-  const [ultimaExecucao, setUltimaExecucao] = useState(null);
-  const [historicoPorAmostra, setHistoricoPorAmostra] = useState({});
+  const [resultadoOffline, setResultadoOffline] = useState(null);
+  const [resultadoOnline, setResultadoOnline] = useState(null);
+  const [progressoOnline, setProgressoOnline] = useState(null);
 
   const carregarInicial = useCallback(async (signal) => {
     setStatusConexao("carregando");
@@ -218,28 +152,35 @@ export default function LabDetector() {
 
   const amostraAtual = amostras.find((a) => a.id === amostraId) ?? null;
 
-  const executarAnalise = async () => {
+  const executarAnaliseOffline = async () => {
     if (!amostraAtual || analisando) return;
     setAnalisando(true);
+    setResultadoOffline(null);
     setErroExecucao("");
-    setAvisoMediapipe(false);
-    setProgressoTexto("Preparando vídeo autorizado no navegador...");
+    setProgressoPct(8);
+    setProgressoTexto("Iniciando scanner facial...");
+    setInfoRostoAoVivo("Carregando vídeo...");
 
     try {
-      const { quadros, previaDataUrl, mediapipeIndisponivel } =
-        await extrairQuadrosDaAmostra({
-          urlVideo: urlMidiaAmostra(amostraAtual.arquivo),
-          transformacao,
-          onProgresso: (atual, total) => {
-            setProgressoTexto(
-              `Extraindo e recortando quadro ${atual} de ${total} no navegador...`
-            );
-          },
-        });
+      const { quadros, ultimoCanvas, ultimosLandmarks } = await extrairQuadrosDaAmostra({
+        urlVideo: urlMidiaAmostra(amostraAtual.arquivo),
+        transformacao,
+        onProgresso: (atual, total) => {
+          setProgressoPct(Math.round((atual / total) * 82));
+          setProgressoTexto(`Analisando quadro ${atual} de ${total}...`);
+        },
+        onQuadroVisual: ({ indice, total, frameVisual, rostoDetectado, ladoRostoPx }) => {
+          setFrameAoVivo(frameVisual);
+          setInfoRostoAoVivo(
+            rostoDetectado
+              ? `Quadro ${indice}/${total} · Rosto detectado (${ladoRostoPx} px)`
+              : `Quadro ${indice}/${total} · Rosto não localizado`
+          );
+        },
+      });
 
-      setAvisoMediapipe(mediapipeIndisponivel);
-      setPreviaUrl(previaDataUrl);
-      setProgressoTexto("Enviando recortes para o laboratório local (127.0.0.1)...");
+      setProgressoPct(92);
+      setProgressoTexto("Executando rede neural (EfficientNet-B0)...");
 
       const resposta = await analisarAmostra({
         amostra_id: amostraAtual.id,
@@ -247,27 +188,16 @@ export default function LabDetector() {
         quadros,
       });
 
-      setResultado(resposta);
-      setUltimaExecucao({
-        amostraId: amostraAtual.id,
-        amostraTitulo: amostraAtual.titulo,
-        transformacao,
-      });
-      setHistoricoPorAmostra((prev) => ({
-        ...prev,
-        [amostraAtual.id]: {
-          ...(prev[amostraAtual.id] || {}),
-          [transformacao]: resposta.estado,
-        },
-      }));
-    } catch (err) {
-      if (err?.name === "AbortError") {
-        setErroExecucao("A análise demorou demais ou foi cancelada.");
-      } else {
-        setErroExecucao(
-          `Não foi possível concluir a análise agora (${err?.message || "erro de conexão"}).`
-        );
+      // Repinta o último frame com a cor final do veredito (vermelho / verde / âmbar)
+      if (ultimoCanvas) {
+        const corFinal = CORES_MALHA[resposta.estado] || "#f59e0b";
+        setFrameAoVivo(renderizarQuadroComMalha(ultimoCanvas, ultimosLandmarks, corFinal));
       }
+
+      setProgressoPct(100);
+      setResultadoOffline(resposta);
+    } catch (err) {
+      setErroExecucao(err?.message || "Falha ao analisar a amostra.");
     } finally {
       setAnalisando(false);
       setProgressoTexto("");
@@ -275,315 +205,431 @@ export default function LabDetector() {
   };
 
   if (statusConexao === "offline") {
-    return (
-      <BlocoPlanoB
-        motivoTexto="O serviço local de IA (127.0.0.1:8000) não respondeu."
-        onTentarReconectar={() => carregarInicial()}
-        carregando={false}
-      />
-    );
+    return <BlocoPlanoB onTentarReconectar={() => carregarInicial()} />;
   }
 
   const modeloDisponivel = Boolean(saude?.modelo?.disponivel);
-  const historicoAmostra = ultimaExecucao
-    ? historicoPorAmostra[ultimaExecucao.amostraId] || {}
-    : {};
-  const mudouComCompressao =
-    ultimaExecucao?.transformacao === "compressao_forte" &&
-    resultado?.estado === "INCONCLUSIVO" &&
-    historicoAmostra.original &&
-    historicoAmostra.original !== "INCONCLUSIVO";
+
+  const resIA =
+    abaLab === "offline"
+      ? resultadoOffline
+      : resultadoOnline?.tipo === "ia"
+        ? resultadoOnline.dados
+        : null;
+  const resContexto =
+    abaLab === "online" && resultadoOnline?.tipo === "contexto" ? resultadoOnline.dados : null;
+  const estaProcessando =
+    (abaLab === "offline" && analisando) ||
+    (abaLab === "online" && Boolean(progressoOnline?.ativo));
 
   return (
     <section className="lab-card" aria-label="Laboratório didático de IA">
       <div className="lab-header">
-        <div>
-          <h3>Laboratório didático de IA</h3>
-          <p className="lab-subtitulo">
-            Teste uma amostra autorizada, aplique uma transformação no navegador e
-            veja por que a IA muda de opinião quando a imagem perde qualidade.
-          </p>
+        <div className="lab-header-titulo">
+          <span className="lab-header-icone" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <path d="M9 3h6M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3" />
+            </svg>
+          </span>
+          <div>
+            <h3>Laboratório Didático de IA</h3>
+            <p className="lab-subtitulo">
+              Teste na prática como uma IA analisa vídeos, áudios e contexto na internet.
+            </p>
+          </div>
         </div>
 
         {statusConexao === "carregando" ? (
-          <span className="lab-badge-status lab-badge-off">
-            Conectando ao laboratório local...
-          </span>
+          <span className="lab-badge-status lab-badge-off">Conectando...</span>
         ) : modeloDisponivel ? (
-          <span className="lab-badge-status lab-badge-ok">
-            Modelo verificado (offline)
-          </span>
+          <span className="lab-badge-status lab-badge-ok">● Modelo verificado</span>
         ) : (
-          <span className="lab-badge-status lab-badge-aviso">
-            Modelo indisponível — modo inconclusivo
-          </span>
+          <span className="lab-badge-status lab-badge-aviso">● Modo inconclusivo</span>
         )}
       </div>
 
-      {statusConexao === "online" && (
-        <div className="lab-abas" role="tablist" aria-label="Modo do laboratório">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={abaAtiva === "offline"}
-            className={`lab-aba ${abaAtiva === "offline" ? "ativa" : ""}`}
-            onClick={() => setAbaAtiva("offline")}
-          >
-            Laboratório Offline (Trilha)
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={abaAtiva === "online"}
-            className={`lab-aba ${abaAtiva === "online" ? "ativa" : ""}`}
-            onClick={() => setAbaAtiva("online")}
-          >
-            Experimental Online (IA + Áudio + Contexto)
-          </button>
-        </div>
-      )}
-
-      {abaAtiva === "online" && statusConexao === "online" ? (
-        <LabOnlinePanel />
-      ) : (
-      <>
-      {statusConexao === "online" && !modeloDisponivel && (
-        <div className="lab-alerta-inline" role="status">
-          O modelo ONNX verificado não está carregado no backend agora. Você ainda
-          pode rodar o experimento para ver o laboratório responder{" "}
-          <strong>Inconclusivo</strong> de forma honesta, sem chutar.
-        </div>
-      )}
-
-      {statusConexao === "online" && amostras.length === 0 ? (
-        <>
-          <div className="lab-alerta-inline" role="status">
-            Nenhuma amostra autorizada encontrada na pasta{" "}
-            <code>demo_assets_authorized/</code>. Este laboratório não usa câmera
-            nem aceita upload de arquivos externos; adicione os vídeos consentidos
-            descritos em <code>demo_assets_authorized/README_CONSENT.md</code>.
-          </div>
-          <div>
-            <p className="lab-bloco-titulo" style={{ marginBottom: 8 }}>
-              Referência gravada (enquanto as amostras locais não estão na pasta)
-            </p>
-            <div className="lab-planob-estados">
-              {EXEMPLOS_PLANO_B.map((ex) => (
-                <article key={ex.id} className="lab-planob-card">
-                  <span className="lab-selo-gravado">resultado gravado em 21/11</span>
-                  <h5>{ex.titulo}</h5>
-                  <p>{ex.explicacao}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="lab-controles">
-            <div className="lab-bloco">
-              <p className="lab-bloco-titulo">
-                1. Escolha uma amostra autorizada (sem câmera e sem upload)
-              </p>
-              <div className="lab-lista-opcoes" role="radiogroup" aria-label="Amostras autorizadas">
-                {amostras.map((amostra) => {
-                  const ativa = amostra.id === amostraId;
-                  return (
-                    <button
-                      key={amostra.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={ativa}
-                      className={`lab-opcao ${ativa ? "ativa" : ""}`}
-                      onClick={() => setAmostraId(amostra.id)}
-                      disabled={analisando}
-                    >
-                      <span className="lab-opcao-titulo">{amostra.titulo}</span>
-                      <span className="lab-opcao-desc">
-                        Consentimento registrado: {amostra.consentimento}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="lab-bloco">
-              <p className="lab-bloco-titulo">
-                2. Escolha a transformação (aplicada no navegador)
-              </p>
-              <div className="lab-lista-opcoes" role="radiogroup" aria-label="Transformação didática">
-                {TRANSFORMACOES.map((item) => {
-                  const ativa = item.id === transformacao;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={ativa}
-                      className={`lab-opcao ${ativa ? "ativa" : ""}`}
-                      onClick={() => setTransformacao(item.id)}
-                      disabled={analisando}
-                    >
-                      <span className="lab-opcao-titulo">{item.rotulo}</span>
-                      <span className="lab-opcao-desc">{item.resumo}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          <div className="lab-acoes">
+      {/* Grid 2 colunas full-width */}
+      <div className="lab-grid">
+        {/* Coluna Esquerda: abas + controles */}
+        <div className="lab-esquerda">
+          <div className="lab-abas-principais" role="tablist" aria-label="Modo do laboratório">
             <button
               type="button"
-              className="lab-btn-primario"
-              onClick={executarAnalise}
-              disabled={analisando || !amostraAtual || statusConexao !== "online"}
+              role="tab"
+              aria-selected={abaLab === "offline"}
+              className={`lab-aba-principal${abaLab === "offline" ? " ativa" : ""}`}
+              onClick={() => setAbaLab("offline")}
             >
-              {analisando ? "Analisando..." : "Analisar 8 quadros com a IA"}
+              <span aria-hidden="true">▶</span> Detector de Deepfake (Offline)
             </button>
-            {progressoTexto && <span className="lab-progresso">{progressoTexto}</span>}
-          </div>
-        </>
-      )}
-
-      {avisoMediapipe && (
-        <div className="lab-alerta-inline" role="status">
-          O detector facial local (MediaPipe) não pôde ser iniciado neste navegador.
-          Os quadros foram enviados sem marcação facial, por isso a IA responde{" "}
-          <strong>Inconclusivo</strong>.
-        </div>
-      )}
-
-      {erroExecucao && (
-        <div className="lab-alerta-inline" role="alert">
-          {erroExecucao}
-        </div>
-      )}
-
-      {resultado && (
-        <div
-          className={`lab-resultado estado-${resultado.estado}`}
-          role="region"
-          aria-live="polite"
-          aria-label="Resultado do laboratório"
-        >
-          <div className="lab-estado-cabecalho">
-            <span className="lab-estado-icone" aria-hidden="true">
-              {ICONES_ESTADO[resultado.estado] || "?"}
-            </span>
-            <div>
-              <h4 className="lab-estado-titulo">{resultado.titulo}</h4>
-              {resultado.motivo && (
-                <span className="lab-motivo-pill">
-                  Motivo: {ROTULOS_MOTIVO[resultado.motivo] || resultado.motivo}
-                </span>
-              )}
-            </div>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={abaLab === "online"}
+              className={`lab-aba-principal${abaLab === "online" ? " ativa" : ""}`}
+              onClick={() => setAbaLab("online")}
+            >
+              <span aria-hidden="true">⚡</span> IA + Áudio + Contexto (Online)
+            </button>
           </div>
 
-          <div className="lab-resultado-corpo">
-            <div>
-              <p className="lab-mensagem">{resultado.mensagem_pedagogica}</p>
-              {mudouComCompressao && (
-                <div className="lab-comparacao">
-                  <strong>Olha o que aconteceu:</strong> na versão original desta
-                  mesma amostra a IA deu outro estado, mas depois da compressão
-                  forte (parecida com a do WhatsApp) ela perdeu os detalhes e
-                  passou para <strong>Inconclusivo</strong>. Por isso nenhum
-                  detector substitui confirmar com a pessoa.
-                </div>
-              )}
-            </div>
+          <div className="lab-corpo-esquerda">
+            {abaLab === "offline" ? (
+              <>
+                {amostras.length === 0 ? (
+                  <div className="lab-alerta-inline">
+                    Adicione os vídeos autorizados em <code>demo_assets_authorized/</code>.
+                  </div>
+                ) : (
+                  <>
+                    <div>
+                      <p className="lab-passo-titulo">
+                        <span className="lab-passo-num">1</span> Escolha uma amostra
+                      </p>
+                      <div className="lab-amostras-grid" role="radiogroup" aria-label="Amostras autorizadas">
+                        {amostras.map((amostra) => {
+                          const ativa = amostra.id === amostraId;
+                          return (
+                            <button
+                              key={amostra.id}
+                              type="button"
+                              role="radio"
+                              aria-checked={ativa}
+                              className={`lab-amostra-card${ativa ? " ativa" : ""}`}
+                              onClick={() => setAmostraId(amostra.id)}
+                              disabled={analisando}
+                            >
+                              {ativa && <span className="lab-check-badge" aria-hidden="true">✓</span>}
+                              <video
+                                className="lab-amostra-thumb"
+                                src={`${urlMidiaAmostra(amostra.arquivo)}#t=0.5`}
+                                muted
+                                playsInline
+                                preload="metadata"
+                              />
+                              <div className="lab-amostra-rodape">
+                                {amostra.origem === "real"
+                                  ? "Vídeo Real"
+                                  : amostra.origem === "manipulado"
+                                    ? "Manipulado"
+                                    : amostra.titulo}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
 
-            {previaUrl && (
-              <figure className="lab-previa" style={{ margin: 0 }}>
-                <img
-                  src={previaUrl}
-                  alt="Quadro de exemplo após a transformação selecionada"
-                />
-                <figcaption>
-                  Como a IA enxergou ({TRANSFORMACOES.find((t) => t.id === ultimaExecucao?.transformacao)?.rotulo || "Original"})
-                </figcaption>
-              </figure>
+                    <div>
+                      <p className="lab-passo-titulo">
+                        <span className="lab-passo-num">2</span> Escolha uma transformação
+                      </p>
+                      <div className="lab-transf-grid" role="radiogroup" aria-label="Transformação">
+                        {TRANSFORMACOES.map((item) => {
+                          const ativa = item.id === transformacao;
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              role="radio"
+                              aria-checked={ativa}
+                              className={`lab-transf-btn${ativa ? " ativa" : ""}`}
+                              onClick={() => setTransformacao(item.id)}
+                              disabled={analisando}
+                            >
+                              <span aria-hidden="true">{ICONES_TRANSF[item.id] || "•"}</span>
+                              <span>{ROTULOS_TRANSF[item.id] || item.rotulo}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {erroExecucao && <div className="lab-alerta-inline" role="alert">{erroExecucao}</div>}
+
+                    <button
+                      type="button"
+                      className="lab-btn-analisar"
+                      onClick={executarAnaliseOffline}
+                      disabled={analisando || !amostraAtual || statusConexao !== "online"}
+                    >
+                      {analisando ? "Analisando vídeo..." : "✨ Analisar 8 quadros com a IA"}
+                    </button>
+                  </>
+                )}
+              </>
+            ) : (
+              <LabOnlinePanel
+                onResultadoOnline={setResultadoOnline}
+                onProgressoOnline={setProgressoOnline}
+              />
             )}
           </div>
+        </div>
 
-          <div className="lab-o-que-fazer">
-            <h5>O que fazer na vida real</h5>
-            <ul>
-              {(resultado.o_que_fazer || []).map((acao, idx) => (
-                <li key={idx}>{acao}</li>
-              ))}
-            </ul>
+        {/* Coluna Direita: Scanner em Tempo Real + Carregamento + Resultado */}
+        <div
+          className={`lab-resultado-painel${!estaProcessando && resIA ? ` estado-${resIA.estado}` : ""}`}
+          role="region"
+          aria-live="polite"
+          aria-label="Resultado da Análise"
+        >
+          <div className="lab-res-topo">
+            <span
+              className={`lab-res-circulo${estaProcessando ? " lab-res-circulo--girando" : ""}`}
+              aria-hidden="true"
+            >
+              {estaProcessando ? "⟳" : resIA ? ICONES_ESTADO[resIA.estado] || "?" : resContexto ? "🔎" : "?"}
+            </span>
+            <h4>
+              {estaProcessando
+                ? abaLab === "offline"
+                  ? "Analisando em tempo real..."
+                  : progressoOnline?.titulo || "Processando análise..."
+                : "Resultado da Análise"}
+            </h4>
           </div>
 
-          <details className="lab-detalhes">
-            <summary>Detalhes técnicos (para curiosos e professores)</summary>
-            <div className="lab-detalhes-grid">
-              <div className="lab-detalhe-item">
-                <span>Modelo</span>
-                <strong>{resultado.detalhes_tecnicos?.modelo_id ?? "—"}</strong>
+          {/* Carregamento detalhado no modo Online (vídeo/foto IA, voz sintética e contexto) */}
+          {abaLab === "online" && progressoOnline?.ativo && (
+            <div className="lab-online-loading" role="status" aria-live="polite">
+              <div className="lab-online-loading__cabecalho">
+                <span className="lab-online-spinner" aria-hidden="true" />
+                <div>
+                  <strong>
+                    {progressoOnline.icone} {progressoOnline.etapa}
+                  </strong>
+                  {progressoOnline.detalhe && (
+                    <p className="lab-online-loading__detalhe">{progressoOnline.detalhe}</p>
+                  )}
+                </div>
               </div>
-              <div className="lab-detalhe-item">
-                <span>Hash SHA-256 (curto)</span>
-                <strong>{resultado.detalhes_tecnicos?.sha256_curto ?? "indisponível"}</strong>
+
+              <div className="lab-loading-box">
+                <div className="lab-loading-topo">
+                  <span>Progresso da análise</span>
+                  <span>{progressoOnline.pct}%</span>
+                </div>
+                <div className="lab-loading-trilho" aria-hidden="true">
+                  <div
+                    className="lab-loading-barra"
+                    style={{ width: `${progressoOnline.pct}%` }}
+                  />
+                </div>
               </div>
-              <div className="lab-detalhe-item">
-                <span>Quadros no gate</span>
-                <strong>
-                  {resultado.quadros?.aprovados_no_gate ?? 0} /{" "}
-                  {resultado.quadros?.recebidos ?? 0}
-                </strong>
+
+              {progressoOnline.passos?.length > 0 && (
+                <ol className="lab-online-etapas">
+                  {progressoOnline.passos.map((textoPasso, idx) => {
+                    const concluido = idx < progressoOnline.passo;
+                    const atual = idx === progressoOnline.passo;
+                    return (
+                      <li
+                        key={textoPasso}
+                        className={
+                          concluido ? "etapa-ok" : atual ? "etapa-atual" : "etapa-pendente"
+                        }
+                      >
+                        <span className="lab-etapa-marca" aria-hidden="true">
+                          {concluido ? "✓" : atual ? "●" : "○"}
+                        </span>
+                        <span>{textoPasso}</span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+            </div>
+          )}
+
+          {/* Palco de Scanner ao Vivo (durante a análise e mantido com a malha final no resultado offline!) */}
+          {abaLab === "offline" && (analisando || frameAoVivo) && (
+            <div className={`lab-stage${analisando ? " lab-stage--scanning" : ""}`}>
+              <span className="lab-stage__corner tl" aria-hidden="true" />
+              <span className="lab-stage__corner tr" aria-hidden="true" />
+              <span className="lab-stage__corner bl" aria-hidden="true" />
+              <span className="lab-stage__corner br" aria-hidden="true" />
+
+              <span className="lab-stage__tag">
+                <span className="lab-stage__dot" aria-hidden="true" />
+                {analisando
+                  ? infoRostoAoVivo || "Escaneando rosto..."
+                  : resIA
+                    ? resIA.titulo
+                    : "Pronto"}
+              </span>
+
+              {frameAoVivo && (
+                <img
+                  className="lab-stage__img"
+                  src={frameAoVivo}
+                  alt="Quadro com malha facial do scanner em tempo real"
+                />
+              )}
+            </div>
+          )}
+
+          {/* Barra de carregamento durante a análise */}
+          {abaLab === "offline" && analisando && (
+            <div className="lab-loading-box">
+              <div className="lab-loading-topo">
+                <span>{progressoTexto || "Coletando sinais faciais..."}</span>
+                <span>{ROTULOS_TRANSF[transformacao] || "Original"}</span>
               </div>
-              <div className="lab-detalhe-item">
-                <span>Score médio p(fake)</span>
-                <strong>
-                  {resultado.detalhes_tecnicos?.score_medio !== null &&
-                  resultado.detalhes_tecnicos?.score_medio !== undefined
-                    ? resultado.detalhes_tecnicos.score_medio.toFixed(4)
-                    : "não calculado"}
-                </strong>
-              </div>
-              <div className="lab-detalhe-item">
-                <span>Dispersão (desvio-padrão)</span>
-                <strong>
-                  {resultado.detalhes_tecnicos?.dispersao !== null &&
-                  resultado.detalhes_tecnicos?.dispersao !== undefined
-                    ? resultado.detalhes_tecnicos.dispersao.toFixed(4)
-                    : "não calculado"}
-                </strong>
-              </div>
-              <div className="lab-detalhe-item">
-                <span>Limiares (baixo / alto)</span>
-                <strong>
-                  {resultado.detalhes_tecnicos?.limiares
-                    ? `${resultado.detalhes_tecnicos.limiares.baixo.toFixed(2)} / ${resultado.detalhes_tecnicos.limiares.alto.toFixed(2)}`
-                    : "—"}
-                </strong>
-              </div>
-              <div className="lab-detalhe-item">
-                <span>Calibração</span>
-                <strong>
-                  {resultado.detalhes_tecnicos?.calibrado
-                    ? "calibrado"
-                    : "provisório (calibrado: false)"}
-                </strong>
-              </div>
-              <div className="lab-detalhe-item">
-                <span>Latência total</span>
-                <strong>{resultado.detalhes_tecnicos?.latencia_ms ?? 0} ms</strong>
+              <div className="lab-loading-trilho" aria-hidden="true">
+                <div className="lab-loading-barra" style={{ width: `${progressoPct}%` }} />
               </div>
             </div>
-          </details>
+          )}
+
+          {/* Resultado final após terminar o scanner ou processamento online */}
+          {!estaProcessando && resIA ? (
+            <>
+              <div className="lab-res-banner">
+                <span aria-hidden="true" style={{ fontSize: "1.35rem" }}>
+                  {resIA.estado === "INDICIOS" ? "⚠️" : resIA.estado === "INCONCLUSIVO" ? "⚠️" : "✅"}
+                </span>
+                <div>
+                  <strong>{resIA.titulo}</strong>
+                  <span>
+                    {resIA.motivo
+                      ? resIA.tipo === "audio_ia" && resIA.motivo === "quadros_discordantes"
+                        ? "Trechos de áudio tiveram notas muito diferentes."
+                        : resIA.tipo === "audio_ia" && resIA.motivo === "baixa_qualidade"
+                          ? "Trecho com fala muito curto ou silencioso para avaliar."
+                          : ROTULOS_MOTIVO[resIA.motivo] || resIA.motivo
+                      : resIA.mensagem_pedagogica}
+                  </span>
+                </div>
+              </div>
+
+              <div className="lab-res-fazer">
+                <h5>💡 O que fazer na vida real?</h5>
+                <ul>
+                  {(resIA.o_que_fazer || []).slice(0, 3).map((acao, idx) => (
+                    <li key={idx}>{acao}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <details className="lab-detalhes">
+                <summary>📊 Detalhes técnicos</summary>
+                <div className="lab-detalhes-grid">
+                  <div className="lab-detalhe-item">
+                    <span>Modelo</span>
+                    <strong>{resIA.detalhes_tecnicos?.modelo_id ?? "—"}</strong>
+                  </div>
+                  <div className="lab-detalhe-item">
+                    <span>Gate</span>
+                    <strong>
+                      {(resIA.quadros?.aprovados_no_gate ?? resIA.unidades?.aprovadas_no_gate ?? 0)} /{" "}
+                      {(resIA.quadros?.recebidos ?? resIA.unidades?.recebidas ?? 0)}
+                    </strong>
+                  </div>
+                  <div className="lab-detalhe-item">
+                    <span>Score médio</span>
+                    <strong>
+                      {resIA.detalhes_tecnicos?.score_medio !== null &&
+                      resIA.detalhes_tecnicos?.score_medio !== undefined
+                        ? resIA.detalhes_tecnicos.score_medio.toFixed(4)
+                        : "—"}
+                    </strong>
+                  </div>
+                  <div className="lab-detalhe-item">
+                    <span>Latência</span>
+                    <strong>{resIA.detalhes_tecnicos?.latencia_ms ?? 0} ms</strong>
+                  </div>
+                  {resIA.detalhes_tecnicos?.sha256_curto && (
+                    <div className="lab-detalhe-item">
+                      <span>SHA-256</span>
+                      <strong>{resIA.detalhes_tecnicos.sha256_curto}</strong>
+                    </div>
+                  )}
+                </div>
+              </details>
+            </>
+          ) : !estaProcessando && resContexto ? (
+            <>
+              <div className="lab-res-banner">
+                <div>
+                  <strong>Busca de contexto concluída</strong>
+                  <span>{resContexto.resumo}</span>
+                </div>
+              </div>
+
+              {resContexto.keyframes_preview?.length > 0 && (
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  {resContexto.keyframes_preview.slice(0, 3).map((src, i) => (
+                    <img
+                      key={i}
+                      src={src}
+                      alt={`Cena ${i + 1}`}
+                      style={{ width: 92, borderRadius: 10, border: "1px solid #d5dcf0" }}
+                    />
+                  ))}
+                </div>
+              )}
+
+              {resContexto.checagens_fatos?.length > 0 && (
+                <details className="lab-detalhes" open>
+                  <summary>✅ Checagens de fatos ({resContexto.checagens_fatos.length})</summary>
+                  <div style={{ padding: "0 14px 12px", fontSize: "0.84rem" }}>
+                    <ul style={{ margin: 0, paddingLeft: 18 }}>
+                      {resContexto.checagens_fatos.map((c, idx) => (
+                        <li key={idx}>
+                          <strong>[{c.avaliacao}]</strong> {c.titulo} — {c.publicador} ({c.data}){" "}
+                          {c.url && <a href={c.url} target="_blank" rel="noreferrer">Abrir ↗</a>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </details>
+              )}
+
+              {resContexto.noticias_relacionadas?.length > 0 && (
+                <details className="lab-detalhes" open={!resContexto.checagens_fatos?.length}>
+                  <summary>📰 Notícias encontradas ({resContexto.noticias_relacionadas.length})</summary>
+                  <div style={{ padding: "0 14px 12px", fontSize: "0.84rem" }}>
+                    <ul style={{ margin: 0, paddingLeft: 18 }}>
+                      {resContexto.noticias_relacionadas.map((n, idx) => (
+                        <li key={idx}>
+                          <a href={n.url} target="_blank" rel="noreferrer">{n.titulo}</a> — {n.fonte} ({n.data})
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </details>
+              )}
+
+              {resContexto.transcricao_audio && (
+                <details className="lab-detalhes">
+                  <summary>🎙️ Transcrição extraída</summary>
+                  <div style={{ padding: "0 14px 12px", fontSize: "0.84rem" }}>
+                    &ldquo;{resContexto.transcricao_audio}&rdquo;
+                  </div>
+                </details>
+              )}
+            </>
+          ) : !estaProcessando ? (
+            <div className="lab-res-vazio">
+              <strong style={{ color: "#192246", fontSize: "1rem" }}>
+                Pronto para testar!
+              </strong>
+              <p style={{ margin: 0, maxWidth: "32ch", fontSize: "0.88rem" }}>
+                Escolha uma amostra e uma transformação ao lado, depois clique em{" "}
+                <strong>Analisar</strong> para acompanhar o scanner facial em tempo real aqui.
+              </p>
+            </div>
+          ) : null}
         </div>
-      )}
+      </div>
 
-      </>
-      )}
-
-      <p className="lab-aviso-fixo">{resultado?.aviso || AVISO_FIXO}</p>
+      <div className="lab-rodape">
+        <span>ℹ {resIA?.aviso || AVISO_FIXO}</span>
+        {amostraAtual && abaLab === "offline" && (
+          <span>Amostra autorizada ({amostraAtual.consentimento})</span>
+        )}
+      </div>
     </section>
   );
 }

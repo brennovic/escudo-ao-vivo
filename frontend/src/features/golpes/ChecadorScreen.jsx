@@ -1,5 +1,5 @@
-// Tela 3 "Posso enviar meus dados?" (VJ-13). Tudo roda no navegador: a mensagem colada
-// não sai do aparelho e não é guardada (some ao trocar de tela).
+// Tela 3 "Posso enviar meus dados?" (estilo mockup 2: 2 colunas + banner + balão + acordeões).
+// Tudo roda no navegador: a mensagem colada não sai do aparelho e não é guardada.
 import { useRef, useState } from "react";
 import canaisJson from "../../data/golpes/canais.json";
 import { analisarMensagem } from "../../engine/antigolpe/index.js";
@@ -28,20 +28,19 @@ const ERRO = "Não consegui analisar. Na dúvida, não envie dados e confirme po
 const TAMANHO_MAXIMO = 2000;
 
 const NIVEL_UI = {
-  ALTO: { icone: "⛔", classe: "alto" },
-  ATENCAO: { icone: "⚠", classe: "atencao" },
+  ALTO: { icone: "⛔", classe: "nao" },
+  ATENCAO: { icone: "⚠", classe: "confirmar" },
   SEM_SINAIS_FORTES: { icone: "ℹ", classe: "sem" },
 };
 
 const RESPOSTA_UI = {
-  NAO: { titulo: "Não envie.", classe: "nao" },
-  SO_DEPOIS_DE_CONFIRMAR: { titulo: "Só depois de confirmar.", classe: "confirmar" },
-  NAO_HA_PEDIDO_DE_DADOS: { titulo: "A mensagem não pede seus dados.", classe: "sem" },
+  NAO: { titulo: "Não envie seus dados", classe: "nao" },
+  SO_DEPOIS_DE_CONFIRMAR: { titulo: "Só depois de confirmar", classe: "confirmar" },
+  NAO_HA_PEDIDO_DE_DADOS: { titulo: "Não há pedido direto de dados", classe: "sem" },
 };
 
 const CANAIS = Object.fromEntries(canaisJson.canais.map((c) => [c.id, c]));
 
-/** Divide o texto em pedaços, marcando os trechos que ativaram sinais. */
 export function destacar(texto, trechos) {
   const faixas = [];
   for (const t of trechos) {
@@ -68,74 +67,89 @@ export function destacar(texto, trechos) {
 }
 
 function Resultado({ r, texto, tituloRef }) {
-  const nivel = NIVEL_UI[r.nivel];
-  const resposta = RESPOSTA_UI[r.posso_enviar.resposta];
+  const nivel = NIVEL_UI[r.nivel] || NIVEL_UI.ATENCAO;
+  const resposta = RESPOSTA_UI[r.posso_enviar.resposta] || RESPOSTA_UI.SO_DEPOIS_DE_CONFIRMAR;
+  const classeBanner = r.nivel === "ALTO" ? "nao" : resposta.classe;
   const fortes = r.padroes.filter((p) => p.forca === "forte");
   const parciais = r.padroes.filter((p) => p.forca !== "forte");
-  return (
-    <section className={`cartao checador__resultado checador__resultado--${nivel.classe}`} aria-labelledby="checador-resultado">
-      <h3 id="checador-resultado" ref={tituloRef} tabIndex={-1} className="checador__nivel">
-        <span aria-hidden="true" className="checador__icone">{nivel.icone}</span> {r.rotulo}
-      </h3>
 
-      <div className={`checador__resposta checador__resposta--${resposta.classe}`}>
-        <p className="checador__pergunta">Posso enviar meus dados?</p>
-        <p className="checador__resposta-titulo">{resposta.titulo}</p>
-        <p>{r.posso_enviar.motivo}</p>
+  return (
+    <section className="checador-card" aria-labelledby="checador-resultado">
+      <div className={`checador__banner checador__banner--${classeBanner}`}>
+        <span aria-hidden="true" className="checador__icone">{nivel.icone}</span>
+        <div>
+          <h3 id="checador-resultado" ref={tituloRef} tabIndex={-1} className="checador__nivel">
+            {resposta.titulo}
+          </h3>
+          <p>{r.posso_enviar.motivo || r.rotulo}</p>
+        </div>
       </div>
 
-      {fortes.length > 0 && (
-        <p className="checador__padrao">
-          Tem cara de: <strong>{fortes.map((p) => p.nome).join(", ")}</strong>
-        </p>
-      )}
-      {r.nivel !== "ALTO" && parciais.length > 0 && (
-        <p className="checador__padrao">
-          Lembra: <strong>{parciais.map((p) => p.nome).join(", ")}</strong> (sem fechar o padrão)
-        </p>
-      )}
+      <p className="checador__mensagem" aria-label="Mensagem com os trechos destacados">
+        {destacar(texto, r.sinais.map((s) => s.trecho)).map((p, i) =>
+          p.marcado ? <mark key={i}>{p.texto}</mark> : <span key={i}>{p.texto}</span>
+        )}
+      </p>
 
-      <p>{r.explicacao}</p>
+      <div className="checador__acordeoes">
+        <details className="checador__acordeao" open>
+          <summary>Por que suspeitamos? ({r.rotulo})</summary>
+          <div className="checador__acordeao-corpo">
+            {fortes.length > 0 && (
+              <p style={{ margin: 0 }}>
+                Tem cara de: <strong>{fortes.map((p) => p.nome).join(", ")}</strong>
+              </p>
+            )}
+            {r.nivel !== "ALTO" && parciais.length > 0 && (
+              <p style={{ margin: 0 }}>
+                Lembra: <strong>{parciais.map((p) => p.nome).join(", ")}</strong>
+              </p>
+            )}
+            <p style={{ margin: 0 }}>{r.explicacao}</p>
+            {r.sinais.length > 0 && (
+              <ul className="checador__sinais">
+                {r.sinais.map((s) => (
+                  <li key={s.id}>
+                    <strong>{s.rotulo}</strong>
+                    <span className="checador__trecho">“{s.trecho}”</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </details>
 
-      {r.sinais.length > 0 && (
-        <>
-          <h4>Sinais que encontrei</h4>
-          <p className="checador__mensagem" aria-label="Mensagem com os trechos destacados">
-            {destacar(texto, r.sinais.map((s) => s.trecho)).map((p, i) => (p.marcado ? <mark key={i}>{p.texto}</mark> : <span key={i}>{p.texto}</span>))}
-          </p>
-          <ul className="checador__sinais">
-            {r.sinais.map((s) => (
-              <li key={s.id}>
-                <strong>{s.rotulo}</strong>
-                <span className="checador__trecho">“{s.trecho}”</span>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+        <details className="checador__acordeao">
+          <summary>O que fazer agora?</summary>
+          <div className="checador__acordeao-corpo">
+            <ul className="checador__acoes">
+              {r.acoes.map((a) => (
+                <li key={a.id}>{a.texto}</li>
+              ))}
+            </ul>
+          </div>
+        </details>
 
-      <h4>O que fazer</h4>
-      <ul className="checador__acoes">
-        {r.acoes.map((a) => (
-          <li key={a.id}>{a.texto}</li>
-        ))}
-      </ul>
-
-      {r.canais.length > 0 && (
-        <>
-          <h4>Onde pedir ajuda</h4>
-          <ul className="checador__canais">
-            {r.canais.map((id) => CANAIS[id]).filter(Boolean).map((c) => (
-              <li key={c.id} className="checador__canal">
-                <strong>{c.nome}</strong>
-                {c.contato && <span className="checador__contato">{c.contato}</span>}
-                <span>{c.como}</span>
-                <a href={c.fonte} target="_blank" rel="noopener noreferrer">Fonte: {c.fonte_nome} ↗</a>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+        {r.canais.length > 0 && (
+          <details className="checador__acordeao">
+            <summary>Canais oficiais de ajuda</summary>
+            <div className="checador__acordeao-corpo">
+              <ul className="checador__canais">
+                {r.canais.map((id) => CANAIS[id]).filter(Boolean).map((c) => (
+                  <li key={c.id} className="checador__canal">
+                    <strong>{c.nome}</strong>
+                    {c.contato && <span className="checador__contato">{c.contato}</span>}
+                    <span>{c.como}</span>
+                    <a href={c.fonte} target="_blank" rel="noopener noreferrer">
+                      Fonte: {c.fonte_nome} ↗
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </details>
+        )}
+      </div>
     </section>
   );
 }
@@ -171,67 +185,96 @@ export default function ChecadorScreen({ onConcluir }) {
   }
 
   return (
-    <div className="checador">
-      <p>
-        Recebeu uma mensagem estranha pedindo Pix, código, selfie ou documento? Cole aqui antes de responder. Eu mostro os
-        sinais, digo se dá para enviar os seus dados e o que fazer.
-      </p>
-      <p className="aviso-bloco aviso-bloco--atencao">{AVISO_FIXO}</p>
+    <div className="checador-grid">
+      {/* Coluna esquerda — entrada limpa */}
+      <div className="checador-card">
+        <div className="checador-card__topo">
+          <span className="checador-card__ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+          </span>
+          <div>
+            <h2 style={{ margin: 0, fontSize: "1.1rem" }}>Analisar mensagem suspeita</h2>
+            <p className="checador-card__sub">
+              Cole o texto recebido e descubra em segundos quais sinais de golpe aparecem.
+            </p>
+          </div>
+        </div>
 
-      <form
-        className="checador__form"
-        onSubmit={(e) => {
-          e.preventDefault();
-          analisar();
-        }}
-      >
-        <div className="campo">
-          <label htmlFor="checador-texto">Mensagem recebida</label>
+        <form
+          className="checador__form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            analisar();
+          }}
+        >
+          <label htmlFor="checador-texto" className="visualmente-oculto">
+            Mensagem recebida
+          </label>
           <textarea
             id="checador-texto"
             rows={5}
             maxLength={TAMANHO_MAXIMO}
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
-            placeholder="Cole aqui a mensagem do WhatsApp, SMS ou e-mail"
+            placeholder="Cole aqui a mensagem (WhatsApp, SMS, vaga, etc.)..."
             autoComplete="off"
             spellCheck={false}
           />
-        </div>
-        <div className="checador__botoes">
-          <button type="submit" className="botao botao--primario" disabled={!texto.trim()}>
-            Analisar
-          </button>
-          {texto && (
-            <button
-              type="button"
-              className="botao botao--texto"
-              onClick={() => {
-                setTexto("");
-                setResultado(null);
-                setAnalisado("");
-              }}
-            >
-              Limpar
-            </button>
-          )}
-        </div>
-      </form>
 
-      <div className="checador__exemplos">
-        <p id="checador-exemplos">Ou teste com um exemplo inventado:</p>
-        <div className="checador__exemplos-botoes" role="group" aria-labelledby="checador-exemplos">
-          {EXEMPLOS.map((ex) => (
-            <button key={ex.id} type="button" className="botao botao--secundario" onClick={() => usarExemplo(ex)}>
-              {ex.rotulo}
+          <div className="checador__exemplos" style={{ marginTop: 12 }}>
+            <p id="checador-exemplos">Testar com um exemplo:</p>
+            <div className="checador__exemplos-botoes" role="group" aria-labelledby="checador-exemplos">
+              {EXEMPLOS.map((ex) => (
+                <button key={ex.id} type="button" className="checador__chip" onClick={() => usarExemplo(ex)}>
+                  {ex.rotulo}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="checador__botoes">
+            <button type="submit" className="botao botao--primario" disabled={!texto.trim()}>
+              Analisar mensagem
             </button>
-          ))}
-        </div>
+            {texto && (
+              <button
+                type="button"
+                className="botao botao--secundario"
+                onClick={() => {
+                  setTexto("");
+                  setResultado(null);
+                  setAnalisado("");
+                }}
+              >
+                Limpar
+              </button>
+            )}
+          </div>
+        </form>
+
+        <p className="checador__aviso">{AVISO_FIXO}</p>
       </div>
 
+      {/* Coluna direita — resultado ou estado vazio convidativo */}
       <div aria-live="polite">
         {erro && <p className="aviso-bloco aviso-bloco--erro" role="alert">{ERRO}</p>}
-        {resultado && <Resultado r={resultado} texto={analisado} tituloRef={tituloRef} />}
+        {resultado ? (
+          <Resultado r={resultado} texto={analisado} tituloRef={tituloRef} />
+        ) : (
+          <div className="checador-card checador-vazio">
+            <span className="checador-vazio__ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </span>
+            <h3 style={{ margin: 0, color: "#1d2d4a" }}>O resultado aparece aqui</h3>
+            <p>Cole uma mensagem ao lado ou clique em um dos 3 exemplos prontos para ver os sinais destacados.</p>
+          </div>
+        )}
       </div>
     </div>
   );

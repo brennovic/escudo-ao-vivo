@@ -85,10 +85,25 @@ export async function buscarStatusOnline() {
   return res.json();
 }
 
-export async function analisarVideoIAOnline(arquivo, { usarEnsemble = false } = {}) {
+export async function analisarVideoIAOnline(
+  arquivo,
+  { usarEnsemble = false, onEtapa } = {}
+) {
+  onEtapa?.({
+    etapa: "Preparando vídeo/imagem para envio...",
+    pct: 20,
+    passo: 0,
+  });
   const form = new FormData();
   form.append("arquivo", arquivo);
   form.append("usar_ensemble", usarEnsemble ? "true" : "false");
+  onEtapa?.({
+    etapa: usarEnsemble
+      ? "Enviando para dupla verificação (2 modelos de IA)..."
+      : "Enviando quadros para o detector visual de IA...",
+    pct: 45,
+    passo: 1,
+  });
   const res = await fetch(`${LAB_BASE_URL}/api/v1/lab/online/analisar-video-ia`, {
     method: "POST",
     body: form,
@@ -97,11 +112,24 @@ export async function analisarVideoIAOnline(arquivo, { usarEnsemble = false } = 
   return res.json();
 }
 
-export async function analisarAudioIAOnline(arquivo, { perfil = "preciso" } = {}) {
+export async function analisarAudioIAOnline(
+  arquivo,
+  { perfil = "preciso", onEtapa } = {}
+) {
+  onEtapa?.({
+    etapa: "Extraindo e convertendo faixa de áudio para 16 kHz no navegador...",
+    pct: 20,
+    passo: 0,
+  });
   const wavConvertido = await tentarConverterParaWav16k(arquivo);
   const form = new FormData();
   form.append("arquivo", wavConvertido || arquivo);
   form.append("perfil", perfil === "rapido" ? "rapido" : "preciso");
+  onEtapa?.({
+    etapa: "Enviando áudio para o servidor (removendo silêncios e normalizando fala)...",
+    pct: 48,
+    passo: 1,
+  });
   const res = await fetch(`${LAB_BASE_URL}/api/v1/lab/online/analisar-audio-ia`, {
     method: "POST",
     body: form,
@@ -110,7 +138,12 @@ export async function analisarAudioIAOnline(arquivo, { perfil = "preciso" } = {}
   return res.json();
 }
 
-export async function verificarContextoOnline({ descricao, arquivo, transcreverAudio }) {
+export async function verificarContextoOnline({
+  descricao,
+  arquivo,
+  transcreverAudio,
+  onEtapa,
+}) {
   const form = new FormData();
   form.append("descricao", descricao || "");
   form.append("transcrever_audio", transcreverAudio ? "true" : "false");
@@ -118,12 +151,22 @@ export async function verificarContextoOnline({ descricao, arquivo, transcreverA
     form.append("arquivo", arquivo);
     // Se transcrição estiver ativada, extrai o WAV 16 kHz no navegador para funcionar sem ffmpeg
     if (transcreverAudio) {
+      onEtapa?.({
+        etapa: "Extraindo áudio do vídeo no navegador para transcrição (Whisper)...",
+        pct: 22,
+        passo: 0,
+      });
       const wavExtraido = await tentarConverterParaWav16k(arquivo);
       if (wavExtraido) {
         form.append("audio_wav", wavExtraido);
       }
     }
   }
+  onEtapa?.({
+    etapa: "Consultando Google Fact Check, Google Notícias e Wikipédia...",
+    pct: 50,
+    passo: 1,
+  });
   const res = await fetch(`${LAB_BASE_URL}/api/v1/lab/online/verificar-contexto`, {
     method: "POST",
     body: form,

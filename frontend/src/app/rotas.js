@@ -1,5 +1,6 @@
-// Rotas por hash, sem biblioteca: #/trilha, #/missao, #/checar, #/guardiao (jornada)
-// e #/seus-dados (página de apoio, fora da jornada).
+// Rotas por hash, sem biblioteca:
+// #/inicio (tela inicial), #/lab (laboratório dedicado),
+// #/trilha, #/missao, #/checar, #/guardiao (jornada) e #/seus-dados (privacidade).
 
 export const ROTAS = [
   { id: "trilha", numero: 1, titulo: "Trilha no laboratório", curto: "Trilha", etapa: "trilha" },
@@ -8,9 +9,13 @@ export const ROTAS = [
   { id: "guardiao", numero: 4, titulo: "Guardião", curto: "Guardião", etapa: null },
 ];
 
-export const PAGINAS_EXTRAS = [{ id: "seus-dados", numero: null, titulo: "Seus dados", curto: "Seus dados", etapa: null }];
+export const PAGINAS_EXTRAS = [
+  { id: "inicio", numero: null, titulo: "Início", curto: "Início", etapa: null },
+  { id: "lab", numero: null, titulo: "Laboratório Didático de IA", curto: "Laboratório", etapa: null },
+  { id: "seus-dados", numero: null, titulo: "Seus dados", curto: "Seus dados", etapa: null },
+];
 
-export const ROTA_INICIAL = "trilha";
+export const ROTA_INICIAL = "inicio";
 
 const TODAS = [...ROTAS, ...PAGINAS_EXTRAS];
 
@@ -21,7 +26,7 @@ export function lerRota(hash) {
 }
 
 export function infoDaRota(id) {
-  return TODAS.find((r) => r.id === id) ?? ROTAS[0];
+  return TODAS.find((r) => r.id === id) ?? PAGINAS_EXTRAS[0];
 }
 
 export function ehDaJornada(id) {

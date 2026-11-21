@@ -1,31 +1,282 @@
-/* Tela 1 — Trilha */
-.trilha { display: grid; gap: 20px; }
-.trilha__contexto { margin-top: 0; border-left-color: var(--cor-primaria); background: var(--cor-primaria-clara); }
-.trilha__contexto p { font-size: 0.95rem; }
-.trilha__parte { padding-top: 8px; border-top: 2px solid var(--cor-superficie-2); }
-.trilha__num {
-  display: inline-grid; place-items: center; width: 32px; height: 32px; margin-right: 6px; border-radius: 50%;
-  background: var(--cor-primaria); color: var(--cor-sobre-primaria); font-size: 1rem; vertical-align: middle;
+/* Tela 1 — Trilha Full-Width (estilo exato da Foto 1: 1 sub-tela limpa por vez) */
+.trilha {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
-.trilha__fim { border-width: 2px; }
-.trilha__checklist { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 4px; }
-.trilha__checklist .feito { color: var(--cor-ok); font-weight: 600; }
-.trilha__dica { margin: 8px 0 0; font-size: 0.9rem; color: var(--cor-texto-suave); }
 
-.microlicao__progresso { margin: 0 0 6px; font-weight: 700; color: var(--cor-primaria); }
-.microlicao__trilho { display: flex; gap: 6px; margin-bottom: 12px; }
-.microlicao__ponto { flex: 1; height: 6px; border-radius: 99px; background: var(--cor-superficie-2); }
-.microlicao__ponto--feito { background: var(--cor-primaria); }
-.microlicao__cartao { margin: 0; padding: 16px; border: 1px solid var(--cor-borda); border-radius: var(--raio); background: var(--cor-superficie); min-height: 180px; }
-.microlicao__lembrete { margin: 0; padding: 10px 12px; border-radius: var(--raio-pequeno); background: var(--cor-atencao-fundo); color: var(--cor-atencao-texto); font-weight: 600; }
-.microlicao__verificacao legend { font-weight: 700; padding: 0 4px; margin-bottom: 8px; }
-.microlicao__nav { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 12px; }
-.microlicao__ok { color: var(--cor-ok); font-weight: 700; }
+/* Barra de sub-etapas da Trilha (Microlição | Laboratório | Quiz) */
+.trilha-abas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.trilha-abas--duas {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.trilha-aba {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1.5px solid #dfe4f5;
+  background: #ffffff;
+  color: #364366;
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.trilha-aba:hover {
+  border-color: var(--cor-primaria);
+  color: var(--cor-primaria);
+}
+
+.trilha-aba.ativa {
+  background: var(--cor-primaria);
+  border-color: var(--cor-primaria);
+  color: #ffffff;
+  box-shadow: 0 5px 14px rgba(70, 50, 214, 0.24);
+}
+
+.trilha-aba__check {
+  color: var(--cor-ok);
+  font-weight: 800;
+}
+
+.trilha-aba.ativa .trilha-aba__check {
+  color: #9ff5c4;
+}
+
+/* Card Microlição — idêntico à Foto 1 */
+.micro-card {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #e2e6f5;
+  border-radius: 22px;
+  padding: clamp(18px, 3vw, 30px);
+  box-shadow: 0 10px 30px rgba(31, 43, 98, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.micro-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(180px, 260px);
+  gap: 20px;
+  align-items: center;
+}
+
+.micro-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #6250e8, #4d39d9);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.84rem;
+  margin-bottom: 12px;
+}
+
+.micro-titulo {
+  margin: 0 0 10px;
+  font-size: clamp(1.6rem, 3.2vw, 2.3rem);
+  font-weight: 800;
+  color: #141c38;
+  letter-spacing: -0.02em;
+}
+
+.micro-texto {
+  margin: 0;
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+  color: #2f3b5c;
+  max-width: 56ch;
+  line-height: 1.55;
+}
+
+.micro-ilustracao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.micro-progresso-trilho {
+  display: flex;
+  gap: 6px;
+}
+
+.micro-ponto {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: #e9ecf8;
+}
+
+.micro-ponto--feito {
+  background: var(--cor-primaria);
+}
+
+/* Caixa lavanda "Lembre-se:" igual à Foto 1 */
+.micro-lembrete {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: #eeeffc;
+  color: #262e59;
+  font-size: 0.96rem;
+}
+
+.micro-lembrete__ico {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.micro-lembrete strong {
+  display: block;
+  color: #1c2454;
+  margin-bottom: 2px;
+}
+
+/* Verificação com 3 opções lado a lado (igual à Foto 1) */
+.micro-verificacao {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.micro-verificacao legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: #182246;
+  margin-bottom: 4px;
+}
+
+.micro-opcoes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
 
 .opcao {
-  display: flex; gap: 10px; align-items: flex-start; min-height: var(--alvo-toque); margin-top: 8px; padding: 10px 12px;
-  border: 2px solid var(--cor-borda); border-radius: var(--raio-pequeno); cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 62px;
+  padding: 12px 16px;
+  border: 1.5px solid #d7dcf0;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #1c2647;
+  font-weight: 600;
+  font-size: 0.94rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
 }
-.opcao input { width: 22px; height: 22px; margin-top: 2px; flex: none; }
-.opcao--certa { border-color: var(--cor-ok); background: var(--cor-ok-fundo); }
-.opcao--errada { border-color: var(--cor-alerta); background: var(--cor-alerta-fundo); }
+
+.opcao:hover {
+  border-color: var(--cor-primaria);
+  background: #f8f8ff;
+}
+
+.opcao input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--cor-primaria);
+}
+
+.opcao--certa {
+  border-color: var(--cor-ok);
+  background: var(--cor-ok-fundo);
+}
+
+.opcao--errada {
+  border-color: var(--cor-alerta);
+  background: var(--cor-alerta-fundo);
+}
+
+.micro-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.micro-acoes .botao--roxo {
+  min-width: 240px;
+  border-radius: 999px;
+}
+
+/* Quiz em tela cheia */
+.trilha-quiz-card {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #e2e6f5;
+  border-radius: 22px;
+  padding: clamp(18px, 3vw, 28px);
+  box-shadow: 0 10px 30px rgba(31, 43, 98, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.trilha-quiz-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.trilha__fim {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+}
+
+.trilha__checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 0.88rem;
+  color: var(--cor-texto-suave);
+}
+
+.trilha__checklist .feito {
+  color: var(--cor-ok);
+  font-weight: 700;
+}
+
+@media (max-width: 820px) {
+  .micro-hero { grid-template-columns: 1fr; }
+  .micro-ilustracao { display: none; }
+  .micro-opcoes-grid { grid-template-columns: 1fr; }
+  .trilha-abas { grid-template-columns: 1fr; gap: 6px; }
+}

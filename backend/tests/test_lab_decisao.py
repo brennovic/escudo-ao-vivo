@@ -325,7 +325,8 @@ def test_limites_payload_422_e_amostra_desconhecida_404(monkeypatch, pasta_amost
     assert resp_404.status_code == 404
 
 
-def test_decisao_3_estados_e_dispersao_e_erro_inferencia(monkeypatch, pasta_amostras):
+def test_decisao_3_estados_e_dispersao_e_erro_inferencia(monkeypatch, pasta_amostras, tmp_path):
+    monkeypatch.setattr("lab.decision.DEFAULT_CALIBRATION_PATH", tmp_path / "sem_calibracao.json")
     client = TestClient(app)
     quadros = _quadros_payload(_imagem_rosto_nitido(), n=4)
 

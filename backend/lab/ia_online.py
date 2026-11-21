@@ -4,9 +4,9 @@ Upgrades implementados:
 - Vídeo/Imagem IA: Ateeqq/ai-vs-human-image-detector (SigLIP moderno) com gate de
   nitidez (Laplaciano) + inferência em lote + opção de dupla verificação (ensemble)
   com dima806/ai_vs_human_generated_image_detection.
-- Áudio IA: Gustking/wav2vec2-large-xlsr-deepfake-audio-classification (XLS-R 300M
-  multilíngue, melhor generalização em português) + perfil rápido (MelodyMachine) +
-  filtro de atividade vocal (VAD por energia RMS) para remover silêncios.
+- Áudio IA: DavidCombei/wavLM-base-Deepfake_V2 (WavLM treinado no ASVspoof5, mais
+  robusto contra TTS moderno e ruído) + perfil rápido (MelodyMachine) + VAD adaptativo
+  por energia RMS + normalização por janela + agregação robusta contra ruído/música.
 - Mantém rigorosamente os 3 estados éticos: INDICIOS, SEM_INDICIOS_SUFICIENTES, INCONCLUSIVO.
 """
 from __future__ import annotations
@@ -39,7 +39,7 @@ DEFAULT_HF_VIDEO_ENSEMBLE_MODEL = os.getenv(
     "VERAZ_HF_VIDEO_ENSEMBLE_MODEL", "dima806/ai_vs_human_generated_image_detection"
 )
 DEFAULT_HF_AUDIO_MODEL_PRECISO = os.getenv(
-    "VERAZ_HF_AUDIO_MODEL", "Gustking/wav2vec2-large-xlsr-deepfake-audio-classification"
+    "VERAZ_HF_AUDIO_MODEL", "DavidCombei/wavLM-base-Deepfake_V2"
 )
 DEFAULT_HF_AUDIO_MODEL_RAPIDO = os.getenv(
     "VERAZ_HF_AUDIO_MODEL_RAPIDO", "MelodyMachine/Deepfake-audio-detection-V2"
@@ -220,19 +220,43 @@ def filtrar_trechos_com_fala(
     sample_rate: int = SAMPLE_RATE_ALVO,
     rms_min: float = MIN_RMS_AUDIO,
 ) -> np.ndarray:
-    """VAD leve por energia RMS: descarta blocos silenciosos antes de fatiar janelas."""
+    """VAD adaptativo por energia RMS: descarta silêncios e fundo baixo antes de fatiar janelas."""
     tam_bloco = max(1, int(BLOCO_VAD_S * sample_rate))
-    ativos: list[np.ndarray] = []
+    blocos: list[tuple[np.ndarray, float]] = []
     for inicio in range(0, len(audio), tam_bloco):
         bloco = audio[inicio : inicio + tam_bloco]
         if bloco.size == 0:
             continue
         rms = float(np.sqrt(np.mean(np.square(bloco))))
         if rms >= rms_min:
-            ativos.append(bloco)
-    if not ativos:
+            blocos.append((bloco, rms))
+    if not blocos:
         return np.empty(0, dtype=np.float32)
+
+    # Limiar adaptativo: descarta ruído de fundo muito abaixo da energia mediana da fala
+    rms_vals = np.array([r for _, r in blocos], dtype=np.float32)
+    limiar_adaptativo = max(rms_min, float(np.median(rms_vals)) * 0.25)
+    ativos = [b for b, r in blocos if r >= limiar_adaptativo]
+    if not ativos:
+        ativos = [b for b, _ in blocos]
     return np.concatenate(ativos).astype(np.float32)
+
+
+def _normalizar_janela_audio(trecho: np.ndarray) -> np.ndarray:
+    """Remove offset DC e normaliza pico para ~0.9, estabilizando a entrada do modelo."""
+    sinal = trecho.astype(np.float32) - float(np.mean(trecho))
+    pico = float(np.max(np.abs(sinal)))
+    if pico > 1e-6:
+        sinal = (sinal / pico) * 0.9
+    return sinal
+
+
+def _aparar_extremos_audio(scores: list[float]) -> list[float]:
+    """Descarta 1 extremo inferior e 1 superior quando há >= 4 janelas (reduz ruído/música)."""
+    if len(scores) < 4:
+        return list(scores)
+    ordenados = sorted(scores)
+    return ordenados[1:-1]
 
 
 def _executar_pipeline_imagens(pipe, imagens: list[Image.Image]) -> list[float]:
@@ -318,7 +342,7 @@ class DetectorVideoIAOnline:
         usar_ensemble: bool = False,
     ) -> dict[str, Any]:
         t0 = time.perf_counter()
-        limiares = ConfigLimiares(baixo=0.30, alto=0.75, dispersao_max=0.28, calibrado=False)
+        limiares = ConfigLimiares(baixo=0.35, alto=0.65, dispersao_max=0.28, calibrado=False)
         pipe = self._garantir_pipeline()
         if pipe is None:
             return _resposta_online(
@@ -473,7 +497,7 @@ class DetectorAudioIAOnline:
 
     def analisar_audio(self, audio: np.ndarray, sample_rate: int = SAMPLE_RATE_ALVO) -> dict[str, Any]:
         t0 = time.perf_counter()
-        limiares = ConfigLimiares(baixo=0.30, alto=0.75, dispersao_max=0.28, calibrado=False)
+        limiares = ConfigLimiares(baixo=0.35, alto=0.62, dispersao_max=0.35, calibrado=False)
 
         # VAD: remove blocos silenciosos antes da análise
         audio_ativo = filtrar_trechos_com_fala(audio, sample_rate=sample_rate)
@@ -523,7 +547,8 @@ class DetectorAudioIAOnline:
         scores: list[float] = []
         try:
             for trecho in janelas:
-                out = pipe({"array": trecho, "sampling_rate": sample_rate})
+                trecho_norm = _normalizar_janela_audio(trecho)
+                out = pipe({"array": trecho_norm, "sampling_rate": sample_rate})
                 scores.append(_extrair_prob_fake(out))
         except Exception as exc:
             log.warning("Erro na inferência HF de áudio: %s", type(exc).__name__)
@@ -540,13 +565,21 @@ class DetectorAudioIAOnline:
                 latencia_ms=int(round((time.perf_counter() - t0) * 1000)),
             )
 
-        decisao = decidir_por_scores(scores, limiares=limiares)
-        eh_multilingue = "xlsr" in self.model_name.lower() or "xls-r" in self.model_name.lower()
-        nota_idioma = (
-            "Modelo multilíngue (XLS-R, pré-treinado em 128 idiomas incluindo português), mas ruído de fundo ou música ainda podem afetar a análise."
-            if eh_multilingue
-            else "Modelo rápido treinado majoritariamente em inglês; em português os resultados são indicativos."
-        )
+        scores_robustos = _aparar_extremos_audio(scores)
+        decisao = decidir_por_scores(scores_robustos, limiares=limiares)
+        nome_lower = self.model_name.lower()
+        if "wavlm" in nome_lower:
+            nota_idioma = (
+                "Modelo WavLM (ASVspoof5) mais robusto a TTS moderno e ruído; música de fundo ou compressão forte ainda podem afetar a análise."
+            )
+        elif "xlsr" in nome_lower or "xls-r" in nome_lower:
+            nota_idioma = (
+                "Modelo multilíngue (XLS-R), mas ruído de fundo ou música ainda podem afetar a análise."
+            )
+        else:
+            nota_idioma = (
+                "Modelo rápido treinado majoritariamente em inglês; em português os resultados são indicativos."
+            )
         return _resposta_online(
             tipo="audio_ia",
             modelo_id=self.model_name,
@@ -578,6 +611,8 @@ def _resposta_online(
 ) -> dict[str, Any]:
     texto = obter_texto_pedagogico(estado=estado, motivo=motivo)
     mensagem = texto.mensagem_pedagogica
+    if tipo == "audio_ia":
+        mensagem = mensagem.replace("nos quadros analisados", "nos trechos de áudio analisados")
     if nota_extra:
         mensagem = f"{mensagem} {nota_extra}"
     return {

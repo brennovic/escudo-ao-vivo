@@ -48,7 +48,7 @@ def test_status_online():
     body = resp.json()
     assert body["modo"] == "experimental_online"
     assert "Ateeqq" in body["video_ia_modelo"]
-    assert "xlsr" in body["audio_ia_modelo_preciso"].lower()
+    assert "wavlm" in body["audio_ia_modelo_preciso"].lower()
     assert "whisper-base" in body["whisper_modelo"]
     assert body["noticias_abertas_disponivel"] is True
 
@@ -129,6 +129,18 @@ def test_vad_e_analisar_audio_ia_perfis(monkeypatch):
     ).json()
     assert r_sil["estado"] == "INCONCLUSIVO"
     assert r_sil["motivo"] == "baixa_qualidade"
+
+    # Janelas com 1 trecho de ruído/música (score baixo) e maioria sintética -> aparagem evita falso inconclusivo
+    scores_seq = iter([0.12, 0.85, 0.90, 0.88, 0.91, 0.87])
+    det_wavlm = DetectorAudioIAOnline(model_name="stub/wavlm-deepfake")
+    det_wavlm._pipe = lambda _inp: [{"label": "spoof", "score": next(scores_seq, 0.88)}]
+    monkeypatch.setattr("routers.lab_online._obter_detector_audio", lambda perfil="preciso": det_wavlm)
+    r_robusto = client.post(
+        "/api/v1/lab/online/analisar-audio-ia",
+        data={"perfil": "preciso"},
+        files={"arquivo": ("voz_longa.wav", _wav_bytes(duracao_s=22.0, amplitude=0.3), "audio/wav")},
+    ).json()
+    assert r_robusto["estado"] == "INDICIOS"
 
 
 def test_extrator_palavras_chave_pt():

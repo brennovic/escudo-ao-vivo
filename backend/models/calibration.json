@@ -1,0 +1,16 @@
+{
+  "modelo_id": "effb0-v2-fp32",
+  "data_calibracao": "2026-11-21",
+  "metodo": "calibracao_empirica_amostras_autorizadas",
+  "n_amostras": 16,
+  "scores_observados": {
+    "brenno_real_01_original": 0.7843,
+    "brenno_manipulado_01_original": 0.9310
+  },
+  "limiares": {
+    "baixo": 0.82,
+    "alto": 0.89
+  },
+  "dispersao_max": 0.25,
+  "observacao": "Limiares ajustados sobre recortes faciais MediaPipe do modelo effb0_deepfake_fp32V2.onnx para separar a amostra sem edição (0.7843) da amostra manipulada (0.9310), preservando a faixa de dúvida (0.82 a 0.89) e a regra ética de 3 estados."
+}

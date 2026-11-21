@@ -1,0 +1,42 @@
+{
+  "versao": "2026-11-21.1",
+  "introducao": "Três mensagens inventadas, parecidas com as que chegam no celular. Escolha o que você faria.",
+  "cenarios": [
+    {
+      "id": "familiar_em_apuros",
+      "titulo": "A mensagem do \"filho\"",
+      "mensagem": "Mãe, troquei de número! Salva esse. Preciso de um Pix de R$ 400 agora, depois te explico. Não conta pro pai.",
+      "pergunta": "O que a mãe deve fazer?",
+      "opcoes": [
+        { "id": "a", "texto": "Fazer o Pix rápido, porque o filho está com pressa.", "correta": false, "feedback": "A pressa é justamente o sinal. Quem aplica o golpe quer que você aja antes de pensar." },
+        { "id": "b", "texto": "Ligar para o número antigo do filho ou perguntar a Palavra-Segredo.", "correta": true, "feedback": "Isso! Número novo + pedido de dinheiro + segredo é o padrão do Familiares em Apuros. Confirmar por outro canal desmonta o golpe." },
+        { "id": "c", "texto": "Responder pedindo uma foto para ter certeza.", "correta": false, "feedback": "Foto pode ser copiada das redes sociais. Confirme pelo número antigo ou pela Palavra-Segredo." }
+      ],
+      "sinais": ["número novo", "pressa", "pedido de segredo"]
+    },
+    {
+      "id": "emprego_dos_sonhos",
+      "titulo": "A vaga perfeita",
+      "mensagem": "Parabéns, você foi aprovada para jovem aprendiz sem entrevista! Para garantir a vaga, mande uma selfie com seu RG e pague R$ 60 do uniforme.",
+      "pergunta": "Qual é o sinal mais forte de golpe?",
+      "opcoes": [
+        { "id": "a", "texto": "Cobrar taxa e pedir selfie com documento antes de qualquer seleção.", "correta": true, "feedback": "Exato. Seleção séria não cobra para você entrar e não pede selfie com documento por mensagem." },
+        { "id": "b", "texto": "Ser vaga de jovem aprendiz.", "correta": false, "feedback": "Vagas de jovem aprendiz existem. O problema é a taxa antes da vaga e o pedido de documento." },
+        { "id": "c", "texto": "Não há sinal: é só uma vaga boa.", "correta": false, "feedback": "Taxa antes da vaga e selfie com RG são sinais fortes. Procure a vaga no site oficial da empresa." }
+      ],
+      "sinais": ["taxa antes da vaga", "selfie com documento", "vaga sem entrevista"]
+    },
+    {
+      "id": "golpe_da_tarefa",
+      "titulo": "Ganhar curtindo vídeos",
+      "mensagem": "Oi! Você ganha R$ 5 por vídeo curtido. Já tem R$ 80 de saldo! Para sacar, faça um depósito de ativação de R$ 100.",
+      "pergunta": "O que está acontecendo?",
+      "opcoes": [
+        { "id": "a", "texto": "É um trabalho normal na internet.", "correta": false, "feedback": "Ninguém paga para você curtir vídeos e depois cobra para liberar o saldo." },
+        { "id": "b", "texto": "O saldo é isca: pedem depósito para \"liberar\" um dinheiro que não existe.", "correta": true, "feedback": "Isso! É o Golpe da Tarefa: primeiro mostram ganho fácil, depois pedem depósito." },
+        { "id": "c", "texto": "Vale depositar só uma vez para testar.", "correta": false, "feedback": "Depois do primeiro depósito, pedem outro. Não pague para receber." }
+      ],
+      "sinais": ["ganho fácil", "taxa para sacar"]
+    }
+  ]
+}

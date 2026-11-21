@@ -1,0 +1,494 @@
+{
+  "versao": "2026-11-21.1",
+  "limiares": {
+    "alto": 5,
+    "atencao": 5,
+    "peso_sozinho_atencao": 4
+  },
+  "sinais": [
+    {
+      "id": "pedido_dinheiro",
+      "rotulo": "Pede Pix, depósito ou dinheiro",
+      "peso": 3,
+      "padroes_regex": [
+        "\\bpix\\b",
+        "\\b(?:deposita|deposite|depositar|transfere|transfira|transferir|empresta|empreste|emprestar)\\b",
+        "\\b(?:faz|faca|fazer|manda|mande|mandar|envia|envie|enviar|passa|me passa)\\b[^.!?\\n]{0,40}?\\b(?:dinheiro|grana|transferencia|deposito|\\d+ reais|r\\$ ?\\d+)",
+        "\\b(?:deposito|transferencia) (?:de|no valor de|para|pra)\\b",
+        "\\bpreciso (?:urgente )?(?:de )?(?:\\d+ reais|r\\$ ?\\d+|dinheiro|grana|um dinheiro|uma grana|um valor)",
+        "\\b(?:boleto|conta) (?:pra|para) mim\\b"
+      ]
+    },
+    {
+      "id": "urgencia",
+      "rotulo": "Pressa ou urgência",
+      "peso": 2,
+      "padroes_regex": [
+        "\\burgent(?:e|issimo)\\b",
+        "\\burgencia\\b",
+        "\\bagora mesmo\\b",
+        "\\bainda hoje\\b",
+        "\\bhoje ainda\\b",
+        "\\bo mais rapido possivel\\b",
+        "\\bo quanto antes\\b",
+        "\\b(?:rapidinho|correndo|depressa|sem demora)\\b",
+        "\\bultim[ao]s? (?:dia|dias|hora|horas|vaga|vagas|chance)\\b",
+        "\\bso (?:ate )?hoje\\b",
+        "\\bexpira\\b",
+        "\\bem ate \\d+ ?(?:min|minutos|h|hora|horas)\\b",
+        "\\bnao (?:posso|da pra|consigo) esperar\\b"
+      ]
+    },
+    {
+      "id": "segredo",
+      "rotulo": "Pede segredo",
+      "peso": 2,
+      "padroes_regex": [
+        "\\bnao (?:conta|conte|contar|fala|fale|falar|comenta|comente|avisa|avise|diz|diga)\\b[^.!?\\n]{0,40}?\\b(?:ninguem|pai|mae|professor|professora|familia|seus pais|teus pais|policia)\\b",
+        "\\bnao precisa (?:contar|falar|avisar)\\b",
+        "\\bentre (?:a gente|nos)\\b",
+        "(?<!palavra[- ])\\b(?:segredo|segredinho)\\b"
+      ]
+    },
+    {
+      "id": "numero_novo",
+      "rotulo": "Diz que trocou de número",
+      "peso": 3,
+      "padroes_regex": [
+        "\\b(?:troquei|mudei) (?:de |o )?(?:numero|celular|chip|whatsapp|telefone)\\b",
+        "\\b(?:numero|whatsapp|contato|celular|telefone) (?:novo|nova)\\b",
+        "\\b(?:esse|este) e (?:o )?meu (?:novo )?(?:numero|whatsapp|contato)\\b",
+        "\\bsalva (?:esse|este|meu)(?: novo)? (?:numero|contato)\\b",
+        "\\b(?:meu )?(?:celular|telefone) (?:quebrou|caiu|estragou|foi roubado|molhou)\\b",
+        "\\b(?:perdi|roubaram) (?:o |meu )?(?:celular|chip|telefone)\\b",
+        "\\bnumero (?:antigo|velho) (?:nao|parou)\\b"
+      ]
+    },
+    {
+      "id": "parentesco",
+      "rotulo": "Se apresenta como parente",
+      "peso": 1,
+      "padroes_regex": [
+        "\\b(?:mae|mainha|mamae|pai|painho|papai|vo|voinha|vovo|avo|filho|filha|filhao|tia|tio|prima|primo|irma|irmao|sobrinho|sobrinha|neto|neta|madrinha|padrinho)\\b"
+      ]
+    },
+    {
+      "id": "se_passa_por_banco",
+      "rotulo": "Diz ser do banco ou de uma central",
+      "peso": 3,
+      "padroes_regex": [
+        "\\bcentral (?:de )?(?:seguranca|atendimento|antifraude|cartoes|do cartao)\\b",
+        "\\b(?:setor|departamento|equipe) (?:de )?(?:seguranca|fraude|fraudes|antifraude)\\b",
+        "\\b(?:compra|transacao|movimentacao|acesso) (?:suspeit[ao]|nao reconhecid[ao]|indevid[ao]|incomum)\\b",
+        "\\b(?:falo|falamos|aqui e|sou)\\b[^.!?\\n]{0,40}?\\b(?:do|da) (?:seu |sua )?(?:banco|gerencia|central)\\b",
+        "\\bgerente (?:do |da )?(?:seu |sua )?(?:banco|conta|agencia)\\b",
+        "\\b(?:seu|sua) (?:cartao|conta)\\b[^.!?\\n]{0,40}?\\b(?:foi|esta|sera|vai ser) (?:\\S+ )?(?:bloquead|clonad|suspens|invadid)"
+      ]
+    },
+    {
+      "id": "ameaca_bloqueio",
+      "rotulo": "Ameaça bloquear conta ou nome",
+      "peso": 2,
+      "padroes_regex": [
+        "\\b(?:sera|vai ser|foi|esta) (?:\\S+ )?(?:bloquead[oa]|suspens[oa]|negativad[oa]|encerrad[oa])\\b",
+        "\\bnome (?:sujo|negativado|no spc|no serasa)\\b",
+        "\\bevit(?:e|ar) (?:o )?(?:bloqueio|cancelamento)\\b",
+        "\\bbloqueio (?:da|de|do) (?:sua |seu )?(?:conta|cartao|chave|cpf)\\b",
+        "\\bregularize\\b"
+      ]
+    },
+    {
+      "id": "se_passa_por_advogado",
+      "rotulo": "Fala de processo, advogado ou valor liberado",
+      "peso": 3,
+      "padroes_regex": [
+        "\\badvogad[oa]s?\\b",
+        "\\b(?:escritorio (?:de )?advocacia|juridico)\\b",
+        "\\bprocesso\\b(?! seletivo)",
+        "\\balvara\\b",
+        "\\bvalor\\b[^.!?\\n]{0,40}?\\bliberado\\b",
+        "\\bcausa (?:ganha|trabalhista)\\b",
+        "\\bindenizacao\\b",
+        "\\bprecatorio\\b",
+        "\\bacao (?:judicial|trabalhista)\\b",
+        "\\bhonorarios\\b",
+        "\\bcustas\\b",
+        "\\bjustica (?:liberou|determinou|mandou)\\b"
+      ]
+    },
+    {
+      "id": "link_suspeito",
+      "rotulo": "Link encurtado ou com endereço estranho",
+      "peso": 2,
+      "padroes_regex": [
+        "\\b(?:bit\\.ly|tinyurl\\.com|cutt\\.ly|is\\.gd|rb\\.gy|shorturl\\.at|encr\\.pw|t\\.ly|tiny\\.cc|ow\\.ly)\\/\\S+",
+        "\\bhttps?:\\/\\/(?:\\d{1,3}\\.){3}\\d{1,3}\\S*",
+        "\\b[a-z0-9-]+\\.(?:xyz|top|click|buzz|icu|shop|online|site|live|info|vip|tk|ml)\\b(?:\\/\\S*)?",
+        "\\b[a-z0-9-]*(?:atualiza|desbloqu|resgat|premio|bonus|gratis|seguranca|liberad)[a-z0-9-]*\\.(?:com|net|org)(?:\\.br)?\\b(?:\\/\\S*)?",
+        "\\bclique no link (?:para|pra) (?:liberar|desbloquear|atualizar|resgatar|regularizar|receber)\\b"
+      ]
+    },
+    {
+      "id": "promessa_ganho_facil",
+      "rotulo": "Promete ganho fácil",
+      "peso": 2,
+      "padroes_regex": [
+        "\\brenda extra\\b",
+        "\\bdinheiro facil\\b",
+        "\\blucro garantido\\b",
+        "\\bganh(?:e|ar|a|o|ando) (?:ate )?(?:r\\$ ?)?\\d+(?:[.,]\\d+)? ?(?:reais )?(?:por dia|por hora|por semana|por tarefa|em casa|sem sair de casa)\\b",
+        "\\b(?:por dia|por hora) (?:sem sair de casa|trabalhando de casa|pelo celular)\\b",
+        "\\btrabalh(?:e|ar|ando) (?:de|em) casa\\b",
+        "\\bganhos? (?:diarios|rapidos|garantidos)\\b",
+        "\\bcomissao (?:de|por) (?:\\d+|cada)\\b"
+      ]
+    },
+    {
+      "id": "tarefa_paga",
+      "rotulo": "Paga para curtir, seguir ou avaliar",
+      "peso": 3,
+      "padroes_regex": [
+        "\\b(?:ganh\\w*|receb\\w*|pag(?:a|o|amos)|r\\$ ?\\d+|\\d+ reais)\\b[^.!?\\n]{0,40}?\\b(?:curtir|curtida|curtidas|curta|seguir|seguindo|avaliar|avaliacao|avaliacoes|assistir|assistindo|dar like|likes|comentar)\\b",
+        "\\b(?:curtir|curtindo|curtidas|curta|seguir|seguindo|avaliar|avaliando|assistir|assistindo|likes)\\b[^.!?\\n]{0,40}?\\b(?:ganh\\w*|receb\\w*|r\\$ ?\\d|\\d+ reais|pago|paga|pagamos)",
+        "\\btarefas? (?:simples|faceis|rapidas|pagas|diarias|online)\\b",
+        "\\btarefas? (?:de )?(?:curtir|seguir|avaliar|assistir)\\b",
+        "\\bmissoes? (?:pagas|diarias)\\b"
+      ]
+    },
+    {
+      "id": "taxa_antecipada",
+      "rotulo": "Cobra taxa antes",
+      "peso": 3,
+      "padroes_regex": [
+        "\\btaxa (?:de |do |da )?(?:cadastro|inscricao|adesao|ativacao|liberacao|exame|exames|uniforme|curso|treinamento|material|kit|administrativa|desbloqueio|saque|cracha)\\b",
+        "\\bpag(?:ar|ue|a|amento)\\b[^.!?\\n]{0,40}?\\b(?:exame|exames|uniforme|curso|treinamento|kit|cadastro|material|cracha|custas|honorarios|despesas)\\b",
+        "\\b(?:exame|uniforme|curso|treinamento|kit|cracha)\\b[^.!?\\n]{0,40}?\\b(?:custa|valor de|r\\$)",
+        "\\b(?:deposit\\w*|(?<!chave )pix|pag\\w*|recarga)\\b[^.!?\\n]{0,40}?\\b(?:para|pra) (?:liberar|ativar|garantir|desbloquear|receber|sacar)\\b",
+        "\\b(?:para|pra) (?:sacar|liberar|desbloquear|receber|garantir)\\b[^.!?\\n]{0,40}?\\b(?:deposit\\w*|pix|pagar|pague|taxa)\\b",
+        "\\b(?:pague|pagar|pago|paga|pagamento|deposite|depositar)\\b[^.!?\\n]{0,40}?\\b(?:antes|primeiro|adiantado|antecipad\\w*)\\b"
+      ]
+    },
+    {
+      "id": "pede_codigo",
+      "rotulo": "Pede código do WhatsApp ou SMS",
+      "peso": 4,
+      "padroes_regex": [
+        "\\b(?:manda|mande|mandar|envia|envie|enviar|passa|passe|me passa|informa|informe|informar|fala|fale|diz|diga|repassa|repasse|confirma|confirme|confirmar|digita|digite|digitar|atualiza|atualize|preenche|preencha|qual|quais|precisamos d[oa]|preciso d[oa])\\b[^.!?\\n]{0,40}?\\b(?:codigo|cod|token)\\b",
+        "\\b(?:vai chegar|chegou|vai receber|recebeu|vou mandar|mandei)\\b[^.!?\\n]{0,40}?\\bcodigo\\b",
+        "\\bcodigo (?:por sms|que (?:chegou|foi enviado|vai chegar|voce recebeu))\\b"
+      ]
+    },
+    {
+      "id": "pede_senha",
+      "rotulo": "Pede senha",
+      "peso": 4,
+      "padroes_regex": [
+        "\\b(?:manda|mande|mandar|envia|envie|enviar|passa|passe|me passa|informa|informe|informar|fala|fale|diz|diga|repassa|repasse|confirma|confirme|confirmar|digita|digite|digitar|atualiza|atualize|preenche|preencha|qual|quais|precisamos d[oa]|preciso d[oa])\\b[^.!?\\n]{0,40}?\\bsenha\\b",
+        "\\bsenha (?:do|da|de) (?:seu |sua )?(?:banco|cartao|conta|app|aplicativo|gov|email|instagram|whatsapp)\\b"
+      ]
+    },
+    {
+      "id": "pede_selfie_documento",
+      "rotulo": "Pede selfie ou foto de documento",
+      "peso": 3,
+      "padroes_regex": [
+        "\\bselfie\\b",
+        "\\bfoto\\b[^.!?\\n]{0,40}?\\b(?:rg|documento|cnh|identidade|carteira de trabalho)\\b",
+        "\\bsegurando (?:o |seu |sua |a )?(?:rg|documento|cnh|identidade)\\b",
+        "\\bfrente e verso\\b"
+      ]
+    },
+    {
+      "id": "pede_cpf_rg",
+      "rotulo": "Pede CPF, RG ou dados pessoais",
+      "peso": 2,
+      "padroes_regex": [
+        "\\b(?:manda|mande|mandar|envia|envie|enviar|passa|passe|me passa|informa|informe|informar|fala|fale|diz|diga|repassa|repasse|confirma|confirme|confirmar|digita|digite|digitar|atualiza|atualize|preenche|preencha|qual|quais|precisamos d[oa]|preciso d[oa])\\b[^.!?\\n]{0,40}?\\b(?:cpf|rg|identidade|cnh|data de nascimento|nome da (?:sua )?mae)\\b",
+        "\\b(?:cpf|rg) (?:completo|e (?:o )?(?:rg|cpf|data))\\b"
+      ]
+    },
+    {
+      "id": "pede_dados_cartao",
+      "rotulo": "Pede dados do cartão",
+      "peso": 4,
+      "padroes_regex": [
+        "\\b(?:numero|dados|codigo de seguranca|validade|digitos)\\b[^.!?\\n]{0,40}?\\bcartao\\b",
+        "\\bcvv\\b",
+        "\\b3 (?:numeros|digitos) (?:de tras|atras|do verso)\\b"
+      ]
+    },
+    {
+      "id": "pede_dados_bancarios",
+      "rotulo": "Pede dados da sua conta no banco",
+      "peso": 3,
+      "padroes_regex": [
+        "\\b(?:agencia e conta|numero da (?:sua )?conta|dados bancarios|conta bancaria)\\b",
+        "\\bchave pix (?:para|pra) (?:receber|depositar|cadastr\\w*|pagamento|eu)\\b"
+      ]
+    },
+    {
+      "id": "pede_endereco",
+      "rotulo": "Pede endereço",
+      "peso": 2,
+      "padroes_regex": [
+        "\\b(?:manda|mande|mandar|envia|envie|enviar|passa|passe|me passa|informa|informe|informar|fala|fale|diz|diga|repassa|repasse|confirma|confirme|confirmar|digita|digite|digitar|atualiza|atualize|preenche|preencha|qual|quais|precisamos d[oa]|preciso d[oa])\\b[^.!?\\n]{0,40}?\\bendereco\\b",
+        "\\bonde (?:voce|tu) mora\\b"
+      ]
+    },
+    {
+      "id": "preco_muito_baixo",
+      "rotulo": "Preço bom demais para ser verdade",
+      "peso": 2,
+      "padroes_regex": [
+        "\\b(?:metade do preco|preco de custo|queima (?:de |total de )?estoque|abaixo do preco|bom demais pra ser verdade|promocao relampago|liquidacao total)\\b",
+        "\\b[6-9]\\d ?% (?:de )?(?:desconto|off)\\b",
+        "\\b(?:iphone|celular|smartphone|ps5|playstation|xbox|notebook|macbook|tv|televisao|smart tv|geladeira|moto|airpods|smartwatch|videogame)\\b[^!?\\n]{0,40}?\\br\\$ ?\\d{2,3}\\b(?![.,]\\d{3})",
+        "\\b(?:iphone|celular|smartphone|ps5|playstation|xbox|notebook|macbook|tv|televisao|smart tv|geladeira|moto|airpods|smartwatch|videogame)\\b[^!?\\n]{0,40}?\\bpor (?:so |apenas |somente )?\\d{2,3}\\b(?![.,]\\d{3})"
+      ]
+    },
+    {
+      "id": "pagamento_fora_plataforma",
+      "rotulo": "Pede pagamento fora do site ou do app",
+      "peso": 3,
+      "padroes_regex": [
+        "\\b(?:paga|pagar|pague|pagamento|pix|deposito)\\b[^.!?\\n]{0,40}?\\b(?:direto (?:comigo|pra mim|para mim)|por fora|fora (?:do|da) (?:site|app|aplicativo|plataforma|olx|marketplace|loja))\\b",
+        "\\b(?:sem|nao precisa) (?:passar|usar) (?:pelo|pela|o|a) (?:site|app|aplicativo|plataforma|olx|marketplace)\\b",
+        "\\b(?:me chama|chama|fala comigo|vamos conversar|negocia|negociar|continua)\\b[^.!?\\n]{0,40}?\\b(?:no|pelo) (?:whatsapp|privado|pv|direct)\\b"
+      ]
+    },
+    {
+      "id": "vaga_facil",
+      "rotulo": "Vaga fácil, sem seleção de verdade",
+      "peso": 2,
+      "padroes_regex": [
+        "\\b(?:voce|tu) (?:foi|esta|ja foi|ja esta) (?:\\S+ )?(?:selecionad[oa]|aprovad[oa]|contratad[oa]|escolhid[oa])\\b",
+        "\\b(?:vaga|vagas|emprego|contratacao)\\b[^.!?\\n]{0,40}?\\b(?:sem (?:entrevista|experiencia|selecao|curriculo)|garantid[oa]s?|imediat[oa]s?)\\b",
+        "\\bsem (?:entrevista|experiencia|selecao|curriculo)\\b",
+        "\\b(?:salario|remuneracao) (?:de |inicial de )?(?:ate )?r\\$ ?\\d"
+      ]
+    }
+  ],
+  "acoes": [
+    {
+      "id": "confirmar_outro_canal",
+      "texto": "Confirme por outro canal antes de responder: ligue para o número que você já tinha da pessoa ou para o contato oficial da empresa."
+    },
+    {
+      "id": "palavra_segredo",
+      "texto": "Pergunte a Palavra-Segredo combinada com a família."
+    },
+    {
+      "id": "nao_pagar_antes",
+      "texto": "Não faça Pix nem pague taxa antes de confirmar."
+    },
+    {
+      "id": "ligar_banco_oficial",
+      "texto": "Desligue e ligue você para o número que está atrás do cartão ou no app do banco."
+    },
+    {
+      "id": "nao_passar_codigo",
+      "texto": "Não passe senha nem código recebido por SMS ou WhatsApp para ninguém."
+    },
+    {
+      "id": "conferir_vaga_oficial",
+      "texto": "Procure a vaga no site oficial da empresa ou no Piauí Oportunidades. Seleção séria não cobra para você entrar."
+    },
+    {
+      "id": "desconfiar_preco",
+      "texto": "Desconfie de preço muito abaixo do normal e pague só dentro do site ou app da loja."
+    },
+    {
+      "id": "conferir_advogado",
+      "texto": "Ligue para o seu advogado pelo número que você já tinha ou confira o processo no site do tribunal."
+    },
+    {
+      "id": "nao_enviar_documento",
+      "texto": "Não mande selfie, foto de documento nem CPF antes de uma seleção formal."
+    },
+    {
+      "id": "contestar_pix",
+      "texto": "Se já fez o Pix, peça a contestação (MED) no app do seu banco o quanto antes."
+    },
+    {
+      "id": "registrar_bo",
+      "texto": "Se já caiu, avise seu banco e registre o B.O. pelo B.O. Fácil."
+    }
+  ],
+  "golpes": [
+    {
+      "id": "familiar_em_apuros",
+      "nome": "Familiar em Apuros",
+      "requer_todos": [
+        "pedido_dinheiro"
+      ],
+      "requer_algum": [
+        "numero_novo",
+        "segredo"
+      ],
+      "reforca": [
+        "parentesco",
+        "urgencia"
+      ],
+      "explicacao": "Número novo (ou pedido de segredo) junto com pedido de dinheiro é o padrão do Familiares em Apuros, o golpe mais registrado no Piauí em 2025 (cerca de 1,4 mil boletins, segundo o Procon/MPPI).",
+      "acoes": [
+        "confirmar_outro_canal",
+        "palavra_segredo",
+        "nao_pagar_antes",
+        "contestar_pix"
+      ],
+      "canais": [
+        "bo_facil",
+        "med_pix"
+      ]
+    },
+    {
+      "id": "falso_vendedor",
+      "nome": "Falso Vendedor / Falsa Loja",
+      "requer_todos": [
+        "pedido_dinheiro"
+      ],
+      "requer_algum": [
+        "preco_muito_baixo",
+        "pagamento_fora_plataforma"
+      ],
+      "reforca": [
+        "urgencia",
+        "link_suspeito"
+      ],
+      "explicacao": "Preço bom demais ou pagamento por fora do site, com Pix, tem cara do Falso Vendedor/Falsa Loja, o 2º golpe mais registrado no Piauí em 2025.",
+      "acoes": [
+        "confirmar_outro_canal",
+        "desconfiar_preco",
+        "nao_pagar_antes",
+        "contestar_pix"
+      ],
+      "canais": [
+        "bo_facil",
+        "med_pix"
+      ]
+    },
+    {
+      "id": "falso_advogado",
+      "nome": "Falso Advogado",
+      "requer_todos": [
+        "se_passa_por_advogado"
+      ],
+      "requer_algum": [
+        "pedido_dinheiro",
+        "taxa_antecipada",
+        "pede_selfie_documento",
+        "pede_cpf_rg",
+        "pede_dados_bancarios",
+        "link_suspeito"
+      ],
+      "reforca": [
+        "urgencia",
+        "numero_novo"
+      ],
+      "explicacao": "Mensagem que fala de processo ou valor liberado e pede dinheiro, taxa ou documento tem cara do Falso Advogado, o golpe que liderou os registros mensais no Piauí em 2026 (Procon/MPPI).",
+      "acoes": [
+        "confirmar_outro_canal",
+        "conferir_advogado",
+        "nao_pagar_antes",
+        "nao_enviar_documento"
+      ],
+      "canais": [
+        "bo_facil",
+        "med_pix"
+      ]
+    },
+    {
+      "id": "falsa_central",
+      "nome": "Falsa Central do Banco",
+      "requer_todos": [
+        "se_passa_por_banco"
+      ],
+      "requer_algum": [
+        "pede_senha",
+        "pede_codigo",
+        "pede_dados_cartao",
+        "link_suspeito",
+        "pedido_dinheiro",
+        "pede_cpf_rg",
+        "pede_dados_bancarios"
+      ],
+      "reforca": [
+        "urgencia",
+        "ameaca_bloqueio"
+      ],
+      "explicacao": "Quem diz ser do banco e pede senha, código, cartão, Pix ou clique em link tem cara da Falsa Central, o golpe com o maior prejuízo acumulado no Piauí em 2025 (R$ 6,19 milhões). O banco não pede senha nem código por mensagem.",
+      "acoes": [
+        "ligar_banco_oficial",
+        "nao_passar_codigo",
+        "nao_pagar_antes",
+        "registrar_bo"
+      ],
+      "canais": [
+        "bo_facil",
+        "bc_protege",
+        "med_pix"
+      ]
+    },
+    {
+      "id": "emprego_dos_sonhos",
+      "nome": "Emprego dos Sonhos",
+      "requer_todos": [
+        "vaga_facil"
+      ],
+      "requer_algum": [
+        "taxa_antecipada",
+        "pede_selfie_documento",
+        "pede_cpf_rg",
+        "pede_dados_bancarios",
+        "pedido_dinheiro",
+        "link_suspeito",
+        "pagamento_fora_plataforma"
+      ],
+      "reforca": [
+        "promessa_ganho_facil",
+        "urgencia"
+      ],
+      "explicacao": "Vaga fácil que pede taxa, selfie com documento ou dados antes de uma seleção formal tem cara do Emprego dos Sonhos, o 5º golpe mais registrado no Piauí em 2025.",
+      "acoes": [
+        "conferir_vaga_oficial",
+        "nao_pagar_antes",
+        "nao_enviar_documento",
+        "confirmar_outro_canal"
+      ],
+      "canais": [
+        "bo_facil",
+        "bc_protege"
+      ]
+    },
+    {
+      "id": "golpe_da_tarefa",
+      "nome": "Golpe da Tarefa",
+      "requer_todos": [
+        "tarefa_paga"
+      ],
+      "requer_algum": [
+        "promessa_ganho_facil",
+        "taxa_antecipada",
+        "pedido_dinheiro",
+        "pede_dados_bancarios",
+        "link_suspeito",
+        "pagamento_fora_plataforma"
+      ],
+      "reforca": [
+        "urgencia",
+        "segredo"
+      ],
+      "explicacao": "Promessa de ganhar dinheiro curtindo, seguindo ou avaliando tem cara do Golpe da Tarefa: primeiro pagam pouco para ganhar sua confiança, depois pedem depósito para \"liberar\" o saldo.",
+      "acoes": [
+        "nao_pagar_antes",
+        "conferir_vaga_oficial",
+        "confirmar_outro_canal",
+        "contestar_pix"
+      ],
+      "canais": [
+        "bo_facil",
+        "med_pix"
+      ]
+    }
+  ]
+}

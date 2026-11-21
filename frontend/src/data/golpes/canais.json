@@ -1,0 +1,36 @@
+{
+  "versao": "2026-11-21.1",
+  "aviso": "Contatos e nomes conferidos nas fontes oficiais listadas em docs/FONTES_VERIFICADAS.md.",
+  "canais": [
+    {
+      "id": "bo_facil",
+      "nome": "B.O. Fácil (SSP-PI)",
+      "contato": "0800 086 0190",
+      "como": "Registre a ocorrência pelo WhatsApp, por texto ou áudio. É gratuito e funciona 24 horas.",
+      "quando": "Se você ou alguém da família caiu num golpe.",
+      "fonte": "https://www.ssp.pi.gov.br/em-pouco-mais-de-um-ano-b-o-facil-registra-cerca-de-73-mil-atendimentos-no-piaui-saiba-como-utilizar/",
+      "fonte_nome": "SSP-PI, 05/10/2026",
+      "verificado_em": "2026-11-20"
+    },
+    {
+      "id": "med_pix",
+      "nome": "MED 2.0 (contestar um Pix)",
+      "contato": null,
+      "como": "Peça a contestação do Pix no app do seu banco o quanto antes. Desde 02/02/2026 o MED 2.0 é obrigatório e rastreia o dinheiro em cadeia.",
+      "quando": "Se você já fez um Pix para golpista.",
+      "fonte": "https://www.infomoney.com.br/minhas-financas/med-2-0-passa-a-ser-obrigatorio-em-todas-as-plataformas-que-oferecem-pix/",
+      "fonte_nome": "InfoMoney, 02/02/2026",
+      "verificado_em": "2026-11-20"
+    },
+    {
+      "id": "bc_protege",
+      "nome": "BC Protege+ (Banco Central)",
+      "contato": null,
+      "como": "Serviço gratuito que impede a abertura de contas no seu CPF. Ative no Meu BC com conta gov.br prata ou ouro; vale na hora.",
+      "quando": "Se alguém pediu seus documentos ou você mandou dados para quem não devia.",
+      "fonte": "https://canaltech.com.br/mercado/bc-protege-como-bloquear-a-abertura-de-contas-em-seu-nome/",
+      "fonte_nome": "Canaltech, 06/12/2025",
+      "verificado_em": "2026-11-20"
+    }
+  ]
+}

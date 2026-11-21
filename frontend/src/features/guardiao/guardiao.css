@@ -65,3 +65,19 @@
 .oportunidade__dados dd { margin: 0; }
 .oportunidade__verificado { margin-top: auto; font-size: 0.85rem; color: var(--cor-ok); font-weight: 600; }
 .oportunidade__links { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 0; }
+
+/* ---- Painel do professor (Q6) ---- */
+.painel-professor { margin-top: 20px; padding: 12px 14px; border: 2px dashed var(--cor-primaria); border-radius: var(--raio); background: var(--cor-superficie); }
+.painel-professor summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: var(--alvo-toque); font-weight: 700; cursor: pointer; }
+.painel-professor h4 { margin: 16px 0 6px; }
+.painel-professor__badge { padding: 2px 10px; border-radius: 99px; background: var(--cor-alerta); color: #fff; font-size: 0.85rem; }
+.painel-professor__nota { color: var(--cor-texto-suave); font-size: 0.9rem; }
+.painel-professor__lista, .painel-professor__contagem { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.painel-professor__item { padding: 10px 12px; border: 1px solid var(--cor-borda); border-radius: var(--raio-pequeno); }
+.painel-professor__item p { margin: 0 0 4px; }
+.painel-professor__item blockquote { margin: 6px 0; padding: 8px 10px; border-left: 4px solid var(--cor-alerta); background: var(--cor-alerta-fundo); overflow-wrap: anywhere; }
+.painel-professor__acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---- Filtro de oportunidades (Q7) ---- */
+.oportunidades__filtros { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.oportunidades__contagem { font-weight: 400; }

@@ -22,8 +22,23 @@ function useOnline() {
   return online;
 }
 
+// Filtro por tipo (Q7). "curso" e "cursos" entram no mesmo grupo.
+export const FILTROS = [
+  { id: "todas", rotulo: "Todas", tipos: null },
+  { id: "graduacao", rotulo: "Graduação", tipos: ["graduacao"] },
+  { id: "olimpiada", rotulo: "Olimpíadas", tipos: ["olimpiada"] },
+  { id: "cursos", rotulo: "Cursos", tipos: ["curso", "cursos"] },
+];
+
+export function filtrarOportunidades(lista, filtroId) {
+  const filtro = FILTROS.find((f) => f.id === filtroId) ?? FILTROS[0];
+  return filtro.tipos ? lista.filter((o) => filtro.tipos.includes(o.tipo)) : lista;
+}
+
 export default function Oportunidades() {
   const online = useOnline();
+  const [filtro, setFiltro] = useState("todas");
+  const visiveis = filtrarOportunidades(oportunidades, filtro);
   return (
     <div className="oportunidades">
       <p>
@@ -35,8 +50,26 @@ export default function Oportunidades() {
           Sem internet agora: as informações abaixo aparecem, mas os links só abrem quando houver conexão.
         </p>
       )}
+      <div className="oportunidades__filtros" role="group" aria-label="Filtrar oportunidades por tipo">
+        {FILTROS.map((f) => {
+          const n = filtrarOportunidades(oportunidades, f.id).length;
+          return (
+            <button
+              key={f.id}
+              type="button"
+              className={`botao ${filtro === f.id ? "botao--primario" : "botao--secundario"}`}
+              aria-pressed={filtro === f.id}
+              disabled={n === 0}
+              onClick={() => setFiltro(f.id)}
+            >
+              {f.rotulo} <span className="oportunidades__contagem">({n})</span>
+            </button>
+          );
+        })}
+      </div>
+      <p className="visualmente-oculto" aria-live="polite">{visiveis.length} oportunidades na lista</p>
       <ul className="grade oportunidades__lista">
-        {oportunidades.map((o) => (
+        {visiveis.map((o) => (
           <li key={o.id} className="cartao oportunidade">
             <p className="oportunidade__tipo">{NOME_TIPO[o.tipo] ?? o.tipo}</p>
             <h3>{o.nome}</h3>

@@ -52,3 +52,24 @@
 - Vídeos autorizados e captura do laboratório: Brenno (B4, B11).
 - Fontes do WhatsApp, Procon e SaferNet: Cadu (C9).
 - Respostas da organização (H-13) e mentorias: Antônio, no evento (E5).
+
+## Resultado (21/11, madrugada)
+
+| # | Commit | Verificação |
+|---|---|---|
+| Q3 + Q4 | e7d69ac | Letra e contraste continuam valendo depois de recarregar.  lista exatamente as chaves guardadas. Testado a 360 px |
+| Q5 | d2ecec2 | Preview com o laboratório ligado:  responde, o WASM do MediaPipe instancia e as 5 rotas abrem sem nenhuma violação da CSP |
+| Q2 + Q6 + Q7 | 59af4a0 | 14 testes de componente novos. Painel e filtro conferidos a 360 px |
+| Q1 | 98e1226 | : 55 de 55. Uma cópia com erro proposital acusou 2 falhas, então o roteiro pega regressão |
+| Q8 | fecd39d | Roteiro com 375 palavras (≈ 173 s). Nenhum número fora de FONTES_VERIFICADAS |
+
+Fechamento:
+- Unknown command: "test"
+
+
+Did you mean this?
+  npm test # Test a package
+To see a list of supported npm commands, run:
+  npm help: 12 arquivos, **245 testes verdes**.
+- : **55 de 55**.
+- Backend: **50 passados, 6 pulados** (com ).

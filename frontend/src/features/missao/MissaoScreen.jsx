@@ -17,9 +17,9 @@ const ITENS = [
   },
   {
     id: "whatsapp_duas_etapas",
-    titulo: "Ativar a confirmação em duas etapas no WhatsApp",
-    como: "No WhatsApp: Configurações → Conta → Confirmação em duas etapas. Crie um PIN que só você sabe. Assim, mesmo com o código do SMS, ninguém entra na sua conta.",
-    fonte: { nome: "Central de Ajuda do WhatsApp (menu Configurações)", link: null },
+    titulo: "Ativar a verificação em duas etapas no WhatsApp",
+    como: "No WhatsApp: Configurações → Conta → Verificação em duas etapas → Ativar. Crie uma senha que só você sabe. Assim, mesmo que alguém consiga o código do SMS, não entra na sua conta.",
+    fonte: { nome: "Central de Ajuda do WhatsApp", link: "https://faq.whatsapp.com/1920866721452534/?cms_platform=android&locale=pt_BR" },
   },
   {
     id: "bc_protege",

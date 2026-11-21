@@ -81,3 +81,5 @@
 /* ---- Filtro de oportunidades (Q7) ---- */
 .oportunidades__filtros { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .oportunidades__contagem { font-weight: 400; }
+
+.sala__ajuda { margin: 10px 0 0; font-size: 0.95rem; }

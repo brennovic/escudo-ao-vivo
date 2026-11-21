@@ -1,5 +1,5 @@
 {
-  "versao": "2026-11-21.1",
+  "versao": "2026-11-21.2",
   "aviso": "Contatos e nomes conferidos nas fontes oficiais listadas em docs/FONTES_VERIFICADAS.md.",
   "canais": [
     {
@@ -31,6 +31,26 @@
       "fonte": "https://canaltech.com.br/mercado/bc-protege-como-bloquear-a-abertura-de-contas-em-seu-nome/",
       "fonte_nome": "Canaltech, 06/12/2025",
       "verificado_em": "2026-11-20"
+    },
+    {
+      "id": "procon_mppi",
+      "nome": "Procon/MPPI",
+      "contato": "WhatsApp 86 2222-8107",
+      "como": "Órgão do Ministério Público do Piauí que defende o consumidor. Atende por WhatsApp e pelo e-mail atendimentoprocon@mppi.mp.br; reclamações também pelo consumidor.gov.br.",
+      "quando": "Se a compra, a loja ou o serviço eram falsos ou não foram entregues.",
+      "fonte": "https://www.mppi.mp.br/internet/procon/",
+      "fonte_nome": "MPPI, página do Procon",
+      "verificado_em": "2026-11-21"
+    },
+    {
+      "id": "safernet_ajuda",
+      "nome": "SaferNet: Canal de Ajuda",
+      "contato": "canaldeajuda.org.br",
+      "como": "Canal on-line gratuito para crianças e adolescentes, por chat ou e-mail. Ajuda em casos de chantagem, exposição de fotos, assédio e conversas que deixaram você com medo.",
+      "quando": "Se alguém pediu foto, conversa privada ou está te ameaçando na internet.",
+      "fonte": "https://canaldeajuda.org.br/",
+      "fonte_nome": "SaferNet, Canal de Ajuda",
+      "verificado_em": "2026-11-21"
     }
   ]
 }

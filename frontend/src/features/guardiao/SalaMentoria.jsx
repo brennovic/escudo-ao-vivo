@@ -248,6 +248,14 @@ export default function SalaMentoria({ pseudonimo }) {
           para o professor. Telefone, CPF, e-mail, @, endereço, chave Pix e links de fora são barrados — de
           alunos e de mentores.
         </p>
+        <p className="sala__ajuda">
+          Alguém pediu foto, conversa privada ou fez ameaça, aqui ou em outro lugar? Conte ao professor. Você também
+          pode pedir ajuda ao{" "}
+          <a href="https://canaldeajuda.org.br/" target="_blank" rel="noopener noreferrer">
+            Canal de Ajuda da SaferNet<span className="visualmente-oculto"> (abre em nova aba)</span> ↗
+          </a>
+          , gratuito para adolescentes, por chat ou e-mail.
+        </p>
       </div>
 
       <ol className="sala__mensagens" role="log" aria-live="polite" aria-label={`Mensagens da sala ${sala.tema}`}>

@@ -364,7 +364,8 @@
       ],
       "canais": [
         "bo_facil",
-        "med_pix"
+        "med_pix",
+        "procon_mppi"
       ]
     },
     {
@@ -457,7 +458,8 @@
       ],
       "canais": [
         "bo_facil",
-        "bc_protege"
+        "bc_protege",
+        "procon_mppi"
       ]
     },
     {
@@ -487,7 +489,8 @@
       ],
       "canais": [
         "bo_facil",
-        "med_pix"
+        "med_pix",
+        "procon_mppi"
       ]
     }
   ]

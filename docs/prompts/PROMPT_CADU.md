@@ -119,7 +119,7 @@ Você continua dono dessas pastas: revise tudo com o seu olhar e mude o que acha
 - `vaga_facil` dispara em qualquer "você foi aprovado" (inclusive olimpíada). Hoje isso só dá ATENÇÃO quando vem junto com outro sinal; confira se não incomoda.
 - Números por extenso só viram dígito de "dois" em diante ("um"/"uma" ficam, por causa de "faz um pix").
 
-**C9 — Fontes que faltam (21/11 até 11h).** Confira na fonte oficial e mande o link ao Antônio para entrar em `FONTES_VERIFICADAS.md`:
+**C9 — Fontes que faltam: FEITO em 21/11 de madrugada pelo Antônio.** WhatsApp, Procon/MPPI e SaferNet entraram em FONTES_VERIFICADAS e em `canais.json` (`procon_mppi`, `safernet_ajuda`). Atenção: o WhatsApp chama de "Verificação em duas etapas" e hoje usa **senha**, não PIN; a Tela 2 já foi corrigida. O texto original da tarefa fica abaixo, para registro. Confira na fonte oficial e mande o link ao Antônio para entrar em `FONTES_VERIFICADAS.md`:
 - página da Central de Ajuda do WhatsApp sobre a confirmação em duas etapas (hoje a Tela 2 diz só "Onde achar: Central de Ajuda do WhatsApp");
 - contato oficial do Procon/MPPI para golpes;
 - canal de ajuda da SaferNet.

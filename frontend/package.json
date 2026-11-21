@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "postinstall": "node scripts/setup-mediapipe.mjs",
-    "e2e": "vite build && node e2e/jornada.mjs"
+    "e2e": "vite build && node e2e/jornada.mjs",
+    "demo:rede": "vite build && vite preview --host --port 4173 --strictPort"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.2.3",

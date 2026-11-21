@@ -1,6 +1,10 @@
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./app/tema.css";
+import { aplicarPreferencias, carregarPreferencias } from "./app/preferencias";
+
+// Letra e contraste antes do primeiro desenho, para a tela não "pular".
+aplicarPreferencias(carregarPreferencias());
 
 createRoot(document.getElementById("root")).render(<App />);
 

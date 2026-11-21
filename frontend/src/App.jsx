@@ -2,18 +2,54 @@
 // O monitor ao vivo antigo está em src/legacy/LiveMonitorApp.jsx (não roteado, D-25).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRota } from "./app/useRota";
-import { ROTAS, hrefDaRota, rotaVizinha } from "./app/rotas";
+import { ROTAS, ehDaJornada, hrefDaRota, infoDaRota, rotaVizinha } from "./app/rotas";
 import {
   ETAPAS, apagarProgresso, carregarProgresso, concluirEtapa, etapaConcluida,
   gerarPseudonimo, progressoVazio, salvarProgresso, seloLiberado,
 } from "./app/progresso";
+import {
+  NIVEIS_LETRA, PADRAO, aplicarPreferencias, apagarPreferencias, carregarPreferencias, salvarPreferencias,
+} from "./app/preferencias";
 import Externo from "./app/Externo";
+import SeusDados from "./app/SeusDados";
 import TrilhaScreen from "./features/trilha/TrilhaScreen";
 import GuardiaoScreen from "./features/guardiao/GuardiaoScreen";
+
+const NOME_LETRA = { normal: "normal", grande: "grande", maior: "maior" };
+
+function ControlesLeitura({ prefs, onMudar }) {
+  const nivel = NIVEIS_LETRA[prefs.letra];
+  const proximo = NIVEIS_LETRA[(prefs.letra + 1) % NIVEIS_LETRA.length];
+  return (
+    <div className="leitura" role="group" aria-label="Preferências de leitura">
+      <button
+        type="button"
+        className="leitura__botao"
+        onClick={() => onMudar({ ...prefs, letra: (prefs.letra + 1) % NIVEIS_LETRA.length })}
+        aria-label={`Tamanho da letra: ${NOME_LETRA[nivel]}. Tocar muda para ${NOME_LETRA[proximo]}.`}
+      >
+        <span aria-hidden="true">A<span className="leitura__mais">{"+".repeat(prefs.letra)}</span></span>
+      </button>
+      <button
+        type="button"
+        className="leitura__botao"
+        aria-pressed={prefs.contraste}
+        onClick={() => onMudar({ ...prefs, contraste: !prefs.contraste })}
+        aria-label="Alto contraste"
+      >
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" />
+          <path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" />
+        </svg>
+      </button>
+    </div>
+  );
+}
 
 export default function App() {
   const rota = useRota();
   const [progresso, setProgresso] = useState(() => carregarProgresso());
+  const [prefs, setPrefs] = useState(() => carregarPreferencias());
   // Município só na memória (não vai para o localStorage).
   const [municipio, setMunicipio] = useState("");
   const tituloRef = useRef(null);
@@ -23,13 +59,19 @@ export default function App() {
     salvarProgresso(progresso);
   }, [progresso]);
 
+  useEffect(() => {
+    aplicarPreferencias(prefs);
+    salvarPreferencias(prefs);
+  }, [prefs]);
+
   const concluir = useCallback((etapa) => setProgresso((p) => concluirEtapa(p, etapa)), []);
   const aoConcluir = useMemo(
     () => Object.fromEntries(ETAPAS.map((e) => [e.id, () => concluir(e.id)])),
     [concluir],
   );
 
-  const infoRota = ROTAS.find((r) => r.id === rota);
+  const infoRota = infoDaRota(rota);
+  const naJornada = ehDaJornada(rota);
   const anterior = rotaVizinha(rota, -1);
   const proxima = rotaVizinha(rota, +1);
   const feitas = progresso.etapas.length;
@@ -45,12 +87,15 @@ export default function App() {
     tituloRef.current?.focus();
   }, [rota, infoRota.titulo]);
 
+  /** Apaga progresso e preferências deste aparelho. Devolve true se a pessoa confirmou. */
   const apagar = () => {
-    if (!window.confirm("Apagar o progresso deste aparelho? As etapas voltam a ficar pendentes.")) return;
+    if (!window.confirm("Apagar tudo do Veraz Jovem neste aparelho? As etapas voltam a ficar pendentes.")) return false;
     apagarProgresso();
+    apagarPreferencias();
     setProgresso(progressoVazio());
+    setPrefs({ ...PADRAO });
     setMunicipio("");
-    window.location.hash = hrefDaRota("trilha");
+    return true;
   };
 
   let tela;
@@ -60,6 +105,8 @@ export default function App() {
     tela = <Externo id="MissaoScreen" props={{ onConcluir: aoConcluir.missao_familia }} />;
   } else if (rota === "checar") {
     tela = <Externo id="ChecadorScreen" props={{ onConcluir: aoConcluir.checador }} />;
+  } else if (rota === "seus-dados") {
+    tela = <SeusDados onApagar={apagar} />;
   } else {
     tela = (
       <GuardiaoScreen
@@ -92,9 +139,12 @@ export default function App() {
             </svg>
             <span>Veraz Jovem</span>
           </a>
-          <span className="pseudonimo" title="Pseudônimo gerado pelo app. Não usamos seu nome.">
-            {progresso.pseudonimo}
-          </span>
+          <div className="topo__direita">
+            <span className="pseudonimo" title="Pseudônimo gerado pelo app. Não usamos seu nome.">
+              {progresso.pseudonimo}
+            </span>
+            <ControlesLeitura prefs={prefs} onMudar={setPrefs} />
+          </div>
         </div>
 
         <nav aria-label="Etapas da jornada">
@@ -129,7 +179,7 @@ export default function App() {
       </header>
 
       <main id="conteudo" className="conteudo">
-        <p className="conteudo__etapa">Etapa {infoRota.numero} de {ROTAS.length}</p>
+        <p className="conteudo__etapa">{naJornada ? `Etapa ${infoRota.numero} de ${ROTAS.length}` : "Privacidade"}</p>
         <h1 ref={tituloRef} tabIndex={-1} className="conteudo__titulo">{infoRota.titulo}</h1>
         {tela}
         {concluidaAgora && (
@@ -139,21 +189,25 @@ export default function App() {
         )}
       </main>
 
-      <nav className="passos" aria-label="Navegar entre etapas">
-        {anterior ? (
-          <a className="botao botao--secundario" href={hrefDaRota(anterior.id)}>← {anterior.curto}</a>
-        ) : <span />}
-        {proxima && (
-          <a className="botao botao--primario" href={hrefDaRota(proxima.id)}>Próxima: {proxima.curto} →</a>
-        )}
-      </nav>
+      {naJornada && (
+        <nav className="passos" aria-label="Navegar entre etapas">
+          {anterior ? (
+            <a className="botao botao--secundario" href={hrefDaRota(anterior.id)}>← {anterior.curto}</a>
+          ) : <span />}
+          {proxima && (
+            <a className="botao botao--primario" href={hrefDaRota(proxima.id)}>Próxima: {proxima.curto} →</a>
+          )}
+        </nav>
+      )}
 
       <footer className="rodape">
         <p>
           A jornada não pede nome, CPF, telefone, e-mail nem foto. O progresso fica só neste aparelho,
-          com um pseudônimo gerado pelo app.
+          com um pseudônimo gerado pelo app. <a href={hrefDaRota("seus-dados")}>Veja o que fica guardado</a>.
         </p>
-        <button type="button" className="botao botao--texto" onClick={apagar}>Apagar meu progresso</button>
+        <button type="button" className="botao botao--texto" onClick={() => { if (apagar()) window.location.hash = hrefDaRota("trilha"); }}>
+          Apagar meu progresso
+        </button>
       </footer>
     </div>
   );

@@ -1,3 +1,49 @@
+# Veraz Jovem
+
+Protótipo do **Ideathon Campus Weekend Piauí 2026** para o desafio *"Cidadania digital contra golpes e deepfakes: da escola à comunidade"*. É uma jornada em 4 etapas que roda no navegador, inclusive sem internet depois da primeira visita (PWA):
+
+1. **Trilha no laboratório** (`#/trilha`): microlição "como uma IA aprende", laboratório didático de IA (vídeos autorizados, backend local) e quiz de prebunking.
+2. **Missão Família** (`#/missao`): Palavra-Segredo e check-up de 15 minutos com a família.
+3. **Posso enviar meus dados?** (`#/checar`): motor antigolpe explicável, com sinais, trecho, ações e canais oficiais. A mensagem não sai do aparelho.
+4. **Guardião** (`#/guardiao`): selo no formato Open Badges 3.0 (sem assinatura no protótipo), sala de mentoria em grupo com filtro de dados pessoais e oportunidades conferidas.
+
+Ética: nenhum dado pessoal é guardado (só ids de etapa e um pseudônimo gerado), mentoria só em grupo e com professor visível, mentores e salas fictícios e rotulados como exemplo, e números só de [`docs/FONTES_VERIFICADAS.md`](docs/FONTES_VERIFICADAS.md).
+
+## Como rodar
+
+```powershell
+cd frontend; npm install; npm run dev
+```
+
+O site abre em http://localhost:5173. Para o laboratório de IA, suba também o backend com o modelo:
+
+```powershell
+.\scripts\start_demo.ps1
+```
+
+O script procura `effb0_deepfake_fp32V2.onnx` (ou use `VERAZ_MODEL_PATH`) e as amostras em `demo_assets_authorized/`. Sem o backend, o laboratório mostra o modo indisponível e o resto da jornada funciona.
+
+## Testes
+
+```powershell
+cd frontend; npm test
+```
+```powershell
+cd backend; python -m pytest tests -q
+```
+
+Para o modo sem internet: `npm run build`, depois `npm run preview`. Abra uma vez, desligue a rede e recarregue.
+
+## Equipe e documentos
+
+Plano e donos de cada pasta: [`docs/TEAM_PLAN.md`](docs/TEAM_PLAN.md). Contratos: [`docs/TARGET_ARCHITECTURE.md`](docs/TARGET_ARCHITECTURE.md). Roteiros de cada integrante: [`docs/prompts/`](docs/prompts/). Deck: [`pitch/veraz-jovem.pdf`](pitch/veraz-jovem.pdf).
+
+---
+
+# Histórico: Escudo ao Vivo (legado)
+
+O monitor de videochamada abaixo deu origem ao projeto. O código está em `frontend/src/legacy/` e não aparece na jornada do Veraz Jovem.
+
 # Escudo ao Vivo
 
 Detector experimental de manipulação facial em videochamadas. O front captura um recorte facial 256×256 em JPEG, landmarks do MediaPipe, `face_px`, piscadas e estabilidade temporal; o backend valida a entrada, extrai features, aplica gate de qualidade e usa um classificador calibrado quando existe um artefato treinado.

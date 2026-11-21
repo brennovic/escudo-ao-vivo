@@ -97,3 +97,36 @@ S0 hoje 22h30 · S1 21/11 11h (≥ 3 golpes com testes verdes) · S2 21/11 17h (
 ## Ao terminar cada tarefa, me diga
 
 O que foi feito, os arquivos tocados, a saída do `npm test` e o que ficou pendente.
+
+---
+
+## Estado em 21/11, 0h — o que já está pronto e as próximas etapas
+
+A pedido da equipe, o Antônio adiantou **C1 a C7** na branch `escudo-veraz` (commits `ce5460d` e `f4a4013`). Antes de mexer, rode `cd frontend; npm test` (221 testes verdes em 21/11, 0h) e abra `#/checar`, `#/missao` e o quiz em `#/trilha`.
+
+O que existe agora:
+
+- `engine/antigolpe/`: `index.js` (`analisarMensagem`, `VERSAO_REGRAS`, `ROTULOS`, `AVISO`), `normalizar.js` (com mapa de posições: o `trecho` é sempre o texto original), `pedidosDeDados.js`, `pontuacao.js` e `antigolpe.test.js`.
+- `data/golpes/regras.json`: 22 sinais e os 6 golpes P0. Os limiares estão em `limiares` (ALTO com peso total ≥ 5; ATENÇÃO com ≥ 5 e 2 sinais, ou um sinal de peso ≥ 4).
+- `casos_teste.json`: 65 casos (≥ 5 positivos e ≥ 5 negativos por golpe). `canais.json` só com B.O. Fácil, MED 2.0 e BC Protege+, que estão em FONTES_VERIFICADAS. `quiz.json`: 3 cenários.
+- `features/golpes/ChecadorScreen.jsx` (Tela 3), `QuizPrebunking.jsx`, `features/missao/MissaoScreen.jsx` (Tela 2) e `palavraSegredo.js`.
+
+Você continua dono dessas pastas: revise tudo com o seu olhar e mude o que achar melhor.
+
+**C8 — Revisar regras e casos (21/11 até 11h).** Leia `regras.json` e acrescente pelo menos 3 casos positivos e 3 negativos por golpe com mensagens parecidas com as que você já viu (sempre fictícias). Pontos fracos conhecidos:
+- "até hoje" não conta como urgência (só "só hoje" e "só até hoje").
+- O sinal `pede_cpf_rg` também dispara em "selfie segurando seu RG" (aparece duplicado com a selfie).
+- `vaga_facil` dispara em qualquer "você foi aprovado" (inclusive olimpíada). Hoje isso só dá ATENÇÃO quando vem junto com outro sinal; confira se não incomoda.
+- Números por extenso só viram dígito de "dois" em diante ("um"/"uma" ficam, por causa de "faz um pix").
+
+**C9 — Fontes que faltam (21/11 até 11h).** Confira na fonte oficial e mande o link ao Antônio para entrar em `FONTES_VERIFICADAS.md`:
+- página da Central de Ajuda do WhatsApp sobre a confirmação em duas etapas (hoje a Tela 2 diz só "Onde achar: Central de Ajuda do WhatsApp");
+- contato oficial do Procon/MPPI para golpes;
+- canal de ajuda da SaferNet.
+Só depois de entrar em FONTES_VERIFICADAS, acrescente em `canais.json` (com `fonte` e `verificado_em`).
+
+**C10 — Teste com mensagens reais (21/11 até 17h).** Peça à família 10 mensagens que chegaram de verdade, cole em `#/checar` **sem guardar**, e anote quantas deram resultado errado (alarme falso ou golpe sem alerta). Ajuste pesos ou regex e transforme cada erro em caso de teste (reescrito, sem nome nem número real).
+
+**C11 — Linguagem (21/11 até 17h).** Leia todos os textos de tela com um aluno de 15 anos ou um idoso da família. Troque palavra difícil por fácil. Nunca "é golpe" nem "é seguro" (o teste de linguagem barra).
+
+**P1 (depois do teste integrado de 21/11 23h).** VJ-50 Web Share Target (combine o `manifest.webmanifest` com o Antônio) e VJ-55 leitura em voz alta (Web Speech) do resultado. A VJ-51 (destaque dos trechos) já está feita.

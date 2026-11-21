@@ -98,3 +98,21 @@ S0 hoje 22h30 · S1 21/11 11h · S2 21/11 17h · S3 21/11 23h · S4 22/11 8h · 
 ## Ao terminar cada tarefa, me diga
 
 O que foi feito, os arquivos tocados, a saída do `npm test`/`npm run build` e o que ficou pendente.
+
+---
+
+## Estado em 21/11, 0h
+
+**Já feito:**
+- E1, E2, E3, E4 e E6, com ícones PNG para instalar no celular.
+- Do E7, as capturas do checador e da sala já estão no slide 6 e o PDF foi regerado.
+- Do E8, os números do deck foram conferidos com FONTES_VERIFICADAS e nenhum está marcado ❌.
+- Também adiantei a parte do Cadu (C1–C7). As próximas etapas dele e do Brenno estão no fim de `PROMPT_CADU.md` e `PROMPT_BRENNO.md`.
+
+**Falta:**
+- **E5:** mentorias de 21/11 a partir de 13h50 (perguntas H-13).
+- **E7:** teste integrado em modo avião às 23h com os três, mais a captura do laboratório (depende do B4 e do B11 do Brenno).
+- **E8:** 3 ensaios cronometrados, com meta de 165 a 175 s.
+- **E9:** submissão.
+
+Para regerar o PDF do deck depois de mudar `pitch/slides.html`, imprima a página no Chrome em 1600×900 sem margens, ou peça ao Claude Code para usar o Chrome headless.

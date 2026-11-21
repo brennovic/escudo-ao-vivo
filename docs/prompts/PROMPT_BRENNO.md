@@ -105,3 +105,44 @@ S0 hoje 22h30 · S1 21/11 11h · S2 21/11 17h · S3 21/11 23h (teste em modo avi
 ## Ao terminar cada tarefa, me diga
 
 O que foi feito, os arquivos tocados, o resultado dos testes (com a saída) e o que ficou pendente.
+
+---
+
+## Estado em 21/11, 0h — o que já está pronto e as próximas etapas
+
+Conferido pelo Antônio no notebook da equipe:
+- O commit `cfa7855` entregou B1, B2, B3, B5, B6, B8 e B9.
+- O código do B7 também está lá.
+- Com `VERAZ_MODEL_PATH` apontando para `Downloads\effb0_deepfake_fp32V2.onnx`, o `/api/v1/health` deu `disponivel:true` e `sha256_ok:true`, o mesmo hash do `MEASUREMENTS.md`.
+- `pytest` deu 50 passados e 6 pulados. Os 4 pulados do ViT são esperados; os outros 2 estão no item B12.
+- Com o backend desligado, o Plano B aparece.
+- O `LabDetector` já entra na Trilha (`#/trilha`, parte B) e no precache do PWA.
+
+Próximas etapas, em ordem de urgência:
+
+**B4 — Amostras autorizadas (URGENTE, 21/11 até 11h).**
+- Grave os dois vídeos do catálogo (`brenno_real_01.mp4` e `brenno_manipulado_01.mp4`, de 5 a 10 s, rosto frontal) e coloque-os em `demo_assets_authorized/`.
+- Preencha e assine o termo em `README_CONSENT.md`.
+- Sem isso, o laboratório não tem o que analisar e o slide 6 fica com o quadro do lab em esboço.
+
+**B10 — Plano B honesto (21/11 até 17h).**
+- `LabDetector.jsx` mostra três cartões "resultado gravado em 21/11", e o texto deles hoje é uma previsão: nenhum resultado foi gravado ainda.
+- Também faltam as imagens `/lab-planob/*.png` (a pasta `frontend/public/lab-planob/` não existe).
+- Depois do B4, rode cada amostra com e sem "compressão forte" e salve as capturas reais nessa pasta.
+- Ajuste os textos ao que de fato saiu. Se algum resultado for diferente do previsto, o texto muda, não o resultado.
+- Até lá, troque o selo por "exemplo ilustrativo".
+
+**B11 — Captura do laboratório para o slide 6 (21/11 até 23h).**
+- Precisa de: amostra manipulada no original, a mesma com compressão forte (dando *Inconclusivo*), e o texto "às vezes a IA precisa dizer que não sabe".
+- Mande o PNG ao Antônio.
+- As capturas do checador e da sala já estão em `pitch/capturas/`.
+
+**B12 — Testes do backend (21/11 até 17h).**
+- `tests/test_metrics.py` e `tests/test_tabular_pipeline.py` quebram na coleta porque falta `sklearn` no Python da demo. Marque `pytest.importorskip("sklearn")` ou documente em `requirements`.
+- `test_lab_decisao.py:493` e `test_lab_health.py:119` só procuram o `.onnx` na raiz. Façam-nos ler `VERAZ_MODEL_PATH` também.
+
+**B13 — Ensaio do `start_demo.ps1` em modo avião (21/11 23h, no teste integrado).**
+- Cronometre do comando até a tela abrir (meta: < 15 s).
+- Anote o tempo e o comando em `docs/MEASUREMENTS.md`.
+
+**P1 — VJ-52 calibração**, como já estava acima.

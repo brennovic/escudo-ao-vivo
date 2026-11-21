@@ -1,0 +1,58 @@
+/* Tela 3 (checador) e quiz de prebunking — usa os tokens de app/tema.css */
+.checador textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 12px;
+  font: inherit;
+  border: 2px solid var(--cor-borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  resize: vertical;
+}
+.checador textarea:focus-visible { outline: 3px solid var(--cor-foco); outline-offset: 2px; }
+.checador__botoes, .checador__exemplos-botoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.checador__exemplos { margin-top: 20px; }
+.checador__exemplos p { margin: 0; color: var(--cor-texto-suave); }
+
+.checador__resultado { margin-top: 20px; border-left: 8px solid var(--cor-borda); }
+.checador__resultado--alto { border-left-color: var(--cor-alerta); }
+.checador__resultado--atencao { border-left-color: var(--cor-destaque); }
+.checador__resultado--sem { border-left-color: var(--cor-primaria); }
+.checador__nivel { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.3rem; }
+.checador__nivel:focus { outline: none; }
+.checador__nivel:focus-visible { outline: 3px solid var(--cor-foco); outline-offset: 4px; }
+.checador__resultado--alto .checador__nivel { color: var(--cor-alerta); }
+.checador__resultado--atencao .checador__nivel { color: var(--cor-atencao-texto); }
+.checador__icone { font-size: 1.5rem; line-height: 1; }
+
+.checador__resposta { margin: 16px 0; padding: 14px 16px; border-radius: var(--raio); background: var(--cor-superficie-2); }
+.checador__resposta p { margin: 4px 0 0; }
+.checador__pergunta { font-weight: 600; color: var(--cor-texto-suave); }
+.checador__resposta-titulo { font-size: 1.6rem; font-weight: 800; line-height: 1.2; }
+.checador__resposta--nao { background: var(--cor-alerta-fundo); }
+.checador__resposta--nao .checador__resposta-titulo { color: var(--cor-alerta); }
+.checador__resposta--confirmar { background: var(--cor-atencao-fundo); }
+.checador__resposta--confirmar .checador__resposta-titulo { color: var(--cor-atencao-texto); }
+
+.checador__padrao { margin: 8px 0; }
+.checador__mensagem { padding: 12px; border-radius: var(--raio-pequeno); background: var(--cor-superficie-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.checador__mensagem mark { background: var(--cor-destaque); color: var(--cor-texto); padding: 0 2px; border-radius: 3px; }
+.checador__sinais, .checador__canais { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
+.checador__sinais li, .checador__canal { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--cor-borda); border-radius: var(--raio-pequeno); }
+.checador__trecho { color: var(--cor-texto-suave); overflow-wrap: anywhere; }
+.checador__acoes { padding-left: 20px; }
+.checador__acoes li + li { margin-top: 6px; }
+.checador__contato { font-size: 1.2rem; font-weight: 700; color: var(--cor-primaria); }
+.checador__canal a { color: var(--cor-primaria); font-size: 0.9rem; }
+
+.quiz { margin-top: 12px; }
+.quiz__progresso { margin: 0; color: var(--cor-texto-suave); font-size: 0.9rem; }
+.quiz__bolha { position: relative; max-width: 34em; padding: 12px 14px; border-radius: 4px 16px 16px 16px; background: #dcf8c6; color: #10261a; }
+.quiz__opcoes { border: 0; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.quiz__opcoes legend { font-weight: 700; margin-bottom: 8px; }
+.quiz__opcao { text-align: left; justify-content: flex-start; background: var(--cor-superficie); border: 2px solid var(--cor-borda); color: var(--cor-texto); }
+.quiz__opcoes:disabled .quiz__opcao { cursor: default; opacity: 0.75; }
+.quiz__opcoes:disabled .quiz__opcao--certa { opacity: 1; border-color: var(--cor-ok); background: var(--cor-ok-fundo); }
+.quiz__opcoes:disabled .quiz__opcao--errada { opacity: 1; border-color: var(--cor-alerta); background: var(--cor-alerta-fundo); }
+.quiz__sinais { font-weight: 400; color: var(--cor-texto-suave); }

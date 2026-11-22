@@ -11,6 +11,7 @@ import {
 } from "./app/preferencias";
 import Externo from "./app/Externo";
 import InicioScreen from "./app/InicioScreen";
+import { LogoMarca } from "./app/Logo";
 import SeusDados from "./app/SeusDados";
 import TrilhaScreen from "./features/trilha/TrilhaScreen";
 import GuardiaoScreen from "./features/guardiao/GuardiaoScreen";
@@ -156,16 +157,7 @@ export default function App() {
       <header className="topbar">
         <div className="topbar__esquerda">
           <a className="marca" href={hrefDaRota("inicio")} title="Voltar para a tela inicial">
-            <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
-              <defs>
-                <linearGradient id="vjGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#1e88ff" />
-                  <stop offset="100%" stopColor="#5237e6" />
-                </linearGradient>
-              </defs>
-              <path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Z" fill="url(#vjGrad)" />
-              <path d="m8.5 11.5 2.5 2.5 4.5-5" fill="none" stroke="#fff" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <LogoMarca tamanho={34} />
             <span>Veraz <span className="marca__jovem">Jovem</span></span>
           </a>
 

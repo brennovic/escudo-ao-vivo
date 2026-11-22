@@ -1,114 +1,509 @@
-/* Tela 3 (checador) e quiz de prebunking — usa os tokens de app/tema.css */
-.checador textarea {
+/* Tela "Checar Agora" (Checagem Rápida Offline + chips do Detetive IA) e Quiz/Simulador */
+
+/* ---------- Layout 2 colunas full-width da Checagem Rápida ---------- */
+.checador-layout {
   width: 100%;
-  min-height: 120px;
-  padding: 12px;
-  font: inherit;
-  border: 2px solid var(--cor-borda);
-  border-radius: var(--raio-pequeno);
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .checador-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.checador-card {
   background: var(--cor-superficie);
+  border: 1px solid #dfe5f5;
+  border-radius: 22px;
+  padding: clamp(18px, 2.4vw, 26px);
+  box-shadow: 0 8px 26px rgba(20, 45, 110, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.checador-card__topo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.checador-card__ico {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: #eef0ff;
+  color: var(--cor-primaria);
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.checador-card__topo h2,
+.checador-card__topo h3 {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: #141c38;
+}
+
+.checador-card__topo p {
+  margin: 3px 0 0;
+  font-size: 0.88rem;
+  color: var(--cor-texto-suave);
+}
+
+.checador__textarea,
+.checador textarea,
+.checador-card textarea {
+  width: 100%;
+  min-height: 150px;
+  padding: 14px 16px;
+  font: inherit;
+  font-size: 0.96rem;
+  line-height: 1.5;
+  border: 1.5px solid #d5dcf0;
+  border-radius: 16px;
+  background: #f9faff;
   color: var(--cor-texto);
   resize: vertical;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
-.checador textarea:focus-visible { outline: 3px solid var(--cor-foco); outline-offset: 2px; }
-.checador__botoes, .checador__exemplos-botoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.checador__exemplos { margin-top: 20px; }
-.checador__exemplos p { margin: 0; color: var(--cor-texto-suave); }
 
-.checador__resultado { margin-top: 20px; border-left: 8px solid var(--cor-borda); }
-.checador__resultado--alto { border-left-color: var(--cor-alerta); }
-.checador__resultado--atencao { border-left-color: var(--cor-destaque); }
-.checador__resultado--sem { border-left-color: var(--cor-primaria); }
-.checador__nivel { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.3rem; }
-.checador__nivel:focus { outline: none; }
-.checador__nivel:focus-visible { outline: 3px solid var(--cor-foco); outline-offset: 4px; }
-.checador__resultado--alto .checador__nivel { color: var(--cor-alerta); }
-.checador__resultado--atencao .checador__nivel { color: var(--cor-atencao-texto); }
-.checador__icone { font-size: 1.5rem; line-height: 1; }
+.checador__textarea:focus,
+.checador textarea:focus,
+.checador-card textarea:focus {
+  outline: none;
+  border-color: var(--cor-primaria);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(70, 50, 214, 0.14);
+}
 
-.checador__resposta { margin: 16px 0; padding: 14px 16px; border-radius: var(--raio); background: var(--cor-superficie-2); }
-.checador__resposta p { margin: 4px 0 0; }
-.checador__pergunta { font-weight: 600; color: var(--cor-texto-suave); }
-.checador__resposta-titulo { font-size: 1.6rem; font-weight: 800; line-height: 1.2; }
-.checador__resposta--nao { background: var(--cor-alerta-fundo); }
-.checador__resposta--nao .checador__resposta-titulo { color: var(--cor-alerta); }
-.checador__resposta--confirmar { background: var(--cor-atencao-fundo); }
-.checador__resposta--confirmar .checador__resposta-titulo { color: var(--cor-atencao-texto); }
+.checador__exemplos {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 
-.checador__padrao { margin: 8px 0; }
-.checador__mensagem { padding: 12px; border-radius: var(--raio-pequeno); background: var(--cor-superficie-2); white-space: pre-wrap; overflow-wrap: anywhere; }
-.checador__mensagem mark { background: var(--cor-destaque); color: var(--cor-texto); padding: 0 2px; border-radius: 3px; }
-.checador__sinais, .checador__canais { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
-.checador__sinais li, .checador__canal { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--cor-borda); border-radius: var(--raio-pequeno); }
-.checador__trecho { color: var(--cor-texto-suave); overflow-wrap: anywhere; }
-.checador__acoes { padding-left: 20px; }
-.checador__acoes li + li { margin-top: 6px; }
-.checador__contato { font-size: 1.2rem; font-weight: 700; color: var(--cor-primaria); }
-.checador__canal a { color: var(--cor-primaria); font-size: 0.9rem; }
+.checador__exemplos-rotulo,
+.checador__exemplos p {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--cor-texto-suave);
+}
 
-.quiz { margin-top: 12px; }
-.quiz__progresso { margin: 0; color: var(--cor-texto-suave); font-size: 0.9rem; }
-.quiz__bolha { position: relative; max-width: 34em; padding: 12px 14px; border-radius: 4px 16px 16px 16px; background: var(--cor-primaria-clara); color: var(--cor-texto); }
-.quiz__opcoes { border: 0; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
-.quiz__opcoes legend { font-weight: 700; margin-bottom: 8px; }
-.quiz__opcao { text-align: left; justify-content: flex-start; background: var(--cor-superficie); border: 2px solid var(--cor-borda); color: var(--cor-texto); }
-.quiz__opcao[aria-disabled="true"] { cursor: default; opacity: 0.75; }
-.quiz__opcao--certa { opacity: 1; border-color: var(--cor-ok); background: var(--cor-ok-fundo); }
-.quiz__opcao--errada { opacity: 1; border-color: var(--cor-alerta); background: var(--cor-alerta-fundo); }
-.quiz__sinais { font-weight: 400; color: var(--cor-texto-suave); }
+.checador__botoes,
+.checador__exemplos-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.checador__botoes {
+  margin-top: 14px;
+}
+
+/* Chips modernos usados tanto no Detetive IA quanto na Checagem Rápida */
+.checador__chip {
+  appearance: none;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #3628b0;
+  background: #f2f0ff;
+  border: 1.5px solid #d5cffc;
+  border-radius: 999px;
+  padding: 8px 15px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+}
+
+.checador__chip:hover {
+  background: #e6e1ff;
+  border-color: #7c67f0;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(70, 50, 214, 0.12);
+}
+
+.checador__chip:focus-visible {
+  outline: 3px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+.checador__aviso {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #f4f6fc;
+  color: #53607e;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+/* Estado vazio elegante à direita */
+.checador-vazio {
+  min-height: 310px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: linear-gradient(180deg, #ffffff 0%, #f6f8ff 100%);
+  border: 1.5px dashed #cfd8f2;
+}
+
+.checador-vazio__ico {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: #eef0ff;
+  color: var(--cor-primaria);
+  display: inline-grid;
+  place-items: center;
+}
+
+.checador-vazio p {
+  margin: 0;
+  max-width: 34ch;
+  font-size: 0.9rem;
+  color: var(--cor-texto-suave);
+  line-height: 1.5;
+}
+
+/* ---------- Banner e resultado da Checagem Rápida ---------- */
+.checador__banner {
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: #f3f5fc;
+}
+
+.checador__banner--nao {
+  background: #fdecec;
+  border: 1.5px solid #f5b5b5;
+  color: #8f1919;
+}
+
+.checador__banner--confirmar {
+  background: #fff5e0;
+  border: 1.5px solid #f5d38e;
+  color: #7a4900;
+}
+
+.checador__banner--sem {
+  background: #e8f8ee;
+  border: 1.5px solid #9be0b8;
+  color: #0f5b31;
+}
+
+.checador__icone {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.checador__banner h3 {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 800;
+}
+
+.checador__banner p {
+  margin: 4px 0 0;
+  font-size: 0.88rem;
+  opacity: 0.92;
+}
+
+.checador__mensagem {
+  margin: 0;
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: #f5f7fd;
+  border: 1px solid #e1e6f6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.checador__mensagem mark {
+  background: #ffe08a;
+  color: #141c38;
+  padding: 1px 4px;
+  border-radius: 5px;
+  font-weight: 700;
+}
+
+.checador__acordeoes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.checador__acordeao,
+.checador__complemento {
+  border: 1px solid #dfe5f5;
+  border-radius: 16px;
+  background: #fafbff;
+  padding: 12px 15px;
+}
+
+.checador__acordeao summary,
+.checador__complemento summary {
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 0.92rem;
+  color: #192246;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.checador__acordeao-corpo {
+  padding-top: 10px;
+}
+
+.checador__complemento h4 {
+  margin: 0 0 8px;
+  font-size: 0.94rem;
+  color: #192246;
+}
+
+.checador__complemento p {
+  margin: 8px 0 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: #2c385a;
+}
+
+.checador__complemento textarea {
+  min-height: 82px;
+  margin-bottom: 10px;
+  font-size: 0.86rem;
+}
+
+.checador__copia-status {
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--cor-ok);
+}
+
+.checador__copia-status:empty {
+  margin: 0;
+}
+
+.checador__sinais,
+.checador__canais {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: grid;
+  gap: 8px;
+}
+
+.checador__sinais li,
+.checador__canal {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+  border: 1px solid #e1e6f6;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.checador__trecho {
+  color: var(--cor-texto-suave);
+  font-size: 0.86rem;
+  overflow-wrap: anywhere;
+}
+
+.checador__acoes {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.checador__contato {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--cor-primaria);
+}
+
+.checador__canal a {
+  color: var(--cor-primaria);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+/* ---------- Simulador / Quiz de Prebunking (Cadu) ---------- */
+.quiz {
+  margin-top: 10px;
+}
+
+.quiz__progresso {
+  margin: 0 0 8px;
+  color: var(--cor-texto-suave);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
 
 .quiz__chat {
   overflow: hidden;
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio);
-  background: var(--cor-superficie-2);
+  border: 1px solid #d5dcf0;
+  border-radius: 20px;
+  background: #f4f6fc;
   color: var(--cor-texto);
 }
+
 .quiz__chat-cabecalho {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px 12px;
-  padding: 12px;
-  background: var(--cor-primaria);
-  color: var(--cor-sobre-primaria);
+  padding: 12px 16px;
+  background: linear-gradient(135deg, #4632d6, #5f48f5);
+  color: #ffffff;
 }
+
 .quiz__avatar {
   display: grid;
   place-items: center;
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--cor-primaria-clara);
-}
-.quiz__remetente { display: grid; flex: 1 1 9rem; }
-.quiz__remetente span, .quiz__bolha time { font-size: 0.8rem; }
-.quiz__chat-corpo { padding: 14px; }
-.quiz__bolha { width: fit-content; overflow-wrap: anywhere; }
-.quiz__bolha p { margin: 0; }
-.quiz__bolha time { display: block; text-align: right; color: var(--cor-texto-suave); }
-.quiz__audio { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-.quiz__audio-play { color: var(--cor-primaria); }
-.quiz__audio-onda { display: flex; align-items: center; gap: 2px; }
-.quiz__audio-onda span { width: 3px; height: 12px; background: var(--cor-primaria-escura); border-radius: 3px; }
-.quiz__opcoes { min-inline-size: 0; }
-.quiz__opcao { border-radius: 16px; }
-.quiz__opcao:focus-visible, .checador__complemento summary:focus-visible {
-  outline: 3px solid var(--cor-foco);
-  outline-offset: 2px;
+  background: rgba(255, 255, 255, 0.22);
+  font-weight: 800;
 }
 
-.checador__complemento {
-  margin-top: 16px;
-  padding: 12px;
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio);
-  background: var(--cor-superficie-2);
+.quiz__remetente {
+  display: grid;
+  flex: 1 1 9rem;
 }
-.checador__complemento h4 { margin: 0 0 8px; }
-.checador__complemento summary { display: list-item; align-content: center; min-height: var(--alvo-toque); }
-.checador__complemento textarea { display: block; min-height: 6rem; margin-bottom: 8px; }
-.checador__copia-status:empty { margin: 0; }
+
+.quiz__remetente span,
+.quiz__bolha time {
+  font-size: 0.78rem;
+  opacity: 0.88;
+}
+
+.quiz__chat-corpo {
+  padding: 16px;
+}
+
+.quiz__bolha {
+  position: relative;
+  width: fit-content;
+  max-width: 38em;
+  padding: 12px 16px;
+  border-radius: 4px 18px 18px 18px;
+  background: #ffffff;
+  border: 1px solid #dfe5f5;
+  color: var(--cor-texto);
+  overflow-wrap: anywhere;
+  box-shadow: 0 4px 12px rgba(20, 35, 90, 0.05);
+}
+
+.quiz__bolha p {
+  margin: 0;
+  line-height: 1.48;
+}
+
+.quiz__bolha time {
+  display: block;
+  text-align: right;
+  color: var(--cor-texto-suave);
+  margin-top: 6px;
+}
+
+.quiz__audio {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.quiz__audio-play {
+  color: var(--cor-primaria);
+}
+
+.quiz__audio-onda {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.quiz__audio-onda span {
+  width: 3px;
+  height: 12px;
+  background: var(--cor-primaria);
+  border-radius: 3px;
+}
 
 .quiz__audio-onda span:nth-child(3n + 1) { height: 6px; }
 .quiz__audio-onda span:nth-child(3n) { height: 20px; }
+
+.quiz__opcoes {
+  border: 0;
+  padding: 0;
+  margin: 14px 0 0;
+  min-inline-size: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.quiz__opcoes legend {
+  font-weight: 800;
+  margin-bottom: 8px;
+  color: #192246;
+}
+
+.quiz__opcao {
+  text-align: left;
+  justify-content: flex-start;
+  background: #ffffff;
+  border: 1.5px solid #d5dcf0;
+  border-radius: 14px;
+  color: var(--cor-texto);
+}
+
+.quiz__opcao[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.78;
+}
+
+.quiz__opcao--certa {
+  opacity: 1;
+  border-color: var(--cor-ok);
+  background: var(--cor-ok-fundo);
+}
+
+.quiz__opcao--errada {
+  opacity: 1;
+  border-color: var(--cor-alerta);
+  background: var(--cor-alerta-fundo);
+}
+
+.quiz__sinais {
+  font-weight: 400;
+  color: var(--cor-texto-suave);
+}
+
+.quiz__opcao:focus-visible,
+.checador__complemento summary:focus-visible {
+  outline: 3px solid var(--cor-foco);
+  outline-offset: 2px;
+}

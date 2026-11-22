@@ -1,37 +1,308 @@
-/* Tela 2 "Missão Família" — usa os tokens de app/tema.css */
-.missao h2 { font-size: 1.2rem; margin: 0 0 8px; }
-.missao__palavra { margin-top: 16px; }
-.missao__sugestao {
-  margin: 8px 0 12px;
-  padding: 12px 16px;
-  border-radius: var(--raio);
-  background: var(--cor-primaria-clara);
-  color: var(--cor-primaria-escura);
-  font-size: 1.6rem;
-  font-weight: 800;
-  text-align: center;
-  overflow-wrap: anywhere;
+/* Tela "Proteger: Missão Família" — cartões modernos, pílulas interativas e checklist polido */
+
+.missao {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
-.missao__nota { color: var(--cor-texto-suave); font-size: 0.9rem; }
-.missao__checklist { margin-top: 24px; }
-.missao__circulo { margin-top: 24px; }
-.missao__circulo > p { color: var(--cor-texto-suave); }
-.missao__circulo-itens { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
-.missao__circulo-item { border-left: 6px solid var(--cor-borda); }
-.missao__circulo-item--feito { border-left-color: var(--cor-ok); background: var(--cor-ok-fundo); }
-.missao__circulo-item p { margin: 6px 0 0 36px; }
-.missao__canais { margin: 10px 0 0 36px; padding-left: 20px; display: grid; gap: 8px; }
-.missao__canais a { color: var(--cor-primaria); }
-.missao__itens { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
-.missao__item { border-left: 6px solid var(--cor-borda); }
-.missao__item--feito { border-left-color: var(--cor-ok); background: var(--cor-ok-fundo); }
-.missao__item p { margin: 6px 0 0 36px; }
-.missao__marcar { display: flex; align-items: center; gap: 12px; min-height: var(--alvo-toque); font-weight: 700; cursor: pointer; }
-.missao__marcar input { width: 24px; height: 24px; flex: none; accent-color: var(--cor-primaria); }
-.missao__fonte { display: inline-block; margin: 6px 0 0 36px; font-size: 0.9rem; color: var(--cor-primaria); }
-span.missao__fonte { color: var(--cor-texto-suave); }
-.missao__final { margin-top: 20px; }
-.missao__contagem { color: var(--cor-texto-suave); }
-@media (max-width: 420px) {
-  .missao__item p, .missao__fonte, .missao__circulo-item p, .missao__canais { margin-left: 0; }
+
+.missao__intro {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--cor-texto-suave);
+  line-height: 1.5;
+}
+
+.missao__nota {
+  margin: 0;
+  font-size: 0.84rem;
+  color: #5b6785;
+  line-height: 1.45;
+}
+
+/* ---------- Cartões das seções principais ---------- */
+.missao__palavra,
+.missao__circulo,
+.missao__checklist {
+  background: #ffffff;
+  border: 1px solid #dfe5f5;
+  border-radius: 22px;
+  padding: clamp(18px, 2.4vw, 26px);
+  box-shadow: 0 8px 24px rgba(24, 40, 100, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.missao__palavra h2,
+.missao__circulo h2,
+.missao__checklist h2 {
+  margin: 0;
+  font-size: 1.16rem;
+  font-weight: 800;
+  color: #141c38;
+}
+
+/* ---------- 1. Palavra-Segredo ---------- */
+.missao__palavra-linha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.missao__sugestao {
+  flex: 1 1 240px;
+  margin: 0;
+  padding: 16px 24px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f3f0ff 0%, #e7e2ff 100%);
+  border: 1.5px solid #c9befa;
+  color: #3622b8;
+  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.missao__palavra-linha .botao {
+  min-height: 52px;
+  padding: 0 22px;
+  border-radius: 14px;
+  font-size: 0.94rem;
+}
+
+/* ---------- 2. Círculo de Confiança (chips selecionáveis) ---------- */
+.missao__papeis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.missao__papel {
+  appearance: none;
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1.5px solid #d5dcf0;
+  background: #f8f9fe;
+  color: #243054;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.missao__papel:hover:not(:disabled) {
+  border-color: #7c67f0;
+  background: #f1eeff;
+  color: #3c28c8;
+  transform: translateY(-1px);
+}
+
+.missao__papel--marcado {
+  background: #4632d6;
+  border-color: #4632d6;
+  color: #ffffff;
+  box-shadow: 0 5px 14px rgba(70, 50, 214, 0.24);
+}
+
+.missao__papel--marcado:hover:not(:disabled) {
+  background: #3a27c2;
+  border-color: #3a27c2;
+  color: #ffffff;
+}
+
+.missao__papel:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.missao__pacto {
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #eaf8f0;
+  border: 1.5px solid #a6e3c0;
+  color: #0f5630;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+/* ---------- 3. Check-up da família (lista de cartões) ---------- */
+.missao__itens {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.missao__item {
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1.5px solid #e2e7f7;
+  background: #f9faff;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.missao__item--feito {
+  background: #eefbf3;
+  border-color: #9de0b9;
+}
+
+.missao__marcar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: #141c38;
+}
+
+.missao__marcar input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: #4632d6;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.missao__item--feito .missao__marcar input[type="checkbox"] {
+  accent-color: #199455;
+}
+
+.missao__detalhe {
+  padding-left: 32px;
+  font-size: 0.88rem;
+  color: #3a4668;
+}
+
+.missao__circulo > .missao__detalhe {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #f5f7fd;
+  border: 1px solid #e2e7f7;
+}
+
+.missao__detalhe summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #4632d6;
+  font-size: 0.86rem;
+}
+
+.missao__detalhe p {
+  margin: 8px 0 4px;
+  line-height: 1.5;
+}
+
+.missao__detalhe ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+}
+
+.missao__fonte {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #3b28cc;
+}
+
+/* ---------- Cards do Círculo de Confiança (Cadu) ---------- */
+.missao__circulo-itens {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 14px;
+}
+
+.missao__circulo-item {
+  padding: 16px;
+  border-radius: 16px;
+  border: 1.5px solid #e2e7f7;
+  background: #f9faff;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.missao__circulo-item--feito {
+  background: #eefbf3;
+  border-color: #9de0b9;
+}
+
+.missao__circulo-item p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: #465372;
+  line-height: 1.48;
+}
+
+.missao__canais {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: #2d3859;
+}
+
+.missao__canais li {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #e2e7f7;
+}
+
+.missao__canais a {
+  color: #3b28cc;
+  font-weight: 700;
+}
+
+/* ---------- Barra final de conclusão ---------- */
+.missao__final {
+  background: #ffffff;
+  border: 1px solid #dfe5f5;
+  border-radius: 20px;
+  padding: 16px 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 8px 22px rgba(24, 40, 100, 0.05);
+}
+
+.missao__contagem {
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #f1efff;
+  color: #3d2ac9;
+  font-weight: 800;
+  font-size: 0.88rem;
+}
+
+.missao__final .botao {
+  min-height: 46px;
+  padding: 0 24px;
+  border-radius: 999px;
+  font-size: 0.94rem;
 }

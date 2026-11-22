@@ -271,6 +271,12 @@ export default function TrilhaScreen({ onConcluir, concluida }) {
           })}
         </ol>
       </nav>
+      {(() => {
+        // No celular o mapa vira 4 bolinhas; esta linha diz em que passo a pessoa está.
+        // aria-hidden: o leitor de tela já ouve o nome no botão com aria-current="step".
+        const p = licao.mapa.find((m) => m.id === atual);
+        return <p className="trilha-mapa__atual" aria-hidden="true">{`Passo ${p.numero} · ${p.nome} · ⏱ ${p.tempo}`}</p>;
+      })()}
 
       {atual === "como_funciona" && (
         <ComoFunciona feito={feitos.has("como_funciona")} onFeito={() => marcar("como_funciona")} onSeguir={() => seguir("como_funciona")} />

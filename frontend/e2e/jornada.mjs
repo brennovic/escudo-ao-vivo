@@ -178,6 +178,8 @@ try {
   // ---------- 1. Aprender (Trilha Guiada) ----------
   await ir("trilha");
   await checagensDaTela("trilha");
+  const dobra = await js(`return Math.round(document.querySelector(".passo-card").getBoundingClientRect().top + scrollY);`);
+  confere("Trilha: a lição começa na primeira tela do celular", dobra <= 520, `top=${dobra}`);
   const trilha = await js(`${AJUDA}
     const mapa = document.querySelectorAll(".trilha-mapa li").length;
     for (let i = 0; i < 4; i++) await clicar("Próximo cartão");

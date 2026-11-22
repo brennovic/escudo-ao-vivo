@@ -25,7 +25,6 @@
   counter-reset: none;
 }
 @media (max-width: 900px) { .trilha-mapa { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 420px) { .trilha-mapa { grid-template-columns: 1fr; } }
 
 .trilha-mapa__passo {
   width: 100%;
@@ -58,6 +57,25 @@
 .trilha-mapa__icone { grid-area: icone; font-size: 1.5rem; justify-self: end; }
 .trilha-mapa__nome { grid-area: nome; font-weight: 800; font-size: 0.95rem; }
 .trilha-mapa__meta { grid-area: meta; font-size: 0.76rem; color: var(--cor-texto-suave); }
+
+/* Celular: 4 bolinhas em linha + "Passo N · Nome · tempo" logo abaixo. */
+.trilha-mapa__atual { display: none; }
+@media (max-width: 640px) {
+  .trilha-mapa { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .trilha-mapa__passo {
+    grid-template-columns: 1fr;
+    grid-template-areas: "num" "icone";
+    justify-items: center;
+    padding: 8px 4px;
+    min-height: 44px;
+    gap: 4px;
+  }
+  .trilha-mapa__icone { justify-self: center; font-size: 1.3rem; }
+  .trilha-mapa__nome, .trilha-mapa__meta {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .trilha-mapa__atual { display: block; margin: -4px 0 0; font-weight: 800; color: var(--cor-primaria); font-size: 0.92rem; }
+}
 
 .passo-card {
   background: var(--cor-superficie);

@@ -31,6 +31,13 @@ describe("TrilhaScreen", () => {
     expect(screen.getByRole("button", { name: "Complete os passos 1 a 3" }).disabled).toBe(true);
   });
 
+  it("mostra o passo atual em uma linha (usada no celular)", () => {
+    render(<TrilhaScreen onConcluir={() => {}} concluida={false} />);
+    expect(screen.getByText("Passo 1 · Como a IA funciona · ⏱ 2 min")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Mito ou Verdade\?/ }));
+    expect(screen.getByText("Passo 2 · Mito ou Verdade? · ⏱ 1 min")).toBeTruthy();
+  });
+
   it("glossário abre balão de 1 linha ao tocar no termo", () => {
     render(<TrilhaScreen onConcluir={() => {}} concluida={false} />);
     for (let i = 0; i < 2; i++) fireEvent.click(screen.getByRole("button", { name: "Próximo cartão →" }));

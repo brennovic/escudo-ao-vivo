@@ -50,6 +50,15 @@
   .passos3 div { position: relative; padding-right: 30px; font-size: 20px; color: #d6dee5; line-height: 1.4; }
   .passos3 .dot { width: 44px; height: 44px; border-radius: 50%; background: var(--sun); color: var(--ink); display: grid; place-items: center; font-weight: 800; font-size: 20px; margin-bottom: 12px; position: relative; }
   .passos3 b { display: block; color: #fff; font-size: 22px; }
+  /* Ícones de linha (Lucide), os mesmos do app */
+  svg.i { flex-shrink: 0; vertical-align: -0.16em; }
+  h3 svg.i { color: var(--brand); margin-right: 6px; }
+  .verbo .ico svg.i { color: var(--brand); }
+  .verbos3 b svg.i { color: var(--sun); margin-right: 6px; }
+  .i-caixa { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 16px; flex-shrink: 0; }
+  .i-caixa--sol { background: #f7c94826; color: var(--sun); }
+  .teste h3 svg.i { margin-right: 0; }
+  .hipotese h3 svg.i { color: #8a5300; }
   ul.dots { list-style: none; } ul.dots li { position: relative; padding-left: 26px; margin-bottom: 12px; }
   ul.dots li::before { content: ""; position: absolute; left: 4px; top: .55em; width: 10px; height: 10px; border-radius: 50%; background: var(--teal); }
 
@@ -108,7 +117,7 @@
   .detetive { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 22px; flex: 1; min-height: 0; }
   .detetive .col { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
   .detetive .col .shot { min-height: 0; flex: 0 0 auto; }
-  .detetive .col .shot img { width: 100%; height: auto; }
+  .detetive .col .shot img { width: auto; height: auto; max-width: 100%; max-height: 560px; }
   .detetive .legenda { font-size: 20px; font-weight: 700; color: var(--ink2); }
   .detetive .nota { font-size: 20px; color: var(--ink2); line-height: 1.4; margin-top: 4px; }
   .detetive .nota b { color: var(--brand); }
@@ -165,11 +174,11 @@
     <span class="name">Veraz <span>Jovem</span></span>
   </div>
   <h1>Ajudamos jovens do Piauí a <em>checar golpes e deepfakes antes de enviar dados</em>, e a levar essa proteção para a família.</h1>
-  <p class="pergunta"><span style="font-size:40px">📧</span><span>Chegou um e-mail do “RH” com vaga de jovem aprendiz, pedindo RG e taxa. <b>Como você decide se pode confiar?</b></span></p>
+  <p class="pergunta"><span class="i-caixa i-caixa--sol"><svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-mail i" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"></path><rect x="2" y="4" width="20" height="16" rx="2"></rect></svg></span><span>Chegou um e-mail do “RH” com vaga de jovem aprendiz, pedindo RG e taxa. <b>Como você decide se pode confiar?</b></span></p>
   <div class="verbos3">
-    <div><b>🎓 Aprender</b>Trilha de 7 minutos na escola</div>
-    <div><b>🕵️ Checar Agora</b>Detetive IA que investiga a print</div>
-    <div><b>🛡️ Proteger</b>Família, Círculo de Confiança e selo</div>
+    <div><b><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-graduation-cap i" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"></path><path d="M22 10v6"></path><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"></path></svg> Aprender</b>Trilha de 7 minutos na escola</div>
+    <div><b><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-scan-search i" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><circle cx="12" cy="12" r="3"></circle><path d="m16 16-1.9-1.9"></path></svg> Checar Agora</b>Detetive IA que investiga a print</div>
+    <div><b><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield i" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg> Proteger</b>Família, Círculo de Confiança e selo</div>
   </div>
   <div class="rodape">
     <p><b>O desafio</b>Cidadania digital: como gerar soluções contra golpes e deepfakes que orientem e conectem jovens do interior a oportunidades em IA, com mentoria segura e compartilhamento responsável de suas informações?</p>
@@ -206,17 +215,17 @@
   <h1>Três verbos: <em>Aprender, Checar e Proteger</em>.</h1>
   <div class="verbos">
     <div class="verbo v1">
-      <div class="topo"><span class="ico">🎓</span><h3>Aprender</h3></div>
+      <div class="topo"><span class="ico"><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-graduation-cap i" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"></path><path d="M22 10v6"></path><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"></path></svg></span><h3>Aprender</h3></div>
       <p>Trilha de 7 minutos, sem textão.</p>
       <div class="shot"><span class="real">TELA REAL</span><img src="capturas/recorte-trilha-cartao.png" alt="Cartão curto da Trilha"></div>
     </div>
     <div class="verbo v2">
-      <div class="topo"><span class="ico">🕵️</span><h3>Checar Agora</h3></div>
+      <div class="topo"><span class="ico"><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-scan-search i" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><circle cx="12" cy="12" r="3"></circle><path d="m16 16-1.9-1.9"></path></svg></span><h3>Checar Agora</h3></div>
       <p>Manda a print; o Detetive investiga.</p>
       <div class="shot"><span class="real">TELA REAL</span><img src="capturas/recorte-veredito-resumo.png" alt="Veredito do Detetive IA"></div>
     </div>
     <div class="verbo v3">
-      <div class="topo"><span class="ico">🛡️</span><h3>Proteger &amp; Crescer</h3></div>
+      <div class="topo"><span class="ico"><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield i" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg></span><h3>Proteger &amp; Crescer</h3></div>
       <p>Família, Círculo de Confiança e selo.</p>
       <div class="shot"><span class="real">TELA REAL</span><img src="capturas/recorte-circulo.png" alt="Círculo de Confiança"></div>
     </div>
@@ -280,7 +289,7 @@
   <h1>O que já <em>testamos</em> e o que ainda é <em>hipótese</em>.</h1>
   <div class="teste">
     <div class="card">
-      <h3>✅ Evidência do protótipo</h3>
+      <h3><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check lucide-check-circle-2 i" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg> Evidência do protótipo</h3>
       <ul class="dots">
         <li><b>Teste ao vivo com print:</b> sem o e-mail, o Detetive pediu a pista; com o e-mail, deu “alto risco” com fontes oficiais.</li>
         <li><b>316 testes automáticos</b> (265 no site, 51 no servidor), com a internet simulada e dados pessoais mascarados.</li>
@@ -289,7 +298,7 @@
       </ul>
     </div>
     <div class="card hipotese">
-      <h3>🧪 Primeiro teste com jovens</h3>
+      <h3><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-flask-conical i" aria-hidden="true"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"></path><path d="M6.453 15h11.094"></path><path d="M8.5 2h7"></path></svg> Primeiro teste com jovens</h3>
       <dl class="cartao-teste">
         <dt>Hipótese</dt><dd>O jovem consegue confirmar a origem de uma oferta <b>sem enviar documentos</b>.</dd>
         <dt>Tarefa</dt><dd>10 alunos analisam 3 ofertas simuladas (dados fictícios) com o Detetive.</dd>
@@ -309,7 +318,7 @@
   <h1>Protege por padrão e <em>custa pouco</em>.</h1>
   <div class="tres">
     <div class="card">
-      <h3>🔒 Proteção</h3>
+      <h3><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-lock i" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Proteção</h3>
       <ul class="dots">
         <li>CPF e telefone viram <b>[OCULTADO]</b></li>
         <li>Nada salvo no servidor, sem cadastro</li>
@@ -318,7 +327,7 @@
       <p class="rodape-card">ECA Digital e LGPD por padrão</p>
     </div>
     <div class="card">
-      <h3>⚙️ Viabilidade</h3>
+      <h3><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-settings-2 i" aria-hidden="true"><path d="M14 17H5"></path><path d="M19 7h-9"></path><circle cx="17" cy="17" r="3"></circle><circle cx="7" cy="7" r="3"></circle></svg> Viabilidade</h3>
       <ul class="dots">
         <li>APIs públicas gratuitas (CNPJ, domínio, DNS)</li>
         <li>Gemini na cota gratuita, com reserva</li>
@@ -327,7 +336,7 @@
       <p class="rodape-card">Roda no celular que o aluno já tem</p>
     </div>
     <div class="card">
-      <h3>💼 Modelo de negócio</h3>
+      <h3><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-briefcase i" aria-hidden="true"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path><rect width="20" height="14" x="2" y="6" rx="2"></rect></svg> Modelo de negócio</h3>
       <ul class="dots">
         <li><b>Gratuito</b> para alunos e famílias</li>
         <li>Poder público contrata (Marco das Startups)</li>

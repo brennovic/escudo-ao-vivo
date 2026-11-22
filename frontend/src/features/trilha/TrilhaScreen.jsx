@@ -7,6 +7,7 @@ import licao from "../../data/trilha/microlicao.json";
 import { hrefDaRota } from "../../app/rotas";
 import Externo from "../../app/Externo";
 import TextoComGlossario from "./Glossario.jsx";
+import Icone from "../../app/Icone";
 import "./trilha.css";
 import "./trilha-mapa.css";
 
@@ -35,13 +36,13 @@ function ComoFunciona({ feito, onFeito, onSeguir }) {
 
       {!noAntesDepois && !naVerificacao && (
         <div className="cartao-ia" key={cartao.id}>
-          <span className="cartao-ia__icone" aria-hidden="true">{cartao.icone}</span>
+          <span className="cartao-ia__icone" aria-hidden="true"><Icone nome={cartao.icone} tamanho={30} /></span>
           <h3 id="passo1-titulo" className="cartao-ia__titulo">{cartao.titulo}</h3>
           <p className="cartao-ia__texto"><TextoComGlossario texto={cartao.texto} glossario={G} /></p>
           <p className="cartao-ia__exemplo">
-            <span aria-hidden="true">📱</span> <strong>No dia a dia:</strong> <TextoComGlossario texto={cartao.exemplo} glossario={G} />
+            <Icone nome="Smartphone" tamanho={18} /> <strong>No dia a dia:</strong> <TextoComGlossario texto={cartao.exemplo} glossario={G} />
           </p>
-          <p className="cartao-ia__lembrete"><span aria-hidden="true">💡</span> {cartao.lembrete}</p>
+          <p className="cartao-ia__lembrete"><Icone nome="Lightbulb" tamanho={18} /> {cartao.lembrete}</p>
         </div>
       )}
 
@@ -65,7 +66,7 @@ function ComoFunciona({ feito, onFeito, onSeguir }) {
       {naVerificacao && (
         <fieldset className="micro-verificacao">
           <legend id="passo1-titulo">
-            <span aria-hidden="true">❓</span> {licao.verificacao.pergunta}
+            <Icone nome="CircleHelp" tamanho={20} /> {licao.verificacao.pergunta}
           </legend>
           <div className="micro-opcoes-grid">
             {licao.verificacao.opcoes.map((o) => {
@@ -156,13 +157,13 @@ function MitoOuVerdade({ feito, onFeito, onSeguir }) {
             >
               {virada ? (
                 <>
-                  <span className="mito__selo">{m.verdade ? "✅ Verdade" : "❌ Mito"}</span>
+                  <span className="mito__selo">{m.verdade ? <><Icone nome="CircleCheck" tamanho={22} /> Verdade</> : <><Icone nome="CircleX" tamanho={22} /> Mito</>}</span>
                   <span className="mito__texto">{m.explicacao}</span>
                 </>
               ) : (
                 <>
                   <span className="mito__frase">“{m.frente}”</span>
-                  <span className="mito__dica">Toque para virar ↻</span>
+                  <span className="mito__dica"><Icone nome="RotateCcw" tamanho={15} /> Toque para virar</span>
                 </>
               )}
             </button>
@@ -206,12 +207,12 @@ function MaoNaMassa({ onFeito }) {
       <h3 id="passo4-titulo" className="passo-card__titulo">Mão na massa: teste uma mensagem ou um vídeo</h3>
       <div className="mao-na-massa">
         <a className="mao-na-massa__opcao" href={hrefDaRota("checar")} onClick={onFeito}>
-          <span aria-hidden="true">🕵️</span>
+          <span className="mao-na-massa__ico" aria-hidden="true"><Icone nome="ScanSearch" tamanho={30} /></span>
           <strong>Checar uma mensagem com o Detetive IA</strong>
           <span>Mande a print de um e-mail, WhatsApp ou vaga. Ele pesquisa a empresa e o site.</span>
         </a>
         <a className="mao-na-massa__opcao" href={hrefDaRota("lab")} onClick={onFeito}>
-          <span aria-hidden="true">🧪</span>
+          <span className="mao-na-massa__ico" aria-hidden="true"><Icone nome="FlaskConical" tamanho={30} /></span>
           <strong>Testar um vídeo no Laboratório de IA</strong>
           <span>Veja na prática quando a IA acerta, erra ou diz “inconclusivo”.</span>
         </a>
@@ -236,7 +237,7 @@ export default function TrilhaScreen({ onConcluir, concluida }) {
     <div className="trilha">
       <header className="trilha-topo">
         <div>
-          <h2 className="trilha-topo__titulo">🎓 Aprender: Trilha Guiada</h2>
+          <h2 className="trilha-topo__titulo titulo-com-icone"><Icone nome="GraduationCap" tamanho={28} /> Aprender: Trilha Guiada</h2>
           <p className="trilha-topo__sub">4 passos rápidos, uns 7 minutos. Sem textão.</p>
         </div>
         <div className="trilha-progresso" aria-label={`${feitos.size} de ${IDS_PASSOS.length} passos feitos`}>
@@ -260,10 +261,10 @@ export default function TrilhaScreen({ onConcluir, concluida }) {
                   aria-current={ehAtual ? "step" : undefined}
                   onClick={() => setAtual(p.id)}
                 >
-                  <span className="trilha-mapa__numero" aria-hidden="true">{feito ? "✓" : p.numero}</span>
-                  <span className="trilha-mapa__icone" aria-hidden="true">{p.icone}</span>
+                  <span className="trilha-mapa__numero" aria-hidden="true">{feito ? <Icone nome="Check" tamanho={15} traco={3} /> : p.numero}</span>
+                  <span className="trilha-mapa__icone" aria-hidden="true"><Icone nome={p.icone} tamanho={22} /></span>
                   <span className="trilha-mapa__nome">{p.nome}</span>
-                  <span className="trilha-mapa__meta">⏱ {p.tempo} · {p.formato}</span>
+                  <span className="trilha-mapa__meta"><Icone nome="Timer" tamanho={13} /> {p.tempo} · {p.formato}</span>
                   {feito && <span className="visualmente-oculto"> (feito)</span>}
                 </button>
               </li>
@@ -275,7 +276,7 @@ export default function TrilhaScreen({ onConcluir, concluida }) {
         // No celular o mapa vira 4 bolinhas; esta linha diz em que passo a pessoa está.
         // aria-hidden: o leitor de tela já ouve o nome no botão com aria-current="step".
         const p = licao.mapa.find((m) => m.id === atual);
-        return <p className="trilha-mapa__atual" aria-hidden="true">{`Passo ${p.numero} · ${p.nome} · ⏱ ${p.tempo}`}</p>;
+        return <p className="trilha-mapa__atual" aria-hidden="true">{`Passo ${p.numero} · ${p.nome} · ${p.tempo}`}</p>;
       })()}
 
       {atual === "como_funciona" && (
@@ -295,16 +296,16 @@ export default function TrilhaScreen({ onConcluir, concluida }) {
           {prontos ? "Você já sabe o essencial. Bora fechar a Trilha!" : "Faça os passos 1, 2 e 3 para concluir a Trilha."}
         </p>
         {concluida ? (
-          <span className="trilha__ok">✓ Trilha concluída</span>
+          <span className="trilha__ok titulo-com-icone"><Icone nome="CircleCheck" tamanho={20} /> Trilha concluída</span>
         ) : (
           <button type="button" className="botao botao--verde" disabled={!prontos} onClick={onConcluir}>
-            {prontos ? "Concluir a Trilha ✓" : "Complete os passos 1 a 3"}
+            {prontos ? <><Icone nome="Check" tamanho={18} /> Concluir a Trilha</> : "Complete os passos 1 a 3"}
           </button>
         )}
       </section>
 
       <details className="trilha-professores">
-        <summary>👩‍🏫 {licao.para_professores.titulo}</summary>
+        <summary><Icone nome="Presentation" tamanho={18} /> {licao.para_professores.titulo}</summary>
         <p>{licao.para_professores.texto}</p>
         <ul>
           {licao.para_professores.normas.map((n) => (

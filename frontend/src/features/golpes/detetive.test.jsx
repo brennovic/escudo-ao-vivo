@@ -17,7 +17,7 @@ const RESPOSTA_VEREDITO = {
   raio_x_ia: "Golpistas usam IA para escrever textos formais.",
   acoes_recomendadas: ["Não responda"],
   fontes: [{ titulo: "Site oficial", url: "https://empresax.com.br" }],
-  alerta_compartilhavel: "⚠️ Alerta: mensagem falsa em nome da Empresa X.",
+  alerta_compartilhavel: "Alerta: mensagem falsa em nome da Empresa X.",
   contexto: { empresa_alegada: "Empresa X" },
   modo: "gemini",
   avisos: [],
@@ -162,7 +162,7 @@ describe("Detetive: textos para tela de toque", () => {
   it("orienta a tocar no clipe em vez de Ctrl+V", () => {
     vi.stubGlobal("matchMedia", midia((q) => q.includes("pointer: coarse")));
     render(<DetetiveChat />);
-    expect(screen.getByText(/Toque no 📎 para mandar a print/)).toBeTruthy();
+    expect(screen.getByText(/Toque no clipe para mandar a print/)).toBeTruthy();
     expect(screen.queryByText(/Ctrl\+V/)).toBeNull();
   });
 });

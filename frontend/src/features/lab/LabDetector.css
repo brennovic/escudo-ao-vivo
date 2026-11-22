@@ -439,9 +439,14 @@
 }
 
 .lab-res-fazer li::before {
-  content: "✔ ";
-  color: var(--cor-ok);
-  font-weight: 800;
+  content: "";
+  display: inline-block;
+  width: 0.4em;
+  height: 0.75em;
+  margin: 0 0.55em 0.1em 0.15em;
+  border: solid var(--cor-ok);
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
 }
 
 .lab-res-vazio {

@@ -33,9 +33,9 @@ describe("TrilhaScreen", () => {
 
   it("mostra o passo atual em uma linha (usada no celular)", () => {
     render(<TrilhaScreen onConcluir={() => {}} concluida={false} />);
-    expect(screen.getByText("Passo 1 · Como a IA funciona · ⏱ 2 min")).toBeTruthy();
+    expect(screen.getByText("Passo 1 · Como a IA funciona · 2 min")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Mito ou Verdade\?/ }));
-    expect(screen.getByText("Passo 2 · Mito ou Verdade? · ⏱ 1 min")).toBeTruthy();
+    expect(screen.getByText("Passo 2 · Mito ou Verdade? · 1 min")).toBeTruthy();
   });
 
   it("glossário abre balão de 1 linha ao tocar no termo", () => {
@@ -65,8 +65,8 @@ describe("TrilhaScreen", () => {
     const cartas = screen.getAllByRole("button", { pressed: false }).filter((b) => b.className.includes("mito"));
     expect(cartas).toHaveLength(3);
     cartas.forEach((c) => fireEvent.click(c));
-    expect(screen.getAllByText("❌ Mito")).toHaveLength(2);
-    expect(screen.getByText("✅ Verdade")).toBeTruthy();
+    expect(screen.getAllByText("Mito")).toHaveLength(2);
+    expect(screen.getByText("Verdade")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Ir para o Simulador →" }).disabled).toBe(false);
   });
 

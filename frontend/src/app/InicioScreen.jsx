@@ -1,6 +1,7 @@
 // Tela Inicial do Veraz Jovem — 3 verbos simples: Aprender, Checar Agora e Proteger & Crescer,
 // com o botão "Continuar de onde parei" levando para a primeira etapa pendente.
 import { ROTAS, hrefDaRota, proximaRotaPendente } from "./rotas";
+import Icone from "./Icone";
 
 function MascoteBoasVindas() {
   return (
@@ -71,11 +72,13 @@ export default function InicioScreen({ pseudonimo, etapasFeitas = [] }) {
           </p>
           <div className="inicio-continuar">
             <a className="botao botao--roxo inicio-continuar__botao" href={hrefDaRota(continuar.id)}>
-              {comecou ? "▶ Continuar de onde parei" : "▶ Começar agora"}
-              <span className="inicio-continuar__destino">{continuar.icone} {continuar.titulo}</span>
+              <span className="titulo-com-icone">
+                {comecou ? "Continuar de onde parei" : "Começar agora"} <Icone nome="ArrowRight" tamanho={20} />
+              </span>
+              <span className="inicio-continuar__destino"><Icone nome={continuar.icone} tamanho={14} /> {continuar.titulo}</span>
             </a>
             <span className="inicio-continuar__progresso">
-              🏆 {feitas} de {totalEtapas} etapas para o Selo
+              <Icone nome="Trophy" tamanho={16} /> {feitas} de {totalEtapas} etapas para o Selo
             </span>
           </div>
         </div>
@@ -86,7 +89,7 @@ export default function InicioScreen({ pseudonimo, etapasFeitas = [] }) {
         {/* 1 — Aprender */}
         <article className="inicio-card inicio-card--trilha">
           <div className="inicio-card__topo">
-            <span className="inicio-card__icone inicio-card__icone--roxo" aria-hidden="true">🎓</span>
+            <span className="inicio-card__icone inicio-card__icone--roxo" aria-hidden="true"><Icone nome="GraduationCap" tamanho={30} /></span>
             <h3 className="inicio-card__titulo">Aprender</h3>
             <IlustracaoLivros />
           </div>
@@ -103,7 +106,7 @@ export default function InicioScreen({ pseudonimo, etapasFeitas = [] }) {
         {/* 2 — Checar Agora */}
         <article className="inicio-card inicio-card--ferramentas">
           <div className="inicio-card__topo">
-            <span className="inicio-card__icone inicio-card__icone--verde" aria-hidden="true">🕵️</span>
+            <span className="inicio-card__icone inicio-card__icone--verde" aria-hidden="true"><Icone nome="ScanSearch" tamanho={30} /></span>
             <h3 className="inicio-card__titulo">Checar Agora</h3>
             <IlustracaoNotebook />
           </div>
@@ -112,10 +115,10 @@ export default function InicioScreen({ pseudonimo, etapasFeitas = [] }) {
           </p>
           <div className="inicio-card__acoes inicio-card__acoes--duplo">
             <a className="botao botao--roxo" href={hrefDaRota("checar")}>
-              🕵️ Detetive IA
+              <Icone nome="ScanSearch" /> Detetive IA
             </a>
             <a className="botao botao--roxo" href={hrefDaRota("lab")}>
-              🧪 Laboratório
+              <Icone nome="FlaskConical" /> Laboratório
             </a>
           </div>
         </article>
@@ -123,7 +126,7 @@ export default function InicioScreen({ pseudonimo, etapasFeitas = [] }) {
         {/* 3 — Proteger & Crescer */}
         <article className="inicio-card inicio-card--proteger">
           <div className="inicio-card__topo">
-            <span className="inicio-card__icone inicio-card__icone--azul" aria-hidden="true">🛡️</span>
+            <span className="inicio-card__icone inicio-card__icone--azul" aria-hidden="true"><Icone nome="Shield" tamanho={30} /></span>
             <h3 className="inicio-card__titulo">Proteger &amp; Crescer</h3>
           </div>
           <p className="inicio-card__desc">
@@ -131,10 +134,10 @@ export default function InicioScreen({ pseudonimo, etapasFeitas = [] }) {
           </p>
           <div className="inicio-card__acoes inicio-card__acoes--duplo">
             <a className="botao botao--roxo" href={hrefDaRota("missao")}>
-              👨‍👩‍👧 Missão Família
+              <Icone nome="Users" /> Missão Família
             </a>
             <a className="botao botao--roxo" href={hrefDaRota("guardiao")}>
-              🏅 Selo Guardião
+              <Icone nome="Award" /> Selo Guardião
             </a>
           </div>
         </article>

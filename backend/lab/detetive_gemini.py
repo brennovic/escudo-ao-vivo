@@ -81,11 +81,22 @@ def _modelo() -> str:
     return os.getenv("VERAZ_GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL
 
 
-def _txt(valor: Any, limite: int = 600) -> str:
+# Emojis e pictogramas (o app usa ícones de linha; a IA às vezes devolve emojis).
+_RE_EMOJI = re.compile(
+    "[\U0001F000-\U0001FAFF☀-➿⬀-⯿⏩-⏺ℹ▶◀️‍]"
+)
+
+
+def sem_emoji(texto: str) -> str:
+    return re.sub(r"[ \t]{2,}", " ", _RE_EMOJI.sub("", texto)).strip()
+
+
+def _txt(valor: Any, limite: int = 600, limpar: bool = True) -> str:
+    """Texto curto e limpo. limpar=False para o que o usuário mandou (emoji pode ser pista de golpe)."""
     if valor is None:
         return ""
     s = str(valor).strip()
-    return s[:limite]
+    return (sem_emoji(s) if limpar else s)[:limite]
 
 
 def _lista_txt(valor: Any, limite_itens: int = 6, limite_chars: int = 300) -> list[str]:
@@ -172,7 +183,7 @@ def normalizar_historico(historico: Any) -> list[dict[str, str]]:
         if not isinstance(turno, dict):
             continue
         papel = "detetive" if turno.get("papel") == "detetive" else "usuario"
-        texto = _txt(turno.get("texto"), MAX_CHARS_TURNO)
+        texto = _txt(turno.get("texto"), MAX_CHARS_TURNO, limpar=False)
         if texto:
             saida.append({"papel": papel, "texto": mascarar_pii(texto) if papel == "usuario" else texto})
     return saida
@@ -567,12 +578,12 @@ def alerta_padrao(veredito: str, contexto: dict[str, Any], sinais: list[str]) ->
     empresa = contexto.get("empresa_alegada") or "uma empresa"
     if veredito == "ALTO_RISCO":
         pedido = f" pedindo {', '.join(sinais[:2])}" if sinais else ""
-        return (f"⚠️ Alerta Veraz Jovem: está circulando mensagem em nome de {empresa}{pedido}. "
+        return (f"ALERTA Veraz Jovem: está circulando mensagem em nome de {empresa}{pedido}. "
                 "Não envie dados nem pague nada. Confirme sempre no site ou telefone oficial.")
     if veredito == "ATENCAO":
-        return (f"⚠️ Atenção: chegou mensagem em nome de {empresa}. Antes de responder, "
+        return (f"ATENÇÃO: chegou mensagem em nome de {empresa}. Antes de responder, "
                 "confirme no canal oficial. Ninguém sério cobra taxa para vaga.")
-    return "ℹ️ Dica Veraz Jovem: antes de enviar dados por mensagem, confirme no site oficial e fale com alguém de confiança."
+    return "Dica Veraz Jovem: antes de enviar dados por mensagem, confirme no site oficial e fale com alguém de confiança."
 
 
 # ---------------------------------------------------------------- orquestração
@@ -589,7 +600,7 @@ def conversar(
 ) -> dict[str, Any]:
     """Um turno da conversa com o Detetive Veraz."""
     t0 = time.perf_counter()
-    mensagem = mascarar_pii(_txt(mensagem, MAX_CHARS_TURNO))
+    mensagem = mascarar_pii(_txt(mensagem, MAX_CHARS_TURNO, limpar=False))
     hist = normalizar_historico(historico)
     avisos: list[str] = []
     usou_gemini = False

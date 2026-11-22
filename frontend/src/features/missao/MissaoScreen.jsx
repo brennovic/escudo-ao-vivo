@@ -3,6 +3,7 @@
 import { useState } from "react";
 import canaisJson from "../../data/golpes/canais.json";
 import { gerarPalavraSegredo } from "./palavraSegredo.js";
+import Icone from "../../app/Icone";
 import "./missao.css";
 
 const CANAIS = Object.fromEntries(canaisJson.canais.map((c) => [c.id, c]));
@@ -48,12 +49,12 @@ const ITENS = [
 ];
 
 export const PAPEIS_CIRCULO = [
-  { id: "mae_pai", rotulo: "Mãe ou pai", icone: "👩" },
-  { id: "responsavel", rotulo: "Responsável", icone: "🧑‍🍼" },
-  { id: "avos", rotulo: "Avó ou avô", icone: "👵" },
-  { id: "irmaos", rotulo: "Irmã(o) mais velha(o)", icone: "🧑" },
-  { id: "tios", rotulo: "Tia ou tio", icone: "🧔" },
-  { id: "professor", rotulo: "Professor(a)", icone: "👩‍🏫" },
+  { id: "mae_pai", rotulo: "Mãe ou pai" },
+  { id: "responsavel", rotulo: "Responsável" },
+  { id: "avos", rotulo: "Avó ou avô" },
+  { id: "irmaos", rotulo: "Irmã(o) mais velha(o)" },
+  { id: "tios", rotulo: "Tia ou tio" },
+  { id: "professor", rotulo: "Professor(a)" },
 ];
 const MAX_CIRCULO = 3;
 
@@ -93,14 +94,14 @@ function CirculoDeConfianca({ onMontado }) {
               disabled={!marcado && cheio}
               onClick={() => alternar(p.id)}
             >
-              <span aria-hidden="true">{p.icone}</span> {p.rotulo}
+              {marcado && <Icone nome="Check" tamanho={16} traco={3} />} {p.rotulo}
             </button>
           );
         })}
       </div>
       {escolhidos.length > 0 && (
         <div className="missao__pacto" role="status">
-          <strong>🤝 Meu combinado:</strong>{" "}
+          <Icone nome="Handshake" tamanho={18} /> <strong>Meu combinado:</strong>{" "}
           antes de pagar, mandar documento ou clicar em link estranho, eu mostro a mensagem para{" "}
           {escolhidos.map((id) => PAPEIS_CIRCULO.find((p) => p.id === id).rotulo.toLowerCase()).join(", ")}.
         </div>
@@ -191,7 +192,7 @@ export default function MissaoScreen({ onConcluir }) {
         </p>
         {cumprida ? (
           <p className="aviso-bloco aviso-bloco--ok" role="status" style={{ margin: 0 }}>
-            ✓ Missão cumprida! Sua família está mais preparada.
+            <Icone nome="CircleCheck" tamanho={18} /> Missão cumprida! Sua família está mais preparada.
           </p>
         ) : (
           <button

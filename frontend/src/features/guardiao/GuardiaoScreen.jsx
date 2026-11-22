@@ -2,6 +2,7 @@
 import { useId, useMemo, useState } from "react";
 import { ETAPAS, seloLiberado } from "../../app/progresso";
 import { hrefDaRota } from "../../app/rotas";
+import Icone from "../../app/Icone";
 import { MUNICIPIOS } from "../../app/municipios";
 import { gerarSelo, seloEmTexto, ROTULO_SEM_ASSINATURA } from "./selo";
 import SalaMentoria from "./SalaMentoria";
@@ -37,7 +38,7 @@ function ComoConseguir({ progresso }) {
           const feita = progresso.etapas.includes(e.id);
           return (
             <li key={e.id} className={feita ? "lista-etapas__feita" : undefined}>
-              <span aria-hidden="true">{feita ? "✓" : "○"}</span>{" "}
+              {feita ? <Icone nome="CircleCheck" tamanho={18} /> : <Icone nome="Circle" tamanho={18} />}{" "}
               {feita ? (
                 <>
                   {e.titulo} <span className="visualmente-oculto">(concluída)</span>
@@ -95,7 +96,7 @@ function CartaoSelo({ progresso, municipio, onMunicipio, onNovoPseudonimo }) {
                 {municipio} · {DATA_BR.format(new Date(selo.validFrom))}
               </p>
               <ul className="selo__conquistas">
-                {ETAPAS.map((e) => <li key={e.id}>✓ {e.titulo}</li>)}
+                {ETAPAS.map((e) => <li key={e.id}><Icone nome="Check" tamanho={16} traco={3} /> {e.titulo}</li>)}
               </ul>
             </div>
           </div>
@@ -106,7 +107,7 @@ function CartaoSelo({ progresso, municipio, onMunicipio, onNovoPseudonimo }) {
           </details>
           <div className="selo__acoes">
             <button type="button" className="botao botao--secundario botao--largo" onClick={baixar}>
-              ⬇ Baixar meu selo (.json)
+              <Icone nome="Download" tamanho={17} /> Baixar meu selo (.json)
             </button>
             <button type="button" className="botao botao--texto" onClick={onNovoPseudonimo}>
               Sortear outro pseudônimo
@@ -128,7 +129,7 @@ export default function GuardiaoScreen({ progresso, municipio, onMunicipio, onNo
       <div className="guardiao">
         <div className="guardiao-hero">
           <div className="guardiao-hero__esq">
-            <span style={{ fontSize: "2.4rem" }} aria-hidden="true">🛡️</span>
+            <span className="guardiao__ico-grande" aria-hidden="true"><Icone nome="ShieldCheck" tamanho={40} /></span>
             <div>
               <h2>Falta pouco para o Guardião!</h2>
               <p>Complete as 3 etapas para conquistar seu selo, entrar na mentoria em grupo e ver oportunidades em IA.</p>
@@ -150,7 +151,7 @@ export default function GuardiaoScreen({ progresso, municipio, onMunicipio, onNo
       {/* Banner Hero full-width igual à Foto 3 */}
       <div className="guardiao-hero">
         <div className="guardiao-hero__esq">
-          <span style={{ fontSize: "2.6rem" }} aria-hidden="true">🏆</span>
+          <span className="guardiao__ico-grande" aria-hidden="true"><Icone nome="Trophy" tamanho={42} /></span>
           <div>
             <h2>Você chegou ao Guardião!</h2>
             <p>Conquiste seu selo, acesse a mentoria segura em grupo e explore oportunidades gratuitas.</p>
@@ -168,7 +169,7 @@ export default function GuardiaoScreen({ progresso, municipio, onMunicipio, onNo
           className={`guardiao-aba${aba === "todos" || aba === "selo" ? " ativa" : ""}`}
           onClick={() => setAba(aba === "selo" ? "todos" : "selo")}
         >
-          <span aria-hidden="true">🛡️</span> Meu Selo
+          <Icone nome="ShieldCheck" tamanho={17} /> Meu Selo
         </button>
         <button
           type="button"
@@ -177,7 +178,7 @@ export default function GuardiaoScreen({ progresso, municipio, onMunicipio, onNo
           className={`guardiao-aba${aba === "sala" ? " ativa" : ""}`}
           onClick={() => setAba(aba === "sala" ? "todos" : "sala")}
         >
-          <span aria-hidden="true">👥</span> Sala de Mentoria
+          <Icone nome="Users" tamanho={17} /> Sala de Mentoria
         </button>
         <button
           type="button"
@@ -186,7 +187,7 @@ export default function GuardiaoScreen({ progresso, municipio, onMunicipio, onNo
           className={`guardiao-aba${aba === "oportunidades" ? " ativa" : ""}`}
           onClick={() => setAba(aba === "oportunidades" ? "todos" : "oportunidades")}
         >
-          <span aria-hidden="true">💼</span> Oportunidades
+          <Icone nome="Briefcase" tamanho={17} /> Oportunidades
         </button>
       </div>
 

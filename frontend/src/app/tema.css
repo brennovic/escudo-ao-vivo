@@ -382,6 +382,10 @@ p { margin: 0 0 0.6em; }
   transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
 }
 .botao:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* Ícones de linha (Lucide): alinhados ao texto e sem encolher em flex. */
+.icone { flex-shrink: 0; vertical-align: -0.18em; }
+.titulo-com-icone { display: inline-flex; align-items: center; gap: 8px; }
 .botao--primario {
   background: linear-gradient(135deg, #4f39df 0%, #3d27c7 100%);
   color: #ffffff;
@@ -777,3 +781,9 @@ html[data-contraste="alto"] .faixa-prototipo { background: #000; color: #fff; }
   .trofeu-pill { display: none; }
   .conteudo { padding-top: 6px; }
 }
+
+/* Ícones dentro de pílulas e etapas */
+.jornada__icone { margin-right: 4px; }
+.trofeu-pill, .inicio-continuar__progresso { display: inline-flex; align-items: center; gap: 6px; }
+.inicio-card__icone .icone { display: block; }
+.faixa-prototipo .icone { opacity: 0.9; }

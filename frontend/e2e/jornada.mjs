@@ -212,7 +212,7 @@ try {
     for (let i = 0; i < 40 && !document.querySelector(".detetive__falha"); i++) await esperar(150);
     const enviado = document.querySelector(".detetive__balao--usuario")?.textContent ?? "";
     const falha = document.querySelector(".detetive__falha")?.textContent ?? "";
-    await clicar("⚡ Abrir a Checagem Rápida Offline");
+    await clicar("Abrir a Checagem Rápida Offline");
     return { enviado, falha, rapida: Boolean(document.querySelector("#checador-texto")) };
   `);
   confere("Detetive: telefone vira [OCULTADO] antes de sair do aparelho", /\[OCULTADO\]/.test(detetive.enviado) && !/99876-5412/.test(detetive.enviado), detetive.enviado.slice(0, 120));
@@ -246,7 +246,7 @@ try {
   const missao = await js(`${AJUDA}
     const palavra = document.querySelector(".missao__sugestao")?.textContent.trim();
     const antes = botao("Missão cumprida").disabled;
-    await clicar("👩 Mãe ou pai");
+    await clicar("Mãe ou pai");
     const pacto = document.querySelector(".missao__pacto")?.textContent ?? "";
     const caixas = [...document.querySelectorAll(".missao input[type=checkbox]")];
     const circuloMarcado = caixas[1].checked;

@@ -3,6 +3,7 @@
 // Entra no passo 3 da Trilha. onConcluir() avisa quando a pessoa chega ao fim.
 import { useRef, useState } from "react";
 import quiz from "../../data/golpes/quiz.json";
+import Icone from "../../app/Icone";
 import "./golpes.css";
 import "./simulador.css";
 
@@ -19,7 +20,7 @@ function TelaWhatsApp({ c }) {
       <div className="sim-zap__corpo">
         {c.canal === "audio" && (
           <div className="sim-zap__msg sim-zap__msg--audio">
-            <span className="sim-zap__play" aria-hidden="true">▶</span>
+            <span className="sim-zap__play" aria-hidden="true"><Icone nome="Play" tamanho={14} fill="currentColor" /></span>
             <span className="sim-zap__onda" aria-hidden="true">
               {Array.from({ length: 22 }, (_, i) => (
                 <i key={i} style={{ height: `${6 + ((i * 7) % 16)}px` }} />
@@ -27,7 +28,7 @@ function TelaWhatsApp({ c }) {
             </span>
             <small>{c.audio_duracao}</small>
             <p className="sim-zap__transcricao">
-              <span className="visualmente-oculto">Transcrição do áudio: </span>🎤 “{c.transcricao}”
+              <span className="visualmente-oculto">Transcrição do áudio: </span><Icone nome="Mic" tamanho={14} /> “{c.transcricao}”
             </p>
           </div>
         )}
@@ -58,7 +59,11 @@ function TelaEmail({ c }) {
   );
 }
 
-const ICONE_CANAL = { whatsapp: "💬 WhatsApp", email: "📧 E-mail", audio: "🎤 Áudio no WhatsApp" };
+const CANAL = {
+  whatsapp: { icone: "MessageSquareText", nome: "WhatsApp" },
+  email: { icone: "Mail", nome: "E-mail" },
+  audio: { icone: "Mic", nome: "Áudio no WhatsApp" },
+};
 
 export default function QuizPrebunking({ onConcluir }) {
   const [indice, setIndice] = useState(0);
@@ -104,7 +109,8 @@ export default function QuizPrebunking({ onConcluir }) {
   return (
     <div className="quiz simulador">
       <p className="quiz__progresso">
-        Conversa {indice + 1} de {total} · {ICONE_CANAL[c.canal] ?? c.canal}
+        Conversa {indice + 1} de {total} ·{" "}
+        {CANAL[c.canal] ? <><Icone nome={CANAL[c.canal].icone} tamanho={15} /> {CANAL[c.canal].nome}</> : c.canal}
       </p>
       <h4 className="simulador__titulo">{c.titulo}</h4>
       <div className="simulador__grade">

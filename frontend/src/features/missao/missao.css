@@ -191,3 +191,7 @@ span.missao__fonte {
 .missao__papel:disabled { opacity: 0.45; cursor: not-allowed; }
 .missao__papel--marcado { border-color: var(--cor-ok); background: var(--cor-ok); color: #fff; }
 .missao__pacto { padding: 12px 14px; border-radius: 14px; background: #fff; border: 1px dashed var(--cor-ok); font-size: 0.93rem; }
+
+.missao__pacto .icone { color: var(--cor-ok); margin-right: 4px; }
+
+.missao__papel { display: inline-flex; align-items: center; gap: 6px; }

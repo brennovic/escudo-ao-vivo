@@ -3,10 +3,10 @@
 // #/trilha, #/missao, #/checar, #/guardiao (jornada) e #/seus-dados (privacidade).
 
 export const ROTAS = [
-  { id: "trilha", numero: 1, titulo: "Aprender: Trilha Guiada", curto: "Aprender", icone: "🎓", etapa: "trilha" },
-  { id: "checar", numero: 2, titulo: "Checar Agora: Detetive IA", curto: "Checar", icone: "🕵️", etapa: "checador" },
-  { id: "missao", numero: 3, titulo: "Proteger: Missão Família", curto: "Proteger", icone: "🛡️", etapa: "missao_familia" },
-  { id: "guardiao", numero: 4, titulo: "Selo Guardião", curto: "Selo", icone: "🏅", etapa: null },
+  { id: "trilha", numero: 1, titulo: "Aprender: Trilha Guiada", curto: "Aprender", icone: "GraduationCap", etapa: "trilha" },
+  { id: "checar", numero: 2, titulo: "Checar Agora: Detetive IA", curto: "Checar", icone: "ScanSearch", etapa: "checador" },
+  { id: "missao", numero: 3, titulo: "Proteger: Missão Família", curto: "Proteger", icone: "Shield", etapa: "missao_familia" },
+  { id: "guardiao", numero: 4, titulo: "Selo Guardião", curto: "Selo", icone: "Award", etapa: null },
 ];
 
 export const PAGINAS_EXTRAS = [

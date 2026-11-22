@@ -54,7 +54,7 @@
   background: #e5e8f6; color: #33416a; font-weight: 800; font-size: 0.9rem;
 }
 .trilha-mapa__passo--atual .trilha-mapa__numero { background: var(--cor-primaria); color: #fff; }
-.trilha-mapa__icone { grid-area: icone; font-size: 1.5rem; justify-self: end; }
+.trilha-mapa__icone { grid-area: icone; justify-self: end; display: inline-flex; color: var(--cor-primaria); }
 .trilha-mapa__nome { grid-area: nome; font-weight: 800; font-size: 0.95rem; }
 .trilha-mapa__meta { grid-area: meta; font-size: 0.76rem; color: var(--cor-texto-suave); }
 
@@ -70,7 +70,7 @@
     min-height: 44px;
     gap: 4px;
   }
-  .trilha-mapa__icone { justify-self: center; font-size: 1.3rem; }
+  .trilha-mapa__icone { justify-self: center; }
   .trilha-mapa__nome, .trilha-mapa__meta {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
   }
@@ -101,7 +101,7 @@
 }
 @keyframes cartao-entra { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .cartao-ia { animation: none; } }
-.cartao-ia__icone { font-size: 2.4rem; line-height: 1; }
+.cartao-ia__icone { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: var(--cor-primaria-clara); color: var(--cor-primaria); }
 .cartao-ia__titulo { margin: 0; font-size: 1.3rem; }
 .cartao-ia__texto { margin: 0; font-size: 1.08rem; line-height: 1.5; max-width: 60ch; }
 .cartao-ia__exemplo { margin: 0; padding: 10px 14px; border-radius: 12px; background: #eef6ff; border: 1px solid #cfe2ff; max-width: 60ch; }
@@ -146,7 +146,7 @@
 .mito--verdade { background: var(--cor-ok-fundo); border-color: #a9dfc1; }
 .mito__frase { font-weight: 700; font-size: 1.02rem; }
 .mito__dica { font-size: 0.8rem; color: var(--cor-primaria); font-weight: 700; }
-.mito__selo { font-weight: 800; font-size: 1.05rem; }
+.mito__selo { font-weight: 800; font-size: 1.05rem; display: inline-flex; align-items: center; gap: 8px; }
 .mito__texto { font-size: 0.92rem; }
 
 .glossario-dica { margin: 0; color: var(--cor-texto-suave); font-size: 0.88rem; }
@@ -193,7 +193,7 @@
   transition: border-color 0.15s ease, transform 0.15s ease;
 }
 .mao-na-massa__opcao:hover { border-color: var(--cor-primaria); transform: translateY(-2px); }
-.mao-na-massa__opcao > span:first-child { font-size: 2rem; }
+.mao-na-massa__ico { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: var(--cor-primaria-clara); color: var(--cor-primaria); }
 .mao-na-massa__opcao span:last-child { color: var(--cor-texto-suave); font-size: 0.9rem; }
 
 .trilha__fim-texto { margin: 0; font-weight: 700; }
@@ -208,3 +208,7 @@
 }
 .trilha-professores summary { cursor: pointer; font-weight: 800; }
 .trilha-professores ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; color: var(--cor-texto-suave); }
+
+.mito__dica { display: inline-flex; align-items: center; gap: 6px; }
+.cartao-ia__exemplo .icone, .cartao-ia__lembrete .icone { margin-right: 4px; }
+.trilha-professores summary { display: flex; align-items: center; gap: 8px; }

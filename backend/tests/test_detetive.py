@@ -171,6 +171,16 @@ def test_extrair_json_e_mesclar():
     assert m["empresa_alegada"] == "Empresa X" and m["email_remetente"] == "rh@x.com" and m["links"] == ["a.com", "b.com"]
 
 
+def test_respostas_da_ia_sem_emoji():
+    from lab.detetive_gemini import sanear_resposta, sem_emoji
+
+    assert sem_emoji("⚠️ Atenção: golpe 🚨 com taxa 💸") == "Atenção: golpe com taxa"
+    base = {"veredito": "ATENCAO", "resumo": "r", "comparacao": [], "raio_x_ia": "x", "acoes_recomendadas": ["a"]}
+    r = sanear_resposta({"status": "veredito", "veredito": "ALTO_RISCO", "resumo": "🔴 Alto risco ✅",
+                         "acoes_recomendadas": ["🚫 Não pague"], "alerta_compartilhavel": "⚠️ Cuidado"}, fallback=base)
+    assert r["resumo"] == "Alto risco" and r["acoes_recomendadas"] == ["Não pague"] and r["alerta_compartilhavel"] == "Cuidado"
+
+
 def test_sinais_locais():
     rotulos = {s["rotulo"] for s in sinais_locais("Aprovada sem entrevista! Pague a taxa de R$ 60 no Pix e mande selfie com RG")}
     assert {"cobrança de taxa", "pedido de documentos", "aprovação sem seleção"} <= rotulos

@@ -2,15 +2,15 @@
   "versao": "2026-11-21.2",
   "titulo": "Como a IA funciona (sem enrolação)",
   "mapa": [
-    { "id": "como_funciona", "numero": 1, "nome": "Como a IA funciona", "tempo": "2 min", "icone": "🤖", "formato": "4 cartões rápidos + antes e depois" },
-    { "id": "mito_verdade", "numero": 2, "nome": "Mito ou Verdade?", "tempo": "1 min", "icone": "🃏", "formato": "3 cartas para virar" },
-    { "id": "simulador", "numero": 3, "nome": "Simulador: você cairia?", "tempo": "2 min", "icone": "📱", "formato": "Chat de WhatsApp, e-mail e áudio" },
-    { "id": "teste_real", "numero": 4, "nome": "Mão na massa", "tempo": "2 min", "icone": "🕵️", "formato": "Detetive IA ou Laboratório" }
+    { "id": "como_funciona", "numero": 1, "nome": "Como a IA funciona", "tempo": "2 min", "icone": "Bot", "formato": "4 cartões rápidos + antes e depois" },
+    { "id": "mito_verdade", "numero": 2, "nome": "Mito ou Verdade?", "tempo": "1 min", "icone": "Layers", "formato": "3 cartas para virar" },
+    { "id": "simulador", "numero": 3, "nome": "Simulador: você cairia?", "tempo": "2 min", "icone": "Smartphone", "formato": "Chat de WhatsApp, e-mail e áudio" },
+    { "id": "teste_real", "numero": 4, "nome": "Mão na massa", "tempo": "2 min", "icone": "ScanSearch", "formato": "Detetive IA ou Laboratório" }
   ],
   "passos": [
     {
       "id": "exemplos",
-      "icone": "📚",
+      "icone": "BookOpen",
       "titulo": "1. Ela aprende com exemplos",
       "texto": "A IA não nasce sabendo. Ela vê milhares de exemplos marcados por pessoas e aprende o padrão.",
       "exemplo": "É como o Instagram, que aprende do que você gosta vendo o que você curte.",
@@ -18,7 +18,7 @@
     },
     {
       "id": "treino",
-      "icone": "🎯",
+      "icone": "Target",
       "titulo": "2. Ela treina chutando",
       "texto": "No treino, a IA chuta, confere a resposta e se ajusta. Ela não entende o vídeo: acha padrões nos pontinhos da imagem.",
       "exemplo": "Vídeo borrado de tanto ser repassado no WhatsApp perde esses pontinhos.",
@@ -26,7 +26,7 @@
     },
     {
       "id": "acerta_e_erra",
-      "icone": "⚖️",
+      "icone": "Scale",
       "titulo": "3. Toda IA erra",
       "texto": "Às vezes ela vê manipulação onde não tem. Às vezes deixa passar um Deepfake.",
       "exemplo": "Um filtro de beleza pode confundir a IA, e um vídeo falso bem feito pode passar.",
@@ -34,7 +34,7 @@
     },
     {
       "id": "inconclusivo",
-      "icone": "🤔",
+      "icone": "CircleHelp",
       "titulo": "4. \"Não sei\" é honesto",
       "texto": "Quando falta informação, a resposta honesta é \"inconclusivo\". Inventar certeza seria pior.",
       "exemplo": "Áudio do \"seu primo\" pedindo Pix? Ligue no número antigo dele antes de tudo.",

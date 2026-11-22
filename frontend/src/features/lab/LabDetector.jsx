@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import Icone from "../../app/Icone";
 import {
   analisarAmostra,
   buscarSaude,
@@ -14,9 +15,9 @@ const AVISO_FIXO =
   "Laboratório didático. Nenhuma IA prova que um vídeo é real ou falso.";
 
 const ICONES_ESTADO = {
-  INDICIOS: "!",
-  SEM_INDICIOS_SUFICIENTES: "✓",
-  INCONCLUSIVO: "?",
+  INDICIOS: "TriangleAlert",
+  SEM_INDICIOS_SUFICIENTES: "CircleCheck",
+  INCONCLUSIVO: "CircleHelp",
 };
 
 const CORES_MALHA = {
@@ -26,10 +27,10 @@ const CORES_MALHA = {
 };
 
 const ICONES_TRANSF = {
-  original: "▶",
-  compressao_forte: "💬",
-  desfoque: "💧",
-  rosto_pequeno: "👤",
+  original: "Clapperboard",
+  compressao_forte: "MessageSquareText",
+  desfoque: "Droplet",
+  rosto_pequeno: "UserRound",
 };
 
 const ROTULOS_TRANSF = {
@@ -78,7 +79,7 @@ function BlocoPlanoB({ onTentarReconectar }) {
     <section className="lab-card" aria-label="Laboratório didático de IA indisponível">
       <div className="lab-header">
         <div className="lab-header-titulo">
-          <span className="lab-header-icone" aria-hidden="true">🧪</span>
+          <span className="lab-header-icone" aria-hidden="true"><Icone nome="FlaskConical" tamanho={26} /></span>
           <div>
             <h3>Laboratório Didático de IA</h3>
             <p className="lab-subtitulo">
@@ -119,7 +120,7 @@ function BlocoPlanoB({ onTentarReconectar }) {
       </div>
 
       <div className="lab-rodape">
-        <span>ℹ {AVISO_FIXO}</span>
+        <span><Icone nome="Info" tamanho={15} /> {AVISO_FIXO}</span>
       </div>
     </section>
   );
@@ -280,7 +281,7 @@ export default function LabDetector() {
               className={`lab-aba-principal${abaLab === "offline" ? " ativa" : ""}`}
               onClick={() => setAbaLab("offline")}
             >
-              <span aria-hidden="true">▶</span> Detector de Deepfake (Offline)
+              <Icone nome="ScanEye" tamanho={16} /> Detector de Deepfake (Offline)
             </button>
             <button
               type="button"
@@ -289,7 +290,7 @@ export default function LabDetector() {
               className={`lab-aba-principal${abaLab === "online" ? " ativa" : ""}`}
               onClick={() => setAbaLab("online")}
             >
-              <span aria-hidden="true">⚡</span> IA + Áudio + Contexto (Online)
+              <Icone nome="Zap" tamanho={16} /> IA + Áudio + Contexto (Online)
             </button>
           </div>
 
@@ -319,7 +320,7 @@ export default function LabDetector() {
                               onClick={() => setAmostraId(amostra.id)}
                               disabled={analisando}
                             >
-                              {ativa && <span className="lab-check-badge" aria-hidden="true">✓</span>}
+                              {ativa && <span className="lab-check-badge" aria-hidden="true"><Icone nome="Check" tamanho={13} traco={3} /></span>}
                               <video
                                 className="lab-amostra-thumb"
                                 src={`${urlMidiaAmostra(amostra.arquivo)}#t=0.5`}
@@ -357,7 +358,7 @@ export default function LabDetector() {
                               onClick={() => setTransformacao(item.id)}
                               disabled={analisando}
                             >
-                              <span aria-hidden="true">{ICONES_TRANSF[item.id] || "•"}</span>
+                              <Icone nome={ICONES_TRANSF[item.id] || "Circle"} tamanho={16} />
                               <span>{ROTULOS_TRANSF[item.id] || item.rotulo}</span>
                             </button>
                           );
@@ -373,7 +374,7 @@ export default function LabDetector() {
                       onClick={executarAnaliseOffline}
                       disabled={analisando || !amostraAtual || statusConexao !== "online"}
                     >
-                      {analisando ? "Analisando vídeo..." : "✨ Analisar 8 quadros com a IA"}
+                      {analisando ? "Analisando vídeo..." : <><Icone nome="Sparkles" tamanho={17} /> Analisar 8 quadros com a IA</>}
                     </button>
                   </>
                 )}
@@ -399,7 +400,7 @@ export default function LabDetector() {
               className={`lab-res-circulo${estaProcessando ? " lab-res-circulo--girando" : ""}`}
               aria-hidden="true"
             >
-              {estaProcessando ? "⟳" : resIA ? ICONES_ESTADO[resIA.estado] || "?" : resContexto ? "🔎" : "?"}
+              <Icone nome={estaProcessando ? "RotateCcw" : resIA ? ICONES_ESTADO[resIA.estado] || "CircleHelp" : resContexto ? "Search" : "CircleHelp"} tamanho={22} />
             </span>
             <h4>
               {estaProcessando
@@ -417,7 +418,7 @@ export default function LabDetector() {
                 <span className="lab-online-spinner" aria-hidden="true" />
                 <div>
                   <strong>
-                    {progressoOnline.icone} {progressoOnline.etapa}
+                    <Icone nome={progressoOnline.icone} tamanho={16} /> {progressoOnline.etapa}
                   </strong>
                   {progressoOnline.detalhe && (
                     <p className="lab-online-loading__detalhe">{progressoOnline.detalhe}</p>
@@ -451,7 +452,7 @@ export default function LabDetector() {
                         }
                       >
                         <span className="lab-etapa-marca" aria-hidden="true">
-                          {concluido ? "✓" : atual ? "●" : "○"}
+                          <Icone nome={concluido ? "Check" : atual ? "CircleDot" : "Circle"} tamanho={14} traco={concluido ? 3 : 2} />
                         </span>
                         <span>{textoPasso}</span>
                       </li>
@@ -506,8 +507,8 @@ export default function LabDetector() {
           {!estaProcessando && resIA ? (
             <>
               <div className="lab-res-banner">
-                <span aria-hidden="true" style={{ fontSize: "1.35rem" }}>
-                  {resIA.estado === "INDICIOS" ? "⚠️" : resIA.estado === "INCONCLUSIVO" ? "⚠️" : "✅"}
+                <span aria-hidden="true" className="lab-res-banner__ico">
+                  <Icone nome={resIA.estado === "SEM_INDICIOS_SUFICIENTES" ? "CircleCheck" : "TriangleAlert"} tamanho={24} />
                 </span>
                 <div>
                   <strong>{resIA.titulo}</strong>
@@ -524,7 +525,7 @@ export default function LabDetector() {
               </div>
 
               <div className="lab-res-fazer">
-                <h5>💡 O que fazer na vida real?</h5>
+                <h5><Icone nome="Lightbulb" tamanho={17} /> O que fazer na vida real?</h5>
                 <ul>
                   {(resIA.o_que_fazer || []).slice(0, 3).map((acao, idx) => (
                     <li key={idx}>{acao}</li>
@@ -533,7 +534,7 @@ export default function LabDetector() {
               </div>
 
               <details className="lab-detalhes">
-                <summary>📊 Detalhes técnicos</summary>
+                <summary><Icone nome="ChartColumn" tamanho={16} /> Detalhes técnicos</summary>
                 <div className="lab-detalhes-grid">
                   <div className="lab-detalhe-item">
                     <span>Modelo</span>
@@ -592,7 +593,7 @@ export default function LabDetector() {
 
               {resContexto.analise_gemini?.texto && (
                 <details className="lab-detalhes" open>
-                  <summary>🤖 Contexto e origem (Gemini + Busca Google)</summary>
+                  <summary><Icone nome="Bot" tamanho={16} /> Contexto e origem (Gemini + Busca Google)</summary>
                   <div style={{ padding: "0 14px 12px", fontSize: "0.85rem", display: "flex", flexDirection: "column", gap: 8 }}>
                     <p style={{ margin: 0, lineHeight: 1.5, color: "#1d2647", whiteSpace: "pre-line" }}>
                       {resContexto.analise_gemini.texto}
@@ -615,7 +616,7 @@ export default function LabDetector() {
                               textDecoration: "none",
                             }}
                           >
-                            🔗 {f.titulo} ↗
+                            <Icone nome="Link2" tamanho={14} /> {f.titulo} ↗
                           </a>
                         ))}
                       </div>
@@ -626,7 +627,7 @@ export default function LabDetector() {
 
               {resContexto.videos_youtube?.length > 0 && (
                 <details className="lab-detalhes" open>
-                  <summary>▶️ Vídeos encontrados no YouTube ({resContexto.videos_youtube.length})</summary>
+                  <summary><Icone nome="Play" tamanho={16} /> Vídeos encontrados no YouTube ({resContexto.videos_youtube.length})</summary>
                   <div style={{ padding: "0 14px 12px", fontSize: "0.84rem" }}>
                     <ul style={{ margin: 0, paddingLeft: 18 }}>
                       {resContexto.videos_youtube.map((v, idx) => (
@@ -646,7 +647,7 @@ export default function LabDetector() {
                 resContexto.entidades_visuais?.length > 0) && (
                 <details className="lab-detalhes" open>
                   <summary>
-                    👁️ Busca Reversa Visual · Cloud Vision (
+                    <Icone nome="Eye" tamanho={16} /> Busca Reversa Visual · Cloud Vision (
                     {resContexto.busca_reversa_visual?.length || 0} páginas)
                   </summary>
                   <div style={{ padding: "0 14px 12px", fontSize: "0.84rem", display: "flex", flexDirection: "column", gap: 8 }}>
@@ -700,7 +701,7 @@ export default function LabDetector() {
 
               {resContexto.checagens_fatos?.length > 0 && (
                 <details className="lab-detalhes" open>
-                  <summary>✅ Checagens de fatos ({resContexto.checagens_fatos.length})</summary>
+                  <summary><Icone nome="ListChecks" tamanho={16} /> Checagens de fatos ({resContexto.checagens_fatos.length})</summary>
                   <div style={{ padding: "0 14px 12px", fontSize: "0.84rem" }}>
                     <ul style={{ margin: 0, paddingLeft: 18 }}>
                       {resContexto.checagens_fatos.map((c, idx) => (
@@ -716,7 +717,7 @@ export default function LabDetector() {
 
               {resContexto.noticias_relacionadas?.length > 0 && (
                 <details className="lab-detalhes" open={!resContexto.checagens_fatos?.length}>
-                  <summary>📰 Notícias encontradas ({resContexto.noticias_relacionadas.length})</summary>
+                  <summary><Icone nome="Newspaper" tamanho={16} /> Notícias encontradas ({resContexto.noticias_relacionadas.length})</summary>
                   <div style={{ padding: "0 14px 12px", fontSize: "0.84rem" }}>
                     <ul style={{ margin: 0, paddingLeft: 18 }}>
                       {resContexto.noticias_relacionadas.map((n, idx) => (
@@ -731,7 +732,7 @@ export default function LabDetector() {
 
               {resContexto.transcricao_audio && (
                 <details className="lab-detalhes">
-                  <summary>🎙️ Transcrição extraída</summary>
+                  <summary><Icone nome="Mic" tamanho={16} /> Transcrição extraída</summary>
                   <div style={{ padding: "0 14px 12px", fontSize: "0.84rem" }}>
                     &ldquo;{resContexto.transcricao_audio}&rdquo;
                   </div>
@@ -753,7 +754,7 @@ export default function LabDetector() {
       </div>
 
       <div className="lab-rodape">
-        <span>ℹ {resIA?.aviso || AVISO_FIXO}</span>
+        <span><Icone nome="Info" tamanho={15} /> {resIA?.aviso || AVISO_FIXO}</span>
         {amostraAtual && abaLab === "offline" && (
           <span>Amostra autorizada ({amostraAtual.consentimento})</span>
         )}

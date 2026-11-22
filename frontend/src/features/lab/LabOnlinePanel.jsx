@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import Icone from "../../app/Icone";
 import {
   analisarAudioIAOnline,
   analisarVideoIAOnline,
@@ -9,7 +10,7 @@ import {
 const FLUXOS_ETAPAS = {
   video: {
     titulo: "Analisando vídeo / foto com IA",
-    icone: "🎬",
+    icone: "Clapperboard",
     passos: [
       "Lendo arquivo e extraindo quadros",
       "Verificando nitidez e iluminação (gate)",
@@ -19,7 +20,7 @@ const FLUXOS_ETAPAS = {
   },
   audio: {
     titulo: "Analisando voz sintética",
-    icone: "🎙️",
+    icone: "Mic",
     passos: [
       "Convertendo faixa de áudio para 16 kHz no navegador",
       "Removendo silêncios (VAD) e normalizando trechos de fala",
@@ -29,7 +30,7 @@ const FLUXOS_ETAPAS = {
   },
   contexto: {
     titulo: "Verificando contexto na internet",
-    icone: "🔎",
+    icone: "Search",
     passos: [
       "Preparando descrição e mídia enviada",
       "Consultando Google Fact Check, Notícias e Wikipédia",
@@ -163,7 +164,7 @@ export default function LabOnlinePanel({ onResultadoOnline, onProgressoOnline })
           className={`lab-subpilula${submodo === "video" ? " ativa" : ""}`}
           onClick={() => trocarSubmodo("video")}
         >
-          🎬 Vídeo / Foto IA
+          <Icone nome="Clapperboard" tamanho={17} /> Vídeo / Foto IA
         </button>
         <button
           type="button"
@@ -172,7 +173,7 @@ export default function LabOnlinePanel({ onResultadoOnline, onProgressoOnline })
           className={`lab-subpilula${submodo === "audio" ? " ativa" : ""}`}
           onClick={() => trocarSubmodo("audio")}
         >
-          🎙️ Voz Sintética
+          <Icone nome="Mic" tamanho={17} /> Voz Sintética
         </button>
         <button
           type="button"
@@ -181,7 +182,7 @@ export default function LabOnlinePanel({ onResultadoOnline, onProgressoOnline })
           className={`lab-subpilula${submodo === "contexto" ? " ativa" : ""}`}
           onClick={() => trocarSubmodo("contexto")}
         >
-          🔎 Contexto na Internet
+          <Icone nome="Search" tamanho={17} /> Contexto na Internet
         </button>
       </div>
 
@@ -303,7 +304,7 @@ export default function LabOnlinePanel({ onResultadoOnline, onProgressoOnline })
         onClick={executar}
         disabled={carregando}
       >
-        {carregando ? "Processando..." : "✨ Analisar agora"}
+        {carregando ? "Processando..." : <><Icone nome="Sparkles" tamanho={17} /> Analisar agora</>}
       </button>
     </div>
   );

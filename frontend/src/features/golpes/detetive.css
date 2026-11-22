@@ -31,7 +31,7 @@
   background: var(--cor-primaria-clara);
   box-shadow: 0 6px 18px rgba(70, 50, 214, 0.12);
 }
-.checar__aba-icone { font-size: 1.6rem; }
+.checar__aba-icone { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--cor-primaria-clara); color: var(--cor-primaria); flex-shrink: 0; }
 
 .checar__lab { margin: 0; text-align: center; color: var(--cor-texto-suave); font-size: 0.9rem; }
 
@@ -129,7 +129,7 @@
 }
 .detetive__banner p { margin: 2px 0 0; font-size: 0.88rem; }
 .detetive__banner strong { font-size: 1.02rem; }
-.detetive__banner-icone { font-size: 1.6rem; }
+.detetive__banner-icone { display: inline-flex; flex-shrink: 0; }
 .detetive__banner--alto { background: var(--cor-alerta-fundo); border-color: #f2b8b8; color: #7d1616; }
 .detetive__banner--atencao { background: var(--cor-atencao-fundo); border-color: #f1d48a; color: var(--cor-atencao-texto); }
 .detetive__banner--ok { background: var(--cor-ok-fundo); border-color: #a9dfc1; color: #0f5d35; }
@@ -137,7 +137,8 @@
 .detetive__banner--pergunta { background: #eef3ff; border-color: #c9d6fb; color: #1c2f6b; }
 
 .detetive__bloco { display: grid; gap: 6px; }
-.detetive__bloco h4 { margin: 0; font-size: 0.9rem; color: #1d2d4a; }
+.detetive__bloco h4 { margin: 0; font-size: 0.9rem; color: #1d2d4a; display: flex; align-items: center; gap: 6px; }
+.detetive__bloco h4 .icone { color: var(--cor-primaria); }
 .detetive__bloco ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
 .detetive__bloco--pergunta { background: #f7f9ff; border: 1px dashed #b9c7f3; border-radius: 12px; padding: 10px 12px; }
 .detetive__bloco--pergunta ul { padding-left: 0; list-style: none; }
@@ -232,3 +233,12 @@
   .detetive__linha-envio textarea { flex-basis: calc(100% - 54px); }
   .detetive__linha-envio .botao { width: 100%; }
 }
+
+.detetive__investigacao > summary { gap: 8px; }
+.detetive__status { display: inline-flex; align-items: center; gap: 4px; }
+.detetive__titulo .icone { color: var(--cor-primaria); }
+.detetive__privacidade .icone, .detetive__ocultados .icone { margin-right: 4px; }
+.detetive__anexar { display: inline-grid; place-items: center; color: var(--cor-primaria); }
+
+/* Coluna Item: não quebrar palavra no meio */
+.detetive__tabela th[scope="row"] { overflow-wrap: break-word; word-break: normal; width: 1%; }

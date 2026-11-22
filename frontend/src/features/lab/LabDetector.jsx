@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from "react";
-import Icone from "../../app/Icone";
 import {
   analisarAmostra,
   buscarSaude,
@@ -8,6 +7,30 @@ import {
 } from "./labApi";
 import { extrairQuadrosDaAmostra, renderizarQuadroComMalha } from "./extrairQuadros";
 import { TRANSFORMACOES } from "./transformacoes";
+import {
+  IconeAlerta,
+  IconeChat,
+  IconeCheck,
+  IconeFrasco,
+  IconeGlobo,
+  IconeGota,
+  IconeGrafico,
+  IconeInfo,
+  IconeJornal,
+  IconeLampada,
+  IconeLink,
+  IconeLupa,
+  IconeMicrofone,
+  IconeOlho,
+  IconePin,
+  IconePlay,
+  IconeRaio,
+  IconeRelogio,
+  IconeRobo,
+  IconeSparkles,
+  IconeUsuario,
+  IconeVideo,
+} from "../../app/Icones";
 import LabOnlinePanel from "./LabOnlinePanel";
 import "./LabDetector.css";
 
@@ -15,9 +38,9 @@ const AVISO_FIXO =
   "Laboratório didático. Nenhuma IA prova que um vídeo é real ou falso.";
 
 const ICONES_ESTADO = {
-  INDICIOS: "TriangleAlert",
-  SEM_INDICIOS_SUFICIENTES: "CircleCheck",
-  INCONCLUSIVO: "CircleHelp",
+  INDICIOS: "!",
+  SEM_INDICIOS_SUFICIENTES: "✓",
+  INCONCLUSIVO: "?",
 };
 
 const CORES_MALHA = {
@@ -27,10 +50,10 @@ const CORES_MALHA = {
 };
 
 const ICONES_TRANSF = {
-  original: "Clapperboard",
-  compressao_forte: "MessageSquareText",
-  desfoque: "Droplet",
-  rosto_pequeno: "UserRound",
+  original: <IconePlay size={14} />,
+  compressao_forte: <IconeChat size={14} />,
+  desfoque: <IconeGota size={14} />,
+  rosto_pequeno: <IconeUsuario size={14} />,
 };
 
 const ROTULOS_TRANSF = {
@@ -79,7 +102,9 @@ function BlocoPlanoB({ onTentarReconectar }) {
     <section className="lab-card" aria-label="Laboratório didático de IA indisponível">
       <div className="lab-header">
         <div className="lab-header-titulo">
-          <span className="lab-header-icone" aria-hidden="true"><Icone nome="FlaskConical" tamanho={26} /></span>
+          <span className="lab-header-icone" aria-hidden="true">
+            <IconeFrasco size={22} />
+          </span>
           <div>
             <h3>Laboratório Didático de IA</h3>
             <p className="lab-subtitulo">
@@ -120,7 +145,7 @@ function BlocoPlanoB({ onTentarReconectar }) {
       </div>
 
       <div className="lab-rodape">
-        <span><Icone nome="Info" tamanho={15} /> {AVISO_FIXO}</span>
+        <span>ℹ {AVISO_FIXO}</span>
       </div>
     </section>
   );
@@ -281,7 +306,7 @@ export default function LabDetector() {
               className={`lab-aba-principal${abaLab === "offline" ? " ativa" : ""}`}
               onClick={() => setAbaLab("offline")}
             >
-              <Icone nome="ScanEye" tamanho={16} /> Detector de Deepfake (Offline)
+              <span aria-hidden="true">▶</span> Detector de Deepfake (Offline)
             </button>
             <button
               type="button"
@@ -290,7 +315,7 @@ export default function LabDetector() {
               className={`lab-aba-principal${abaLab === "online" ? " ativa" : ""}`}
               onClick={() => setAbaLab("online")}
             >
-              <Icone nome="Zap" tamanho={16} /> IA + Áudio + Contexto (Online)
+              <IconeRaio size={15} /> IA + Áudio + Contexto (Online)
             </button>
           </div>
 
@@ -320,7 +345,7 @@ export default function LabDetector() {
                               onClick={() => setAmostraId(amostra.id)}
                               disabled={analisando}
                             >
-                              {ativa && <span className="lab-check-badge" aria-hidden="true"><Icone nome="Check" tamanho={13} traco={3} /></span>}
+                              {ativa && <span className="lab-check-badge" aria-hidden="true">✓</span>}
                               <video
                                 className="lab-amostra-thumb"
                                 src={`${urlMidiaAmostra(amostra.arquivo)}#t=0.5`}
@@ -358,7 +383,7 @@ export default function LabDetector() {
                               onClick={() => setTransformacao(item.id)}
                               disabled={analisando}
                             >
-                              <Icone nome={ICONES_TRANSF[item.id] || "Circle"} tamanho={16} />
+                              <span aria-hidden="true">{ICONES_TRANSF[item.id] || "•"}</span>
                               <span>{ROTULOS_TRANSF[item.id] || item.rotulo}</span>
                             </button>
                           );
@@ -374,7 +399,7 @@ export default function LabDetector() {
                       onClick={executarAnaliseOffline}
                       disabled={analisando || !amostraAtual || statusConexao !== "online"}
                     >
-                      {analisando ? "Analisando vídeo..." : <><Icone nome="Sparkles" tamanho={17} /> Analisar 8 quadros com a IA</>}
+                      {analisando ? "Analisando vídeo..." : <><IconeSparkles size={16} /> Analisar 8 quadros com a IA</>}
                     </button>
                   </>
                 )}
@@ -400,7 +425,7 @@ export default function LabDetector() {
               className={`lab-res-circulo${estaProcessando ? " lab-res-circulo--girando" : ""}`}
               aria-hidden="true"
             >
-              <Icone nome={estaProcessando ? "RotateCcw" : resIA ? ICONES_ESTADO[resIA.estado] || "CircleHelp" : resContexto ? "Search" : "CircleHelp"} tamanho={22} />
+              {estaProcessando ? "⟳" : resIA ? ICONES_ESTADO[resIA.estado] || "?" : resContexto ? <IconeLupa size={18} /> : "?"}
             </span>
             <h4>
               {estaProcessando
@@ -418,7 +443,14 @@ export default function LabDetector() {
                 <span className="lab-online-spinner" aria-hidden="true" />
                 <div>
                   <strong>
-                    <Icone nome={progressoOnline.icone} tamanho={16} /> {progressoOnline.etapa}
+                    {progressoOnline.icone === "video" ? (
+                      <IconeVideo size={16} />
+                    ) : progressoOnline.icone === "audio" ? (
+                      <IconeMicrofone size={16} />
+                    ) : (
+                      <IconeGlobo size={16} />
+                    )}{" "}
+                    {progressoOnline.etapa}
                   </strong>
                   {progressoOnline.detalhe && (
                     <p className="lab-online-loading__detalhe">{progressoOnline.detalhe}</p>
@@ -452,7 +484,7 @@ export default function LabDetector() {
                         }
                       >
                         <span className="lab-etapa-marca" aria-hidden="true">
-                          <Icone nome={concluido ? "Check" : atual ? "CircleDot" : "Circle"} tamanho={14} traco={concluido ? 3 : 2} />
+                          {concluido ? "✓" : atual ? "●" : "○"}
                         </span>
                         <span>{textoPasso}</span>
                       </li>
@@ -507,8 +539,12 @@ export default function LabDetector() {
           {!estaProcessando && resIA ? (
             <>
               <div className="lab-res-banner">
-                <span aria-hidden="true" className="lab-res-banner__ico">
-                  <Icone nome={resIA.estado === "SEM_INDICIOS_SUFICIENTES" ? "CircleCheck" : "TriangleAlert"} tamanho={24} />
+                <span aria-hidden="true">
+                  {resIA.estado === "INDICIOS" || resIA.estado === "INCONCLUSIVO" ? (
+                    <IconeAlerta size={24} />
+                  ) : (
+                    <IconeCheck size={24} />
+                  )}
                 </span>
                 <div>
                   <strong>{resIA.titulo}</strong>
@@ -525,7 +561,7 @@ export default function LabDetector() {
               </div>
 
               <div className="lab-res-fazer">
-                <h5><Icone nome="Lightbulb" tamanho={17} /> O que fazer na vida real?</h5>
+                <h5><IconeLampada size={15} /> O que fazer na vida real?</h5>
                 <ul>
                   {(resIA.o_que_fazer || []).slice(0, 3).map((acao, idx) => (
                     <li key={idx}>{acao}</li>
@@ -534,7 +570,7 @@ export default function LabDetector() {
               </div>
 
               <details className="lab-detalhes">
-                <summary><Icone nome="ChartColumn" tamanho={16} /> Detalhes técnicos</summary>
+                <summary><IconeGrafico size={15} /> Detalhes técnicos</summary>
                 <div className="lab-detalhes-grid">
                   <div className="lab-detalhe-item">
                     <span>Modelo</span>
@@ -570,175 +606,293 @@ export default function LabDetector() {
               </details>
             </>
           ) : !estaProcessando && resContexto ? (
-            <>
-              <div className="lab-res-banner">
-                <div>
-                  <strong>Busca de contexto concluída</strong>
-                  <span>{resContexto.resumo}</span>
-                </div>
-              </div>
+            (() => {
+              const afs = resContexto.afirmacoes_fontes || [];
+              const temContestado = afs.some((a) => a.status === "CONTESTADO");
+              const temForaCtx = afs.some((a) => a.status === "FORA_DE_CONTEXTO");
+              const temConfirmado = afs.some((a) => a.status === "CONFIRMADO");
+              const temaCtx = temContestado
+                ? { bg: "#fdecec", borda: "#f5b5b5", cor: "#8f1919", selo: "Atenção: há alegações contestadas", ico: <IconeAlerta size={20} /> }
+                : temForaCtx
+                  ? { bg: "#fff5e0", borda: "#f5d38e", cor: "#7a4900", selo: "Atenção: indícios de fora de contexto", ico: <IconeRelogio size={20} /> }
+                  : temConfirmado
+                    ? { bg: "#e8f8ee", borda: "#9be0b8", cor: "#0f5b31", selo: "Fontes confiáveis encontradas", ico: <IconeCheck size={20} /> }
+                    : { bg: "#eef2ff", borda: "#c9d4fa", cor: "#29237d", selo: "Pesquisa de contexto concluída", ico: <IconeLupa size={20} /> };
+              const segs = resContexto.latencia_ms ? (resContexto.latencia_ms / 1000).toFixed(1) : null;
 
-              {resContexto.keyframes_preview?.length > 0 && (
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                  {resContexto.keyframes_preview.slice(0, 3).map((src, i) => (
-                    <img
-                      key={i}
-                      src={src}
-                      alt={`Cena ${i + 1}`}
-                      style={{ width: 92, borderRadius: 10, border: "1px solid #d5dcf0" }}
-                    />
-                  ))}
-                </div>
-              )}
+              return (
+                <>
+                  {/* Card principal de Veredito + Resumo do Gemini em destaque */}
+                  <div
+                    style={{
+                      borderRadius: 16,
+                      padding: "14px 16px",
+                      background: temaCtx.bg,
+                      border: `1.5px solid ${temaCtx.borda}`,
+                      color: temaCtx.cor,
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 10,
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
+                      <div style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                        {temaCtx.ico}
+                        <strong style={{ fontSize: "1rem" }}>{temaCtx.selo}</strong>
+                      </div>
+                      {segs && (
+                        <span style={{ fontSize: "0.75rem", fontWeight: 700, opacity: 0.8 }}>
+                          {segs}s
+                        </span>
+                      )}
+                    </div>
 
-              {resContexto.analise_gemini?.texto && (
-                <details className="lab-detalhes" open>
-                  <summary><Icone nome="Bot" tamanho={16} /> Contexto e origem (Gemini + Busca Google)</summary>
-                  <div style={{ padding: "0 14px 12px", fontSize: "0.85rem", display: "flex", flexDirection: "column", gap: 8 }}>
-                    <p style={{ margin: 0, lineHeight: 1.5, color: "#1d2647", whiteSpace: "pre-line" }}>
-                      {resContexto.analise_gemini.texto}
-                    </p>
-                    {resContexto.analise_gemini.fontes?.length > 0 && (
+                    {resContexto.analise_gemini?.texto ? (
+                      <p style={{ margin: 0, fontSize: "0.9rem", lineHeight: 1.52, color: "#192246", whiteSpace: "pre-line" }}>
+                        {resContexto.analise_gemini.texto}
+                      </p>
+                    ) : (
+                      <p style={{ margin: 0, fontSize: "0.88rem", lineHeight: 1.48, color: "#192246" }}>
+                        {resContexto.resumo}
+                      </p>
+                    )}
+
+                    {resContexto.analise_gemini?.fontes?.length > 0 && (
                       <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                        {resContexto.analise_gemini.fontes.map((f, idx) => (
+                        {resContexto.analise_gemini.fontes.slice(0, 6).map((f, idx) => (
                           <a
                             key={idx}
                             href={f.url}
                             target="_blank"
                             rel="noreferrer"
                             style={{
-                              padding: "3px 10px",
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: 4,
+                              padding: "4px 10px",
                               borderRadius: 999,
-                              background: "#eef2ff",
+                              background: "#ffffff",
+                              border: "1px solid rgba(25, 34, 70, 0.14)",
                               color: "#3b28cc",
                               fontSize: "0.76rem",
                               fontWeight: 700,
                               textDecoration: "none",
                             }}
                           >
-                            <Icone nome="Link2" tamanho={14} /> {f.titulo} ↗
+                            <IconeLink size={12} /> {f.titulo} ↗
                           </a>
                         ))}
                       </div>
                     )}
                   </div>
-                </details>
-              )}
 
-              {resContexto.videos_youtube?.length > 0 && (
-                <details className="lab-detalhes" open>
-                  <summary><Icone nome="Play" tamanho={16} /> Vídeos encontrados no YouTube ({resContexto.videos_youtube.length})</summary>
-                  <div style={{ padding: "0 14px 12px", fontSize: "0.84rem" }}>
-                    <ul style={{ margin: 0, paddingLeft: 18 }}>
-                      {resContexto.videos_youtube.map((v, idx) => (
-                        <li key={idx}>
-                          <a href={v.url} target="_blank" rel="noreferrer">
-                            {v.titulo} ↗
-                          </a>{" "}
-                          — {v.canal} {v.data ? `(${v.data})` : ""}
-                        </li>
+                  {resContexto.keyframes_preview?.length > 0 && (
+                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                      {resContexto.keyframes_preview.slice(0, 3).map((src, i) => (
+                        <img
+                          key={i}
+                          src={src}
+                          alt={`Cena ${i + 1}`}
+                          style={{ width: 84, height: 84, objectFit: "cover", borderRadius: 12, border: "1px solid #d5dcf0" }}
+                        />
                       ))}
-                    </ul>
-                  </div>
-                </details>
-              )}
+                    </div>
+                  )}
 
-              {(resContexto.busca_reversa_visual?.length > 0 ||
-                resContexto.entidades_visuais?.length > 0) && (
-                <details className="lab-detalhes" open>
-                  <summary>
-                    <Icone nome="Eye" tamanho={16} /> Busca Reversa Visual · Cloud Vision (
-                    {resContexto.busca_reversa_visual?.length || 0} páginas)
-                  </summary>
-                  <div style={{ padding: "0 14px 12px", fontSize: "0.84rem", display: "flex", flexDirection: "column", gap: 8 }}>
-                    {resContexto.entidades_visuais?.length > 0 && (
-                      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
-                        <strong style={{ fontSize: "0.8rem", color: "#3d4866" }}>
-                          Identificado na cena:
-                        </strong>
-                        {resContexto.entidades_visuais.map((ent, idx) => (
-                          <span
-                            key={idx}
-                            style={{
-                              padding: "2px 9px",
-                              borderRadius: 999,
-                              background: "#eeecff",
-                              color: "#4632d6",
-                              fontSize: "0.76rem",
-                              fontWeight: 700,
-                            }}
-                          >
-                            {ent}
-                          </span>
-                        ))}
+                  {afs.length > 0 && (
+                    <details className="lab-detalhes" open>
+                      <summary>
+                        <IconePin size={15} /> Checagem afirmação por afirmação ({afs.length})
+                      </summary>
+                      <div style={{ padding: "0 14px 12px", fontSize: "0.85rem", display: "flex", flexDirection: "column", gap: 10 }}>
+                        {afs.map((af, idx) => {
+                          const badgeMap = {
+                            CONFIRMADO: { icone: <IconeCheck size={13} />, rotulo: "Confirmado em fontes", bg: "#e8f8ee", cor: "#136f3a", borda: "#22c55e" },
+                            CONTESTADO: { icone: <IconeAlerta size={13} />, rotulo: "Contestado / impreciso", bg: "#fdecec", cor: "#a61c1c", borda: "#ef4444" },
+                            FORA_DE_CONTEXTO: { icone: <IconeRelogio size={13} />, rotulo: "Fora de contexto", bg: "#fff5e0", cor: "#8a5300", borda: "#f59e0b" },
+                            SEM_FONTE: { icone: <IconeInfo size={13} />, rotulo: "Sem fonte direta", bg: "#eef2f8", cor: "#3d4866", borda: "#94a3b8" },
+                          };
+                          const badge = badgeMap[af.status] || badgeMap.SEM_FONTE;
+                          return (
+                            <div
+                              key={idx}
+                              style={{
+                                padding: "11px 13px",
+                                borderRadius: 12,
+                                background: "#ffffff",
+                                border: "1px solid #dfe5f5",
+                                borderLeft: `4px solid ${badge.borda}`,
+                                display: "flex",
+                                flexDirection: "column",
+                                gap: 6,
+                              }}
+                            >
+                              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 6, alignItems: "center" }}>
+                                <strong style={{ color: "#192246", fontSize: "0.88rem" }}>
+                                  &ldquo;{af.fala}&rdquo;
+                                </strong>
+                                <span
+                                  style={{
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    gap: 4,
+                                    padding: "3px 10px",
+                                    borderRadius: 999,
+                                    background: badge.bg,
+                                    color: badge.cor,
+                                    fontSize: "0.74rem",
+                                    fontWeight: 700,
+                                  }}
+                                >
+                                  {badge.icone} {badge.rotulo}
+                                </span>
+                              </div>
+                              {af.explicacao && (
+                                <p style={{ margin: 0, lineHeight: 1.48, color: "#2d3756" }}>
+                                  {af.explicacao}
+                                </p>
+                              )}
+                              {af.fontes?.length > 0 && (
+                                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                                  {af.fontes.map((f, fIdx) => (
+                                    <a
+                                      key={fIdx}
+                                      href={f.url}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      style={{
+                                        display: "inline-flex",
+                                        alignItems: "center",
+                                        gap: 4,
+                                        padding: "3px 10px",
+                                        borderRadius: 999,
+                                        background: "#eef2ff",
+                                        color: "#3b28cc",
+                                        fontSize: "0.76rem",
+                                        fontWeight: 700,
+                                        textDecoration: "none",
+                                      }}
+                                    >
+                                      <IconeLink size={12} /> {f.titulo} ↗
+                                    </a>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
                       </div>
-                    )}
-                    {resContexto.busca_reversa_visual?.length > 0 ? (
-                      <ul style={{ margin: 0, paddingLeft: 18 }}>
-                        {resContexto.busca_reversa_visual.map((p, idx) => (
-                          <li key={idx}>
-                            <a href={p.url} target="_blank" rel="noreferrer">
-                              {p.titulo || p.url} ↗
-                            </a>
-                            {p.tipo_correspondencia ? ` (${p.tipo_correspondencia})` : ""}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <span style={{ color: "#586580", fontSize: "0.8rem" }}>
-                        Nenhuma página pública idêntica encontrada para este quadro.
-                      </span>
-                    )}
-                  </div>
-                </details>
-              )}
+                    </details>
+                  )}
 
-              {resContexto.fontes_externas_erro?.length > 0 && (
-                <div className="lab-alerta-inline" role="status">
-                  {resContexto.fontes_externas_erro.join(" · ")}
-                </div>
-              )}
+                  {resContexto.videos_youtube?.length > 0 && (
+                    <details className="lab-detalhes" open>
+                      <summary><IconePlay size={14} /> Vídeos encontrados no YouTube ({resContexto.videos_youtube.length})</summary>
+                      <div style={{ padding: "0 14px 12px", fontSize: "0.84rem" }}>
+                        <ul style={{ margin: 0, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 5 }}>
+                          {resContexto.videos_youtube.map((v, idx) => (
+                            <li key={idx}>
+                              <a href={v.url} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>
+                                {v.titulo} ↗
+                              </a>{" "}
+                              — {v.canal} {v.data ? `(${v.data})` : ""}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </details>
+                  )}
 
-              {resContexto.checagens_fatos?.length > 0 && (
-                <details className="lab-detalhes" open>
-                  <summary><Icone nome="ListChecks" tamanho={16} /> Checagens de fatos ({resContexto.checagens_fatos.length})</summary>
-                  <div style={{ padding: "0 14px 12px", fontSize: "0.84rem" }}>
-                    <ul style={{ margin: 0, paddingLeft: 18 }}>
-                      {resContexto.checagens_fatos.map((c, idx) => (
-                        <li key={idx}>
-                          <strong>[{c.avaliacao}]</strong> {c.titulo} — {c.publicador} ({c.data}){" "}
-                          {c.url && <a href={c.url} target="_blank" rel="noreferrer">Abrir ↗</a>}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </details>
-              )}
+                  {resContexto.checagens_fatos?.length > 0 && (
+                    <details className="lab-detalhes" open>
+                      <summary><IconeCheck size={15} /> Checagens de fatos ({resContexto.checagens_fatos.length})</summary>
+                      <div style={{ padding: "0 14px 12px", fontSize: "0.84rem" }}>
+                        <ul style={{ margin: 0, paddingLeft: 18 }}>
+                          {resContexto.checagens_fatos.map((c, idx) => (
+                            <li key={idx}>
+                              <strong>[{c.avaliacao}]</strong> {c.titulo} — {c.publicador} ({c.data}){" "}
+                              {c.url && <a href={c.url} target="_blank" rel="noreferrer">Abrir ↗</a>}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </details>
+                  )}
 
-              {resContexto.noticias_relacionadas?.length > 0 && (
-                <details className="lab-detalhes" open={!resContexto.checagens_fatos?.length}>
-                  <summary><Icone nome="Newspaper" tamanho={16} /> Notícias encontradas ({resContexto.noticias_relacionadas.length})</summary>
-                  <div style={{ padding: "0 14px 12px", fontSize: "0.84rem" }}>
-                    <ul style={{ margin: 0, paddingLeft: 18 }}>
-                      {resContexto.noticias_relacionadas.map((n, idx) => (
-                        <li key={idx}>
-                          <a href={n.url} target="_blank" rel="noreferrer">{n.titulo}</a> — {n.fonte} ({n.data})
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </details>
-              )}
+                  {resContexto.noticias_relacionadas?.length > 0 && (
+                    <details className="lab-detalhes" open={!afs.length && !resContexto.checagens_fatos?.length}>
+                      <summary><IconeJornal size={15} /> Notícias relacionadas ({resContexto.noticias_relacionadas.length})</summary>
+                      <div style={{ padding: "0 14px 12px", fontSize: "0.84rem" }}>
+                        <ul style={{ margin: 0, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 5 }}>
+                          {resContexto.noticias_relacionadas.map((n, idx) => (
+                            <li key={idx}>
+                              <a href={n.url} target="_blank" rel="noreferrer">{n.titulo}</a> — {n.fonte} ({n.data})
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </details>
+                  )}
 
-              {resContexto.transcricao_audio && (
-                <details className="lab-detalhes">
-                  <summary><Icone nome="Mic" tamanho={16} /> Transcrição extraída</summary>
-                  <div style={{ padding: "0 14px 12px", fontSize: "0.84rem" }}>
-                    &ldquo;{resContexto.transcricao_audio}&rdquo;
-                  </div>
-                </details>
-              )}
-            </>
+                  {resContexto.busca_reversa_visual?.length > 0 && (
+                    <details className="lab-detalhes">
+                      <summary>
+                        <IconeOlho size={15} /> Busca Reversa Visual · Cloud Vision ({resContexto.busca_reversa_visual.length} páginas)
+                      </summary>
+                      <div style={{ padding: "0 14px 12px", fontSize: "0.84rem", display: "flex", flexDirection: "column", gap: 8 }}>
+                        {resContexto.entidades_visuais?.length > 0 && (
+                          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
+                            <strong style={{ fontSize: "0.8rem", color: "#3d4866" }}>Identificado na cena:</strong>
+                            {resContexto.entidades_visuais.map((ent, idx) => (
+                              <span
+                                key={idx}
+                                style={{
+                                  padding: "2px 9px",
+                                  borderRadius: 999,
+                                  background: "#eeecff",
+                                  color: "#4632d6",
+                                  fontSize: "0.76rem",
+                                  fontWeight: 700,
+                                }}
+                              >
+                                {ent}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        <ul style={{ margin: 0, paddingLeft: 18 }}>
+                          {resContexto.busca_reversa_visual.map((p, idx) => (
+                            <li key={idx}>
+                              <a href={p.url} target="_blank" rel="noreferrer">
+                                {p.titulo || p.url} ↗
+                              </a>
+                              {(p.correspondencia || p.tipo_correspondencia)
+                                ? ` (${p.correspondencia || p.tipo_correspondencia})`
+                                : ""}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </details>
+                  )}
+
+                  {resContexto.fontes_externas_erro?.length > 0 && (
+                    <div className="lab-alerta-inline" role="status">
+                      {resContexto.fontes_externas_erro.join(" · ")}
+                    </div>
+                  )}
+
+                  {resContexto.transcricao_audio && (
+                    <details className="lab-detalhes">
+                      <summary><IconeMicrofone size={15} /> Transcrição do áudio</summary>
+                      <div style={{ padding: "0 14px 12px", fontSize: "0.84rem", lineHeight: 1.5 }}>
+                        &ldquo;{resContexto.transcricao_audio}&rdquo;
+                      </div>
+                    </details>
+                  )}
+                </>
+              );
+            })()
           ) : !estaProcessando ? (
             <div className="lab-res-vazio">
               <strong style={{ color: "#192246", fontSize: "1rem" }}>
@@ -754,7 +908,7 @@ export default function LabDetector() {
       </div>
 
       <div className="lab-rodape">
-        <span><Icone nome="Info" tamanho={15} /> {resIA?.aviso || AVISO_FIXO}</span>
+        <span>ℹ {resIA?.aviso || AVISO_FIXO}</span>
         {amostraAtual && abaLab === "offline" && (
           <span>Amostra autorizada ({amostraAtual.consentimento})</span>
         )}

@@ -10,7 +10,11 @@ from typing import Any
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
-from lab.contexto_online import DEFAULT_WHISPER_MODEL, verificar_contexto_online
+from lab.contexto_online import (
+    DEFAULT_WHISPER_MODEL,
+    _garantir_env_carregado,
+    verificar_contexto_online,
+)
 from lab.ia_online import (
     DEFAULT_HF_AUDIO_MODEL_PRECISO,
     DEFAULT_HF_AUDIO_MODEL_RAPIDO,
@@ -43,6 +47,7 @@ def _obter_detector_audio(perfil: str = "preciso") -> DetectorAudioIAOnline:
 @router.get("/status")
 def status_online() -> dict[str, Any]:
     """Informa quais recursos e modelos do modo experimental online estão configurados."""
+    _garantir_env_carregado()
     chave_google = bool(os.getenv("GOOGLE_FACTCHECK_API_KEY", "").strip())
     chave_vision = bool(os.getenv("GOOGLE_VISION_API_KEY", "").strip())
     chave_youtube = bool(os.getenv("YOUTUBE_API_KEY", "").strip()) or chave_google

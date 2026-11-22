@@ -3,15 +3,15 @@
 // #/trilha, #/missao, #/checar, #/guardiao (jornada) e #/seus-dados (privacidade).
 
 export const ROTAS = [
-  { id: "trilha", numero: 1, titulo: "Aprender: Trilha Guiada", curto: "Aprender", icone: "GraduationCap", etapa: "trilha" },
-  { id: "checar", numero: 2, titulo: "Checar Agora: Detetive IA", curto: "Checar", icone: "ScanSearch", etapa: "checador" },
-  { id: "missao", numero: 3, titulo: "Proteger: Missão Família", curto: "Proteger", icone: "Shield", etapa: "missao_familia" },
-  { id: "guardiao", numero: 4, titulo: "Selo Guardião", curto: "Selo", icone: "Award", etapa: null },
+  { id: "trilha", numero: 1, titulo: "Aprender: Trilha Guiada", curto: "Aprender", icone: "trilha", etapa: "trilha" },
+  { id: "missao", numero: 2, titulo: "Proteger: Missão Família", curto: "Proteger", icone: "missao", etapa: "missao_familia" },
 ];
 
 export const PAGINAS_EXTRAS = [
   { id: "inicio", numero: null, titulo: "Início", curto: "Início", etapa: null },
+  { id: "checar", numero: null, titulo: "Checar Agora: Detetive IA", curto: "Detetive IA", etapa: null },
   { id: "lab", numero: null, titulo: "Laboratório Didático de IA", curto: "Laboratório", etapa: null },
+  { id: "guardiao", numero: null, titulo: "Selo Guardião", curto: "Selo", etapa: null },
   { id: "seus-dados", numero: null, titulo: "Seus dados", curto: "Seus dados", etapa: null },
 ];
 
@@ -37,9 +37,9 @@ export function hrefDaRota(id) {
   return `#/${id}`;
 }
 
-/** Primeira etapa da jornada ainda não feita (para o "Continuar de onde parei"). */
+/** Primeira etapa da jornada ainda não feita (se concluir tudo, leva ao Selo Guardião). */
 export function proximaRotaPendente(etapasFeitas = []) {
-  return ROTAS.find((r) => r.etapa && !etapasFeitas.includes(r.etapa)) ?? ROTAS[ROTAS.length - 1];
+  return ROTAS.find((r) => r.etapa && !etapasFeitas.includes(r.etapa)) ?? infoDaRota("guardiao");
 }
 
 export function rotaVizinha(id, passo) {

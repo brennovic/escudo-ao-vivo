@@ -58,7 +58,20 @@ if ($Mode -eq "auto") {
 $FrontPort = if ($Mode -eq "preview") { 4173 } else { 5173 }
 $FrontUrl = "http://127.0.0.1:$FrontPort"
 
-# 4. Sobe o backend FastAPI somente em 127.0.0.1:8000
+# 4. Encerra eventual instância antiga nas portas 8000 / $FrontPort para evitar servidor zumbi sem .env novo
+foreach ($porta in @(8000, $FrontPort)) {
+    try {
+        $conns = Get-NetTCPConnection -LocalAddress 127.0.0.1 -LocalPort $porta -State Listen -ErrorAction SilentlyContinue
+        foreach ($c in $conns) {
+            if ($c.OwningProcess -gt 0) {
+                Stop-Process -Id $c.OwningProcess -Force -ErrorAction SilentlyContinue
+            }
+        }
+    } catch {}
+}
+Start-Sleep -Milliseconds 400
+
+# 5. Sobe o backend FastAPI somente em 127.0.0.1:8000
 Write-Host "[Veraz Jovem] Iniciando backend do laboratório em http://127.0.0.1:8000 ..." -ForegroundColor Green
 $backendProc = Start-Process -FilePath "python" `
     -ArgumentList "-m", "uvicorn", "main:app", "--host", "127.0.0.1", "--port", "8000" `

@@ -25,6 +25,7 @@
   counter-reset: none;
 }
 @media (max-width: 900px) { .trilha-mapa { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .trilha-mapa { grid-template-columns: 1fr; } }
 
 .trilha-mapa__passo {
   width: 100%;
@@ -54,28 +55,9 @@
   background: #e5e8f6; color: #33416a; font-weight: 800; font-size: 0.9rem;
 }
 .trilha-mapa__passo--atual .trilha-mapa__numero { background: var(--cor-primaria); color: #fff; }
-.trilha-mapa__icone { grid-area: icone; justify-self: end; display: inline-flex; color: var(--cor-primaria); }
+.trilha-mapa__icone { grid-area: icone; font-size: 1.5rem; justify-self: end; }
 .trilha-mapa__nome { grid-area: nome; font-weight: 800; font-size: 0.95rem; }
 .trilha-mapa__meta { grid-area: meta; font-size: 0.76rem; color: var(--cor-texto-suave); }
-
-/* Celular: 4 bolinhas em linha + "Passo N · Nome · tempo" logo abaixo. */
-.trilha-mapa__atual { display: none; }
-@media (max-width: 640px) {
-  .trilha-mapa { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-  .trilha-mapa__passo {
-    grid-template-columns: 1fr;
-    grid-template-areas: "num" "icone";
-    justify-items: center;
-    padding: 8px 4px;
-    min-height: 44px;
-    gap: 4px;
-  }
-  .trilha-mapa__icone { justify-self: center; }
-  .trilha-mapa__nome, .trilha-mapa__meta {
-    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
-  }
-  .trilha-mapa__atual { display: block; margin: -4px 0 0; font-weight: 800; color: var(--cor-primaria); font-size: 0.92rem; }
-}
 
 .passo-card {
   background: var(--cor-superficie);
@@ -101,7 +83,7 @@
 }
 @keyframes cartao-entra { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .cartao-ia { animation: none; } }
-.cartao-ia__icone { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: var(--cor-primaria-clara); color: var(--cor-primaria); }
+.cartao-ia__icone { font-size: 2.4rem; line-height: 1; }
 .cartao-ia__titulo { margin: 0; font-size: 1.3rem; }
 .cartao-ia__texto { margin: 0; font-size: 1.08rem; line-height: 1.5; max-width: 60ch; }
 .cartao-ia__exemplo { margin: 0; padding: 10px 14px; border-radius: 12px; background: #eef6ff; border: 1px solid #cfe2ff; max-width: 60ch; }
@@ -146,7 +128,7 @@
 .mito--verdade { background: var(--cor-ok-fundo); border-color: #a9dfc1; }
 .mito__frase { font-weight: 700; font-size: 1.02rem; }
 .mito__dica { font-size: 0.8rem; color: var(--cor-primaria); font-weight: 700; }
-.mito__selo { font-weight: 800; font-size: 1.05rem; display: inline-flex; align-items: center; gap: 8px; }
+.mito__selo { font-weight: 800; font-size: 1.05rem; }
 .mito__texto { font-size: 0.92rem; }
 
 .glossario-dica { margin: 0; color: var(--cor-texto-suave); font-size: 0.88rem; }
@@ -193,7 +175,7 @@
   transition: border-color 0.15s ease, transform 0.15s ease;
 }
 .mao-na-massa__opcao:hover { border-color: var(--cor-primaria); transform: translateY(-2px); }
-.mao-na-massa__ico { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: var(--cor-primaria-clara); color: var(--cor-primaria); }
+.mao-na-massa__opcao > span:first-child { font-size: 2rem; }
 .mao-na-massa__opcao span:last-child { color: var(--cor-texto-suave); font-size: 0.9rem; }
 
 .trilha__fim-texto { margin: 0; font-weight: 700; }
@@ -206,9 +188,207 @@
   padding: 12px 16px;
   font-size: 0.9rem;
 }
-.trilha-professores summary { cursor: pointer; font-weight: 800; }
+.trilha-professores summary {
+  cursor: pointer;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
 .trilha-professores ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; color: var(--cor-texto-suave); }
 
-.mito__dica { display: inline-flex; align-items: center; gap: 6px; }
-.cartao-ia__exemplo .icone, .cartao-ia__lembrete .icone { margin-right: 4px; }
-.trilha-professores summary { display: flex; align-items: center; gap: 8px; }
+/* ---------- Fluxo sequencial limpo (sem poluição de blocos) ---------- */
+.trilha--sequencial {
+  max-width: 860px;
+  margin: 0 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.trilha-seq-topo {
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: 20px;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.trilha-seq-topo__linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.trilha-topo__titulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #141c38;
+}
+
+.trilha-seq-contagem {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--cor-primaria);
+  background: #f0edff;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.trilha-seq-trilho {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: #e6eaf7;
+  overflow: hidden;
+}
+
+.trilha-seq-trilho > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #4b35d6, #22c55e);
+  transition: width 0.25s ease;
+}
+
+.trilha-seq-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.trilha-seq-pill {
+  appearance: none;
+  font: inherit;
+  border: 1px solid #dce2f2;
+  background: #f8faff;
+  color: #4f5d7d;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.trilha-seq-pill:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.trilha-seq-pill.ativa {
+  background: #4632d6;
+  border-color: #4632d6;
+  color: #ffffff;
+}
+
+.trilha-seq-pill.feita:not(.ativa) {
+  background: #e9faef;
+  border-color: #9de2b8;
+  color: #116638;
+}
+
+.trilha-seq-pill__num {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: rgba(20, 30, 70, 0.1);
+}
+
+.trilha-seq-pill.ativa .trilha-seq-pill__num {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.passo-card--focado {
+  padding: clamp(20px, 3vw, 28px);
+}
+
+.passo-card__topo-mini {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.passo-etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--cor-primaria);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.cartao-ia__badge-ico {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  background: #f0edff;
+  color: #4632d6;
+  display: inline-grid;
+  place-items: center;
+  margin-bottom: 6px;
+}
+
+.cartao-ia__exemplo,
+.cartao-ia__lembrete {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.cartao-ia__exemplo .icone-svg,
+.cartao-ia__lembrete .icone-svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.micro-verificacao__legenda {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-weight: 800;
+}
+
+.mito__selo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mao-na-massa__ico {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #eef2ff;
+  color: #4632d6;
+  display: inline-grid;
+  place-items: center;
+}
+
+.passo-card__acoes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+}

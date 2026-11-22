@@ -2,9 +2,9 @@
 import { useId, useMemo, useState } from "react";
 import { ETAPAS, seloLiberado } from "../../app/progresso";
 import { hrefDaRota } from "../../app/rotas";
-import Icone from "../../app/Icone";
 import { MUNICIPIOS } from "../../app/municipios";
 import { gerarSelo, seloEmTexto, ROTULO_SEM_ASSINATURA } from "./selo";
+import { IconeDownload, IconeEscudo, IconeMaleta, IconeProfessor, IconeTrofeu } from "../../app/Icones";
 import SalaMentoria from "./SalaMentoria";
 import Oportunidades from "./Oportunidades";
 import "./guardiao.css";
@@ -31,14 +31,14 @@ function ComoConseguir({ progresso }) {
     <section className="cartao" aria-labelledby="como-conseguir">
       <h2 id="como-conseguir">Como conseguir o selo Guardião</h2>
       <p style={{ color: "var(--cor-texto-suave)", fontSize: "0.94rem" }}>
-        Conclua as 3 etapas da jornada para desbloquear o seu selo, a sala de mentoria em grupo e as oportunidades gratuitas em IA.
+        Conclua as 2 etapas da trilha (Aprender e Proteger) para desbloquear o seu selo, a sala de mentoria em grupo e as oportunidades gratuitas em IA.
       </p>
       <ol className="lista-etapas">
         {ETAPAS.map((e) => {
           const feita = progresso.etapas.includes(e.id);
           return (
             <li key={e.id} className={feita ? "lista-etapas__feita" : undefined}>
-              {feita ? <Icone nome="CircleCheck" tamanho={18} /> : <Icone nome="Circle" tamanho={18} />}{" "}
+              <span aria-hidden="true">{feita ? "✓" : "○"}</span>{" "}
               {feita ? (
                 <>
                   {e.titulo} <span className="visualmente-oculto">(concluída)</span>
@@ -96,7 +96,7 @@ function CartaoSelo({ progresso, municipio, onMunicipio, onNovoPseudonimo }) {
                 {municipio} · {DATA_BR.format(new Date(selo.validFrom))}
               </p>
               <ul className="selo__conquistas">
-                {ETAPAS.map((e) => <li key={e.id}><Icone nome="Check" tamanho={16} traco={3} /> {e.titulo}</li>)}
+                {ETAPAS.map((e) => <li key={e.id}>✓ {e.titulo}</li>)}
               </ul>
             </div>
           </div>
@@ -107,7 +107,7 @@ function CartaoSelo({ progresso, municipio, onMunicipio, onNovoPseudonimo }) {
           </details>
           <div className="selo__acoes">
             <button type="button" className="botao botao--secundario botao--largo" onClick={baixar}>
-              <Icone nome="Download" tamanho={17} /> Baixar meu selo (.json)
+              <IconeDownload size={16} /> Baixar meu selo (.json)
             </button>
             <button type="button" className="botao botao--texto" onClick={onNovoPseudonimo}>
               Sortear outro pseudônimo
@@ -129,10 +129,10 @@ export default function GuardiaoScreen({ progresso, municipio, onMunicipio, onNo
       <div className="guardiao">
         <div className="guardiao-hero">
           <div className="guardiao-hero__esq">
-            <span className="guardiao__ico-grande" aria-hidden="true"><Icone nome="ShieldCheck" tamanho={40} /></span>
+            <IconeEscudo size={38} />
             <div>
               <h2>Falta pouco para o Guardião!</h2>
-              <p>Complete as 3 etapas para conquistar seu selo, entrar na mentoria em grupo e ver oportunidades em IA.</p>
+              <p>Complete as 2 etapas (Aprender e Proteger) para conquistar seu selo, entrar na mentoria em grupo e ver oportunidades em IA.</p>
             </div>
           </div>
           <MascoteGuardiao />
@@ -151,7 +151,7 @@ export default function GuardiaoScreen({ progresso, municipio, onMunicipio, onNo
       {/* Banner Hero full-width igual à Foto 3 */}
       <div className="guardiao-hero">
         <div className="guardiao-hero__esq">
-          <span className="guardiao__ico-grande" aria-hidden="true"><Icone nome="Trophy" tamanho={42} /></span>
+          <IconeTrofeu size={38} />
           <div>
             <h2>Você chegou ao Guardião!</h2>
             <p>Conquiste seu selo, acesse a mentoria segura em grupo e explore oportunidades gratuitas.</p>
@@ -169,7 +169,7 @@ export default function GuardiaoScreen({ progresso, municipio, onMunicipio, onNo
           className={`guardiao-aba${aba === "todos" || aba === "selo" ? " ativa" : ""}`}
           onClick={() => setAba(aba === "selo" ? "todos" : "selo")}
         >
-          <Icone nome="ShieldCheck" tamanho={17} /> Meu Selo
+          <IconeEscudo size={17} /> Meu Selo
         </button>
         <button
           type="button"
@@ -178,7 +178,7 @@ export default function GuardiaoScreen({ progresso, municipio, onMunicipio, onNo
           className={`guardiao-aba${aba === "sala" ? " ativa" : ""}`}
           onClick={() => setAba(aba === "sala" ? "todos" : "sala")}
         >
-          <Icone nome="Users" tamanho={17} /> Sala de Mentoria
+          <IconeProfessor size={17} /> Sala de Mentoria
         </button>
         <button
           type="button"
@@ -187,7 +187,7 @@ export default function GuardiaoScreen({ progresso, municipio, onMunicipio, onNo
           className={`guardiao-aba${aba === "oportunidades" ? " ativa" : ""}`}
           onClick={() => setAba(aba === "oportunidades" ? "todos" : "oportunidades")}
         >
-          <Icone nome="Briefcase" tamanho={17} /> Oportunidades
+          <IconeMaleta size={17} /> Oportunidades
         </button>
       </div>
 

@@ -235,6 +235,66 @@ def test_verificar_contexto_com_cloud_vision_e_factcheck_mockados(monkeypatch):
     assert len(res["noticias_relacionadas"]) == 1
 
 
+def test_verificar_contexto_traz_fonte_de_cada_afirmacao_falada(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "chave-gemini-teste")
+    monkeypatch.delenv("GOOGLE_FACTCHECK_API_KEY", raising=False)
+    monkeypatch.delenv("GOOGLE_VISION_API_KEY", raising=False)
+
+    gemini_payload = {
+        "candidates": [
+            {
+                "content": {
+                    "parts": [
+                        {
+                            "text": (
+                                '{"resumo": "O vídeo cita dados sobre o Piauí e uma notícia sobre ponte.",'
+                                ' "transcricao_ia": "O Piauí ensina IA nas escolas e a ponte caiu ontem.",'
+                                ' "afirmacoes": ['
+                                '   {"fala": "O Piauí ensina IA nas escolas", "status": "CONFIRMADO",'
+                                '    "explicacao": "Programa estadual de IA nas escolas públicas do Piauí.",'
+                                '    "fonte_titulo": "Governo do Piauí", "fonte_url": ""},'
+                                '   {"fala": "A ponte caiu ontem", "status": "CONTESTADO",'
+                                '    "explicacao": "Nenhuma queda recente foi registrada; trata-se de boato antigo.",'
+                                '    "fonte_titulo": "G1 Piauí", "fonte_url": ""}'
+                                " ]}"
+                            )
+                        }
+                    ]
+                },
+                "groundingMetadata": {
+                    "groundingChunks": [
+                        {"web": {"uri": "https://pi.gov.br/ia-escolas", "title": "Governo do Piauí — IA nas Escolas"}},
+                        {"web": {"uri": "https://g1.globo.com/pi/ponte-boato", "title": "G1 Piauí — Ponte não caiu"}},
+                    ]
+                },
+            }
+        ]
+    }
+
+    def _handler(request: httpx.Request) -> httpx.Response:
+        url = str(request.url)
+        if "generativelanguage.googleapis.com" in url:
+            return httpx.Response(200, json=gemini_payload)
+        if "news.google.com/rss" in url:
+            return httpx.Response(200, text="<rss version='2.0'><channel></channel></rss>")
+        return httpx.Response(404, json={})
+
+    transport = httpx.MockTransport(_handler)
+    with httpx.Client(transport=transport) as fake_client:
+        res = verificar_contexto_online(
+            descricao="O Piauí ensina IA nas escolas e a ponte caiu ontem",
+            transcrever_audio=False,
+            http_client=fake_client,
+        )
+
+    assert len(res["afirmacoes_fontes"]) == 2
+    assert res["afirmacoes_fontes"][0]["status"] == "CONFIRMADO"
+    assert any("pi.gov.br" in f["url"] for f in res["afirmacoes_fontes"][0]["fontes"])
+    assert res["afirmacoes_fontes"][1]["status"] == "CONTESTADO"
+    assert any("g1.globo.com" in f["url"] for f in res["afirmacoes_fontes"][1]["fontes"])
+    assert res["transcricao_audio"] == "O Piauí ensina IA nas escolas e a ponte caiu ontem."
+
+
 def test_verificar_contexto_sem_entrada_retorna_422():
     client = TestClient(app)
     resp = client.post("/api/v1/lab/online/verificar-contexto", data={"descricao": ""})

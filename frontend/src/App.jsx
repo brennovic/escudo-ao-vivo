@@ -11,9 +11,19 @@ import {
 } from "./app/preferencias";
 import Externo from "./app/Externo";
 import InicioScreen from "./app/InicioScreen";
-import { LogoMarca } from "./app/Logo";
-import Icone from "./app/Icone";
 import SeusDados from "./app/SeusDados";
+import {
+  IconeCasa,
+  IconeChapeu,
+  IconeEscudo,
+  IconeFrasco,
+  IconeLampada,
+  IconeLixeira,
+  IconeLupa,
+  IconeMedalha,
+  IconeRota,
+  IconeTrofeu,
+} from "./app/Icones";
 import TrilhaScreen from "./features/trilha/TrilhaScreen";
 import GuardiaoScreen from "./features/guardiao/GuardiaoScreen";
 
@@ -98,9 +108,17 @@ export default function App() {
     return true;
   };
 
+  const liberado = seloLiberado(progresso);
+
   let tela;
   if (rota === "inicio") {
-    tela = <InicioScreen pseudonimo={progresso.pseudonimo} etapasFeitas={progresso.etapas} />;
+    tela = (
+      <InicioScreen
+        pseudonimo={progresso.pseudonimo}
+        etapasFeitas={progresso.etapas}
+        seloDesbloqueado={liberado}
+      />
+    );
   } else if (rota === "lab") {
     tela = (
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -110,10 +128,10 @@ export default function App() {
           </a>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <a className="botao botao--secundario" href={hrefDaRota("checar")}>
-              <Icone nome="ScanSearch" /> Checar com o Detetive IA
+              <IconeLupa size={16} /> Checar com o Detetive IA
             </a>
             <a className="botao botao--roxo" href={hrefDaRota("trilha")}>
-              <Icone nome="GraduationCap" /> Aprender na Trilha
+              <IconeChapeu size={16} /> Aprender na Trilha
             </a>
           </div>
         </div>
@@ -125,7 +143,24 @@ export default function App() {
   } else if (rota === "missao") {
     tela = <Externo id="MissaoScreen" props={{ onConcluir: aoConcluir.missao_familia }} />;
   } else if (rota === "checar") {
-    tela = <Externo id="ChecadorScreen" props={{ onConcluir: aoConcluir.checador }} />;
+    tela = (
+      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <div className="lab-atalho-topo">
+          <a className="botao botao--secundario" href={hrefDaRota("inicio")}>
+            ← Voltar ao Início
+          </a>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <a className="botao botao--secundario" href={hrefDaRota("lab")}>
+              <IconeFrasco size={16} /> Laboratório de IA
+            </a>
+            <a className="botao botao--roxo" href={hrefDaRota("trilha")}>
+              <IconeChapeu size={16} /> Aprender na Trilha
+            </a>
+          </div>
+        </div>
+        <Externo id="ChecadorScreen" props={{}} />
+      </div>
+    );
   } else if (rota === "seus-dados") {
     tela = <SeusDados onApagar={apagar} />;
   } else {
@@ -151,31 +186,40 @@ export default function App() {
 
       {/* Faixa 1 — Marinho escuro */}
       <p className="faixa-prototipo" role="note">
-        <Icone nome="Info" tamanho={15} /> Protótipo do Ideathon
-        <span className="faixa-prototipo__extra"> — mentores e salas são fictícios</span>
+        <IconeLampada size={14} /> Protótipo do Ideathon — mentores e salas são fictícios
       </p>
 
       {/* Faixa 2 — Topbar branca full-width */}
       <header className="topbar">
         <div className="topbar__esquerda">
           <a className="marca" href={hrefDaRota("inicio")} title="Voltar para a tela inicial">
-            <LogoMarca tamanho={34} />
+            <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+              <defs>
+                <linearGradient id="vjGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#1e88ff" />
+                  <stop offset="100%" stopColor="#5237e6" />
+                </linearGradient>
+              </defs>
+              <path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Z" fill="url(#vjGrad)" />
+              <path d="m8.5 11.5 2.5 2.5 4.5-5" fill="none" stroke="#fff" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
             <span>Veraz <span className="marca__jovem">Jovem</span></span>
           </a>
 
           <span className="topbar__divisor" aria-hidden="true" />
 
           <span className="pseudonimo" title="Pseudônimo gerado pelo app. Não usamos seu nome.">
-            <span className="pseudonimo__avatar" aria-hidden="true"><Icone nome="UserRound" tamanho={17} /></span>
-            <span className="pseudonimo__nome">{progresso.pseudonimo}</span>
+            <span className="pseudonimo__avatar" aria-hidden="true">
+              <IconeEscudo size={15} />
+            </span>
+            {progresso.pseudonimo}
           </span>
         </div>
 
         <div className="topbar__direita">
           {rota !== "inicio" && (
-            <a className="botao botao--texto" href={hrefDaRota("inicio")} aria-label="Início">
-              <Icone nome="House" tamanho={18} />
-              <span className="so-largo" aria-hidden="true"> Início</span>
+            <a className="botao botao--texto" href={hrefDaRota("inicio")}>
+              <IconeCasa size={16} /> Início
             </a>
           )}
           <ControlesLeitura prefs={prefs} onMudar={setPrefs} />
@@ -206,9 +250,9 @@ export default function App() {
                       className={`jornada__passo${atual ? " jornada__passo--atual" : ""}${feita ? " jornada__passo--feito" : ""}`}
                       aria-current={atual ? "step" : undefined}
                     >
-                      <span className="jornada__marcador" aria-hidden="true">{feita ? <Icone nome="Check" tamanho={16} traco={3} /> : r.numero}</span>
+                      <span className="jornada__marcador" aria-hidden="true">{feita ? "✓" : r.numero}</span>
                       <span className="jornada__nome">
-                        <Icone nome={r.icone} tamanho={15} className="jornada__icone" />
+                        <IconeRota id={r.id} size={15} />
                         {r.curto}
                       </span>
                       {feita && <span className="visualmente-oculto"> (concluída)</span>}
@@ -219,8 +263,8 @@ export default function App() {
             </ol>
           </nav>
 
-          <span className="trofeu-pill" title={feitas === ETAPAS.length ? "Jornada completa" : `${feitas} de ${ETAPAS.length} etapas para o Selo`}>
-            <Icone nome="Trophy" tamanho={15} /> {feitas} de {ETAPAS.length} para o Selo
+          <span className="trofeu-pill" title={feitas === ETAPAS.length ? "Jornada completa" : `${feitas} de ${ETAPAS.length} etapas`}>
+            <IconeTrofeu size={15} /> {feitas} de {ETAPAS.length}
           </span>
           {feitas === ETAPAS.length && (
             <span className="visualmente-oculto">Jornada completa: o selo Guardião está liberado.</span>
@@ -242,7 +286,12 @@ export default function App() {
 
         {concluidaAgora && (
           <p className="aviso-bloco aviso-bloco--ok" role="status">
-            <Icone nome="CircleCheck" tamanho={18} /> Etapa concluída. {proxima ? `Siga para: ${proxima.titulo}.` : ""}
+            ✓ Etapa concluída.{" "}
+            {proxima
+              ? `Siga para: ${proxima.titulo}.`
+              : liberado
+                ? "Selo Guardião desbloqueado! Acesse pelo botão abaixo ou no painel inicial."
+                : ""}
           </p>
         )}
       </main>
@@ -254,16 +303,20 @@ export default function App() {
           ) : (
             <a className="botao botao--secundario" href={hrefDaRota("inicio")}>← Início</a>
           )}
-          {proxima && (
+          {proxima ? (
             <a className="botao botao--primario" href={hrefDaRota(proxima.id)}>Próxima: {proxima.curto} →</a>
-          )}
+          ) : liberado ? (
+            <a className="botao botao--roxo" href={hrefDaRota("guardiao")}>
+              <IconeMedalha size={16} /> Acessar Selo Guardião →
+            </a>
+          ) : null}
         </nav>
       )}
 
       {/* Rodapé limpo full-width */}
       <footer className="rodape">
         <div className="rodape__esquerda">
-          <Icone nome="Lock" tamanho={18} />
+          <IconeEscudo size={16} />
           <p>
             Sua privacidade importa. Saiba mais em:{" "}
             <a href={hrefDaRota("seus-dados")}>Veja o que fica guardado</a>
@@ -274,7 +327,7 @@ export default function App() {
           className="botao botao--texto"
           onClick={() => { if (apagar()) window.location.hash = hrefDaRota("inicio"); }}
         >
-          <Icone nome="Trash2" tamanho={17} /> Apagar meu progresso
+          <IconeLixeira size={15} /> Apagar meu progresso
         </button>
       </footer>
     </div>

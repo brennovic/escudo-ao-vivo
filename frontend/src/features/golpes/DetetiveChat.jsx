@@ -4,28 +4,43 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { analisarMensagem } from "../../engine/antigolpe/index.js";
 import { hrefDaRota } from "../../app/rotas";
-import { combina } from "../../app/midia";
-import Icone from "../../app/Icone";
+import {
+  IconeCadeado,
+  IconeCheck,
+  IconeClip,
+  IconeCopiar,
+  IconeDuvida,
+  IconeFrasco,
+  IconeInfo,
+  IconeJornal,
+  IconeLink,
+  IconeLixeira,
+  IconeLupa,
+  IconeOlho,
+  IconePonto,
+  IconeProfessor,
+  IconeRaio,
+} from "../../app/Icones";
 import { LIMITE_IMAGEM_BYTES, conversarDetetive, prepararImagem, resumoDoTurno } from "./detetiveApi";
 import { mascararPII } from "./pii";
 
 export const VEREDITO_UI = {
-  ALTO_RISCO: { icone: "OctagonX", titulo: "Alto risco de golpe", sub: "Muito provável que a mensagem seja falsa.", classe: "alto" },
-  ATENCAO: { icone: "TriangleAlert", titulo: "Atenção: confirme antes de agir", sub: "Há sinais que pedem confirmação no canal oficial.", classe: "atencao" },
+  ALTO_RISCO: { icone: <IconePonto cor="#e03131" size={16} />, titulo: "Alto risco de golpe", sub: "Muito provável que a mensagem seja falsa.", classe: "alto" },
+  ATENCAO: { icone: <IconePonto cor="#f59f00" size={16} />, titulo: "Atenção: confirme antes de agir", sub: "Há sinais que pedem confirmação no canal oficial.", classe: "atencao" },
   COMPATIVEL_OFICIAL: {
-    icone: "CircleCheck",
+    icone: <IconePonto cor="#2f9e44" size={16} />,
     titulo: "Compatível com canal oficial",
     sub: "Sem sinais fortes de golpe. Mesmo assim, confirme antes de enviar dados.",
     classe: "ok",
   },
-  INCONCLUSIVO: { icone: "CircleHelp", titulo: "Inconclusivo", sub: "Faltam informações para decidir. Na dúvida, não envie nada.", classe: "neutro" },
+  INCONCLUSIVO: { icone: <IconePonto cor="#868e96" size={16} />, titulo: "Inconclusivo", sub: "Faltam informações para decidir. Na dúvida, não envie nada.", classe: "neutro" },
 };
 
 const STATUS_UI = {
-  alerta: { rotulo: "Não bate", icone: "CircleX" },
-  atencao: { rotulo: "Atenção", icone: "TriangleAlert" },
-  ok: { rotulo: "Bate", icone: "CircleCheck" },
-  info: { rotulo: "Info", icone: "Info" },
+  alerta: { rotulo: "Não bate", icone: <IconePonto cor="#e03131" size={12} /> },
+  atencao: { rotulo: "Atenção", icone: <IconePonto cor="#f59f00" size={12} /> },
+  ok: { rotulo: "Bate", icone: <IconePonto cor="#2f9e44" size={12} /> },
+  info: { rotulo: "Info", icone: <IconeInfo size={13} /> },
 };
 
 export const EXEMPLOS_DETETIVE = [
@@ -58,12 +73,10 @@ const ETAPAS_CARREGANDO = [
 let contadorId = 0;
 const novoId = () => `t${++contadorId}`;
 
-const MANDAR_PRINT = "Mandar outra print";
-
 function respostasRapidas(pergunta) {
   if (/candidat|inscrev|inscri[cç]/i.test(pergunta)) return ["Sim, me candidatei no site da empresa", "Não, eu não me candidatei"];
-  if (/e-?mail|@|endere[cç]o|print/i.test(pergunta)) return [MANDAR_PRINT, "Não consigo ver o endereço"];
-  return ["Não sei", MANDAR_PRINT];
+  if (/e-?mail|@|endere[cç]o|print/i.test(pergunta)) return ["Mandar outra print", "Não consigo ver o endereço"];
+  return ["Não sei", "Mandar outra print"];
 }
 
 function hostDe(url) {
@@ -88,7 +101,7 @@ function CopiarAlerta({ texto }) {
     <div className="detetive__alerta">
       <blockquote>{texto}</blockquote>
       <button type="button" className="botao botao--secundario" onClick={copiar}>
-        <Icone nome="Copy" tamanho={18} /> Copiar alerta protegido (sem dados pessoais)
+        <IconeCopiar size={15} /> Copiar alerta protegido (sem dados pessoais)
       </button>
       {estado && <span role="status" className="detetive__copiado">{estado}</span>}
     </div>
@@ -98,17 +111,12 @@ function CopiarAlerta({ texto }) {
 export function RespostaDetetive({ r, ultima, onResposta, onPedirPrint }) {
   const ui = VEREDITO_UI[r.veredito] ?? VEREDITO_UI.INCONCLUSIVO;
   const precisa = r.status === "precisa_info";
-  // Ação primeiro; a investigação (tabela, checagens, Raio-X e fontes) fica num bloco
-  // recolhível, aberto por padrão só em tela grande.
-  const nChecagens = r.evidencias_tecnicas?.length ?? 0;
-  const nFontes = r.fontes?.length ?? 0;
-  const temInvestigacao = Boolean(r.comparacao?.length || nChecagens || r.raio_x_ia || nFontes);
 
   return (
     <div className="detetive__resposta">
       {precisa ? (
         <div className="detetive__banner detetive__banner--pergunta">
-          <span aria-hidden="true" className="detetive__banner-icone"><Icone nome="Search" tamanho={26} /></span>
+          <IconeLupa size={22} />
           <div>
             <strong>Preciso de mais uma pista antes do veredito</strong>
             <p>Até agora: {ui.titulo.toLowerCase()}.</p>
@@ -116,7 +124,7 @@ export function RespostaDetetive({ r, ultima, onResposta, onPedirPrint }) {
         </div>
       ) : (
         <div className={`detetive__banner detetive__banner--${ui.classe}`}>
-          <span aria-hidden="true" className="detetive__banner-icone"><Icone nome={ui.icone} tamanho={28} /></span>
+          <span aria-hidden="true" className="detetive__banner-icone">{ui.icone}</span>
           <div>
             <strong>{ui.titulo}</strong>
             <p>{ui.sub}</p>
@@ -125,13 +133,13 @@ export function RespostaDetetive({ r, ultima, onResposta, onPedirPrint }) {
       )}
 
       <section className="detetive__bloco">
-        <h4><Icone nome="FileText" tamanho={17} /> Resumo do que vi</h4>
+        <h4><IconeJornal size={15} /> Resumo do que vi</h4>
         <p>{r.resumo}</p>
       </section>
 
       {r.perguntas_usuario?.length > 0 && (
         <section className="detetive__bloco detetive__bloco--pergunta">
-          <h4><Icone nome="CircleHelp" tamanho={17} /> Me ajuda com isso</h4>
+          <h4><IconeDuvida size={15} /> Me ajuda com isso</h4>
           <ul>
             {r.perguntas_usuario.map((p) => (
               <li key={p}>
@@ -146,9 +154,9 @@ export function RespostaDetetive({ r, ultima, onResposta, onPedirPrint }) {
                   key={txt}
                   type="button"
                   className="checador__chip"
-                  onClick={() => (txt === MANDAR_PRINT ? onPedirPrint() : onResposta(txt))}
+                  onClick={() => (txt === "Mandar outra print" ? onPedirPrint() : onResposta(txt))}
                 >
-                  {txt === MANDAR_PRINT && <Icone nome="Paperclip" tamanho={15} />} {txt}
+                  {txt === "Mandar outra print" && <IconeClip size={13} />} {txt}
                 </button>
               ))}
             </div>
@@ -156,26 +164,6 @@ export function RespostaDetetive({ r, ultima, onResposta, onPedirPrint }) {
         </section>
       )}
 
-      {!precisa && (
-        <section className="detetive__bloco">
-          <h4><Icone nome="ListChecks" tamanho={17} /> O que fazer agora</h4>
-          <ul className="detetive__acoes">
-            {(r.acoes_recomendadas ?? []).map((a) => (
-              <li key={a}>{a}</li>
-            ))}
-            <li>
-              <a href={hrefDaRota("missao")}><Icone nome="Users" tamanho={16} /> Fale com seu Círculo de Confiança antes de qualquer passo →</a>
-            </li>
-          </ul>
-          {r.alerta_compartilhavel && <CopiarAlerta texto={r.alerta_compartilhavel} />}
-        </section>
-      )}
-
-      {temInvestigacao && (
-        <details className="detetive__investigacao" open={combina("(min-width: 900px)")}>
-          <summary>
-            <Icone nome="Search" tamanho={17} /> Ver a investigação: tabela, {nChecagens} checagens e {nFontes} fontes
-          </summary>
       {r.comparacao?.length > 0 && (
         <section className="detetive__bloco">
           <div className="detetive__tabela-wrap">
@@ -195,10 +183,10 @@ export function RespostaDetetive({ r, ultima, onResposta, onPedirPrint }) {
                   return (
                     <tr key={`${l.item}-${i}`} className={`detetive__linha--${l.status}`}>
                       <th scope="row">{l.item}</th>
-                      <td data-rotulo="Na mensagem">{l.encontrado}</td>
-                      <td data-rotulo="Oficial">{l.oficial}</td>
-                      <td className="detetive__status" data-rotulo="Status">
-                        <Icone nome={st.icone} tamanho={16} /> {st.rotulo}
+                      <td>{l.encontrado}</td>
+                      <td>{l.oficial}</td>
+                      <td className="detetive__status">
+                        <span aria-hidden="true">{st.icone}</span> {st.rotulo}
                       </td>
                     </tr>
                   );
@@ -211,7 +199,7 @@ export function RespostaDetetive({ r, ultima, onResposta, onPedirPrint }) {
 
       {r.evidencias_tecnicas?.length > 0 && (
         <section className="detetive__bloco">
-          <h4><Icone nome="FlaskConical" tamanho={17} /> Checagens técnicas reais</h4>
+          <h4><IconeFrasco size={15} /> Checagens técnicas reais</h4>
           <ul className="detetive__evidencias">
             {r.evidencias_tecnicas.map((e, i) => (
               <li key={`${e.fonte}-${i}`} className={`detetive__evidencia detetive__evidencia--${e.nivel}`}>
@@ -226,14 +214,31 @@ export function RespostaDetetive({ r, ultima, onResposta, onPedirPrint }) {
 
       {r.raio_x_ia && (
         <section className="detetive__bloco detetive__bloco--raiox">
-          <h4><Icone nome="ScanEye" tamanho={17} /> Raio-X da IA</h4>
+          <h4><IconeOlho size={15} /> Raio-X da IA</h4>
           <p>{r.raio_x_ia}</p>
+        </section>
+      )}
+
+      {!precisa && (
+        <section className="detetive__bloco">
+          <h4><IconeCheck size={15} /> O que fazer agora</h4>
+          <ul className="detetive__acoes">
+            {(r.acoes_recomendadas ?? []).map((a) => (
+              <li key={a}>{a}</li>
+            ))}
+            <li>
+              <a href={hrefDaRota("missao")}>
+                <IconeProfessor size={15} /> Fale com seu Círculo de Confiança antes de qualquer passo →
+              </a>
+            </li>
+          </ul>
+          {r.alerta_compartilhavel && <CopiarAlerta texto={r.alerta_compartilhavel} />}
         </section>
       )}
 
       {r.fontes?.length > 0 && (
         <section className="detetive__bloco">
-          <h4><Icone nome="Link2" tamanho={17} /> Fontes consultadas</h4>
+          <h4><IconeLink size={15} /> Fontes consultadas</h4>
           <ul className="detetive__fontes">
             {r.fontes.map((f) => (
               <li key={f.url}>
@@ -244,8 +249,6 @@ export function RespostaDetetive({ r, ultima, onResposta, onPedirPrint }) {
             ))}
           </ul>
         </section>
-      )}
-        </details>
       )}
 
       <p className="detetive__rodape">
@@ -275,7 +278,7 @@ function FalhaComPlanoB({ turno, onAbrirRapida }) {
         </p>
       )}
       <button type="button" className="botao botao--secundario" onClick={onAbrirRapida}>
-        <Icone nome="Zap" tamanho={17} /> Abrir a Checagem Rápida Offline
+        <IconeRaio size={15} /> Abrir a Checagem Rápida Offline
       </button>
     </div>
   );
@@ -296,7 +299,6 @@ export default function DetetiveChat({ onVeredito, onAbrirRapida }) {
   const abortRef = useRef(null);
   const avisou = useRef(false);
   const idTexto = useId();
-  const toque = combina("(pointer: coarse)");
 
   useEffect(() => () => {
     urlsRef.current.forEach((u) => URL.revokeObjectURL(u));
@@ -419,7 +421,7 @@ export default function DetetiveChat({ onVeredito, onAbrirRapida }) {
     <div className="detetive">
       <div className="detetive__topo">
         <div>
-          <h2 className="detetive__titulo titulo-com-icone"><Icone nome="ScanSearch" tamanho={24} /> Detetive Veraz</h2>
+          <h2 className="detetive__titulo"><IconeLupa size={20} /> Detetive Veraz</h2>
           <p className="detetive__sub">
             Mande a print (ou cole o texto) de um e-mail, WhatsApp ou vaga. Eu leio, pesquiso a empresa, o domínio e os links
             em fontes reais e, se faltar algo, pergunto.
@@ -427,24 +429,20 @@ export default function DetetiveChat({ onVeredito, onAbrirRapida }) {
         </div>
         {turnos.length > 0 && (
           <button type="button" className="botao botao--texto" onClick={limpar}>
-            <Icone nome="Eraser" tamanho={17} /> Limpar conversa
+            <IconeLixeira size={15} /> Limpar conversa
           </button>
         )}
       </div>
 
       <p className="detetive__privacidade" role="note">
-        <Icone nome="Lock" tamanho={16} /> Dica de privacidade: risque ou não envie senhas, CPF nem fotos de documentos. CPF e
+        <IconeCadeado size={14} /> Dica de privacidade: risque ou não envie senhas, CPF nem fotos de documentos. CPF e
         telefone digitados viram [OCULTADO] antes de sair do aparelho. Nada fica salvo no servidor.
       </p>
 
       <div className="detetive__conversa" role="log" aria-live="polite" aria-label="Conversa com o Detetive">
         {turnos.length === 0 && (
           <div className="detetive__vazio">
-            <p>
-              {toque
-                ? "Toque no clipe para mandar a print, ou teste um exemplo:"
-                : "Comece mandando uma print pelo clipe, colando com Ctrl+V, ou teste um exemplo:"}
-            </p>
+            <p>Comece mandando uma print pelo clipe abaixo, colando com Ctrl+V, ou teste um exemplo:</p>
             <div className="checador__exemplos-botoes">
               {EXEMPLOS_DETETIVE.map((ex) => (
                 <button key={ex.id} type="button" className="checador__chip" onClick={() => enviar(ex.texto)}>
@@ -462,7 +460,9 @@ export default function DetetiveChat({ onVeredito, onAbrirRapida }) {
                 {t.imagemUrl && <img src={t.imagemUrl} alt="Print enviada" className="detetive__miniatura" />}
                 {t.texto && <p>{t.texto}</p>}
                 {t.ocultados > 0 && (
-                  <span className="detetive__ocultados"><Icone nome="Lock" tamanho={13} /> {t.ocultados} dado(s) pessoal(is) ocultado(s) antes do envio</span>
+                  <span className="detetive__ocultados">
+                    <IconeCadeado size={13} /> {t.ocultados} dado(s) pessoal(is) ocultado(s) antes do envio
+                  </span>
                 )}
               </div>
             );
@@ -511,7 +511,7 @@ export default function DetetiveChat({ onVeredito, onAbrirRapida }) {
           <div className="detetive__previa">
             <img src={previa} alt="Print anexada, ainda não enviada" />
             <button type="button" className="botao botao--texto" onClick={() => { setImagem(null); setPrevia(""); }}>
-              <Icone nome="X" tamanho={16} /> Tirar print
+              ✕ Tirar print
             </button>
           </div>
         )}
@@ -537,7 +537,7 @@ export default function DetetiveChat({ onVeredito, onAbrirRapida }) {
             title="Anexar print"
             onClick={() => arquivoRef.current?.click()}
           >
-            <Icone nome="Paperclip" tamanho={22} />
+            <IconeClip size={18} />
           </button>
           <label htmlFor={idTexto} className="visualmente-oculto">Mensagem para o Detetive</label>
           <textarea
@@ -553,13 +553,7 @@ export default function DetetiveChat({ onVeredito, onAbrirRapida }) {
                 enviar();
               }
             }}
-            placeholder={
-              turnos.length
-                ? "Responda ao Detetive ou mande outra print…"
-                : toque
-                  ? "Escreva ou cole o texto da mensagem…"
-                  : "Cole o texto ou a print (Ctrl+V) aqui…"
-            }
+            placeholder={turnos.length ? "Responda ao Detetive ou mande outra print…" : "Cole o texto ou a print (Ctrl+V) aqui…"}
             autoComplete="off"
           />
           <button type="submit" className="botao botao--primario" disabled={carregando || (!texto.trim() && !imagem)}>

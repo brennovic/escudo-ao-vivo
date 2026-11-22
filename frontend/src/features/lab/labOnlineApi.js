@@ -52,7 +52,7 @@ export async function tentarConverterParaWav16k(arquivo) {
     const decoded = await ctx.decodeAudioData(arrayBuffer.slice(0));
     await ctx.close();
 
-    const duracao = Math.min(decoded.duration, 30);
+    const duracao = Math.min(decoded.duration, 90);
     const length = Math.max(1, Math.floor(duracao * 16000));
     const offline = new OfflineAudioContext(1, length, 16000);
     const source = offline.createBufferSource();

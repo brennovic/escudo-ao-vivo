@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import Icone from "../../app/Icone";
+import { IconeGlobo, IconeMicrofone, IconeSparkles, IconeVideo } from "../../app/Icones";
 import {
   analisarAudioIAOnline,
   analisarVideoIAOnline,
@@ -10,7 +10,7 @@ import {
 const FLUXOS_ETAPAS = {
   video: {
     titulo: "Analisando vídeo / foto com IA",
-    icone: "Clapperboard",
+    icone: "video",
     passos: [
       "Lendo arquivo e extraindo quadros",
       "Verificando nitidez e iluminação (gate)",
@@ -20,7 +20,7 @@ const FLUXOS_ETAPAS = {
   },
   audio: {
     titulo: "Analisando voz sintética",
-    icone: "Mic",
+    icone: "audio",
     passos: [
       "Convertendo faixa de áudio para 16 kHz no navegador",
       "Removendo silêncios (VAD) e normalizando trechos de fala",
@@ -29,13 +29,13 @@ const FLUXOS_ETAPAS = {
     ],
   },
   contexto: {
-    titulo: "Verificando contexto na internet",
-    icone: "Search",
+    titulo: "Verificando fontes do que foi falado",
+    icone: "contexto",
     passos: [
-      "Preparando descrição e mídia enviada",
-      "Consultando Google Fact Check, Notícias e Wikipédia",
-      "Cruzando datas, fontes e checagens encontradas",
-      "Montando resumo de contexto",
+      "Preparando mídia e transcrevendo tudo que foi falado",
+      "Pesquisando a fonte de cada afirmação no Gemini + Busca Google",
+      "Cruzando Fact Check, YouTube, Notícias e Cloud Vision",
+      "Organizando cada fala com seus links oficiais",
     ],
   },
 };
@@ -164,7 +164,7 @@ export default function LabOnlinePanel({ onResultadoOnline, onProgressoOnline })
           className={`lab-subpilula${submodo === "video" ? " ativa" : ""}`}
           onClick={() => trocarSubmodo("video")}
         >
-          <Icone nome="Clapperboard" tamanho={17} /> Vídeo / Foto IA
+          <IconeVideo size={15} /> Vídeo / Foto IA
         </button>
         <button
           type="button"
@@ -173,7 +173,7 @@ export default function LabOnlinePanel({ onResultadoOnline, onProgressoOnline })
           className={`lab-subpilula${submodo === "audio" ? " ativa" : ""}`}
           onClick={() => trocarSubmodo("audio")}
         >
-          <Icone nome="Mic" tamanho={17} /> Voz Sintética
+          <IconeMicrofone size={15} /> Voz Sintética
         </button>
         <button
           type="button"
@@ -182,7 +182,7 @@ export default function LabOnlinePanel({ onResultadoOnline, onProgressoOnline })
           className={`lab-subpilula${submodo === "contexto" ? " ativa" : ""}`}
           onClick={() => trocarSubmodo("contexto")}
         >
-          <Icone nome="Search" tamanho={17} /> Contexto na Internet
+          <IconeGlobo size={15} /> Contexto na Internet
         </button>
       </div>
 
@@ -262,16 +262,16 @@ export default function LabOnlinePanel({ onResultadoOnline, onProgressoOnline })
           <label className="lab-upload">
             <input
               type="file"
-              accept="video/mp4,video/webm,image/jpeg,image/png"
+              accept="video/mp4,video/webm,audio/*,image/jpeg,image/png,image/webp"
               onChange={(e) => setArquivo(e.target.files?.[0] || null)}
               disabled={carregando}
             />
             <span className="lab-upload-titulo">
-              {arquivo ? arquivo.name : "Anexar vídeo ou imagem (opcional)"}
+              {arquivo ? arquivo.name : "Anexar vídeo, áudio ou imagem (opcional)"}
             </span>
             <span className="lab-upload-sub">
               {[
-                status?.gemini_configurado ? "Gemini" : null,
+                status?.gemini_configurado ? "Gemini + Busca Google" : null,
                 status?.youtube_configurado ? "YouTube" : null,
                 status?.google_vision_configurado ? "Cloud Vision" : null,
                 "Fact Check",
@@ -304,7 +304,7 @@ export default function LabOnlinePanel({ onResultadoOnline, onProgressoOnline })
         onClick={executar}
         disabled={carregando}
       >
-        {carregando ? "Processando..." : <><Icone nome="Sparkles" tamanho={17} /> Analisar agora</>}
+        {carregando ? "Processando..." : <><IconeSparkles size={16} /> Analisar agora</>}
       </button>
     </div>
   );

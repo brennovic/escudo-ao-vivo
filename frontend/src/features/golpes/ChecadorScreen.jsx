@@ -1,11 +1,11 @@
 // Tela "Checar Agora": duas abas bem claras.
-// Detetive IA (online): conversa com print/texto, pesquisa em fontes reais e veredito com fontes.
-// Checagem Rápida Offline: motor antigolpe local; a mensagem não sai do aparelho e não é guardada.
+// 💬 Detetive IA (online): conversa com print/texto, pesquisa em fontes reais e veredito com fontes.
+// ⚡ Checagem Rápida Offline: motor antigolpe local; a mensagem não sai do aparelho e não é guardada.
 import { useRef, useState } from "react";
 import canaisJson from "../../data/golpes/canais.json";
 import { analisarMensagem } from "../../engine/antigolpe/index.js";
 import { hrefDaRota } from "../../app/rotas";
-import Icone from "../../app/Icone";
+import { IconeAlerta, IconeChat, IconeFrasco, IconeInfo, IconeRaio, IconeX } from "../../app/Icones";
 import DetetiveChat from "./DetetiveChat.jsx";
 import "./golpes.css";
 import "./detetive.css";
@@ -33,9 +33,9 @@ const ERRO = "Não consegui analisar. Na dúvida, não envie dados e confirme po
 const TAMANHO_MAXIMO = 2000;
 
 const NIVEL_UI = {
-  ALTO: { icone: "OctagonX", classe: "nao" },
-  ATENCAO: { icone: "TriangleAlert", classe: "confirmar" },
-  SEM_SINAIS_FORTES: { icone: "Info", classe: "sem" },
+  ALTO: { icone: <IconeX size={20} />, classe: "nao" },
+  ATENCAO: { icone: <IconeAlerta size={20} />, classe: "confirmar" },
+  SEM_SINAIS_FORTES: { icone: <IconeInfo size={20} />, classe: "sem" },
 };
 
 const RESPOSTA_UI = {
@@ -85,7 +85,7 @@ function Resultado({ r, texto, tituloRef }) {
   return (
     <section className="checador-card" aria-labelledby="checador-resultado">
       <div className={`checador__banner checador__banner--${classeBanner}`}>
-        <span aria-hidden="true" className="checador__icone"><Icone nome={nivel.icone} tamanho={26} /></span>
+        <span aria-hidden="true" className="checador__icone">{nivel.icone}</span>
         <div>
           <h3 id="checador-resultado" ref={tituloRef} tabIndex={-1} className="checador__nivel">
             {resposta.titulo}
@@ -293,8 +293,8 @@ function ChecagemRapida({ onConcluir }) {
 }
 
 const ABAS = [
-  { id: "detetive", icone: "ScanSearch", nome: "Detetive IA (print ou chat)", desc: "Online · lê prints e pesquisa em fontes reais" },
-  { id: "rapida", icone: "Zap", nome: "Checagem Rápida Offline", desc: "Sem internet · a mensagem não sai do aparelho" },
+  { id: "detetive", icone: <IconeChat size={20} />, nome: "Detetive IA (print ou chat)", desc: "Online · lê prints e pesquisa em fontes reais" },
+  { id: "rapida", icone: <IconeRaio size={20} />, nome: "Checagem Rápida Offline", desc: "Sem internet · a mensagem não sai do aparelho" },
 ];
 
 function abaInicial() {
@@ -328,7 +328,7 @@ export default function ChecadorScreen({ onConcluir }) {
             className={`checar__aba${aba === a.id ? " checar__aba--ativa" : ""}`}
             onClick={() => setAba(a.id)}
           >
-            <span className="checar__aba-icone" aria-hidden="true"><Icone nome={a.icone} tamanho={24} /></span>
+            <span className="checar__aba-icone" aria-hidden="true">{a.icone}</span>
             <span>
               <strong>{a.nome}</strong>
               <small>{a.desc}</small>
@@ -346,7 +346,10 @@ export default function ChecadorScreen({ onConcluir }) {
       </div>
 
       <p className="checar__lab">
-        Recebeu um vídeo ou áudio estranho? <a href={hrefDaRota("lab")}><Icone nome="FlaskConical" tamanho={16} /> Teste no Laboratório de IA →</a>
+        Recebeu um vídeo ou áudio estranho?{" "}
+        <a href={hrefDaRota("lab")}>
+          <IconeFrasco size={15} /> Teste no Laboratório de IA →
+        </a>
       </p>
     </div>
   );

@@ -2,8 +2,8 @@
 // Nada é guardado: a Palavra-Segredo, o círculo e as caixas marcadas somem ao sair da tela.
 import { useState } from "react";
 import canaisJson from "../../data/golpes/canais.json";
+import { IconeEscudo, IconeProfessor, IconeUsuario } from "../../app/Icones";
 import { gerarPalavraSegredo } from "./palavraSegredo.js";
-import Icone from "../../app/Icone";
 import "./missao.css";
 
 const CANAIS = Object.fromEntries(canaisJson.canais.map((c) => [c.id, c]));
@@ -49,12 +49,12 @@ const ITENS = [
 ];
 
 export const PAPEIS_CIRCULO = [
-  { id: "mae_pai", rotulo: "Mãe ou pai" },
-  { id: "responsavel", rotulo: "Responsável" },
-  { id: "avos", rotulo: "Avó ou avô" },
-  { id: "irmaos", rotulo: "Irmã(o) mais velha(o)" },
-  { id: "tios", rotulo: "Tia ou tio" },
-  { id: "professor", rotulo: "Professor(a)" },
+  { id: "mae_pai", rotulo: "Mãe ou pai", icone: "usuario" },
+  { id: "responsavel", rotulo: "Responsável", icone: "usuario" },
+  { id: "avos", rotulo: "Avó ou avô", icone: "usuario" },
+  { id: "irmaos", rotulo: "Irmã(o) mais velha(o)", icone: "usuario" },
+  { id: "tios", rotulo: "Tia ou tio", icone: "usuario" },
+  { id: "professor", rotulo: "Professor(a)", icone: "professor" },
 ];
 const MAX_CIRCULO = 3;
 
@@ -94,14 +94,14 @@ function CirculoDeConfianca({ onMontado }) {
               disabled={!marcado && cheio}
               onClick={() => alternar(p.id)}
             >
-              {marcado && <Icone nome="Check" tamanho={16} traco={3} />} {p.rotulo}
+              {p.icone === "professor" ? <IconeProfessor size={16} /> : <IconeUsuario size={16} />} {p.rotulo}
             </button>
           );
         })}
       </div>
       {escolhidos.length > 0 && (
         <div className="missao__pacto" role="status">
-          <Icone nome="Handshake" tamanho={18} /> <strong>Meu combinado:</strong>{" "}
+          <strong><IconeEscudo size={15} /> Meu combinado:</strong>{" "}
           antes de pagar, mandar documento ou clicar em link estranho, eu mostro a mensagem para{" "}
           {escolhidos.map((id) => PAPEIS_CIRCULO.find((p) => p.id === id).rotulo.toLowerCase()).join(", ")}.
         </div>
@@ -192,7 +192,7 @@ export default function MissaoScreen({ onConcluir }) {
         </p>
         {cumprida ? (
           <p className="aviso-bloco aviso-bloco--ok" role="status" style={{ margin: 0 }}>
-            <Icone nome="CircleCheck" tamanho={18} /> Missão cumprida! Sua família está mais preparada.
+            ✓ Missão cumprida! Sua família está mais preparada.
           </p>
         ) : (
           <button

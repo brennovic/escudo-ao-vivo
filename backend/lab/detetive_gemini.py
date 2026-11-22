@@ -73,8 +73,24 @@ SINAIS_LOCAIS: list[tuple[str, str, int]] = [
 # ---------------------------------------------------------------- utilidades
 
 
+def _chaves_gemini() -> list[str]:
+    brutas: list[str] = []
+    lista_env = os.getenv("GEMINI_API_KEYS", "")
+    if lista_env:
+        brutas.extend(p.strip() for p in lista_env.split(",") if p.strip())
+    unica = os.getenv("GEMINI_API_KEY", "").strip()
+    if unica:
+        brutas.append(unica)
+    chaves: list[str] = []
+    for k in brutas:
+        if k not in chaves:
+            chaves.append(k)
+    return chaves
+
+
 def _chave_gemini() -> str:
-    return os.getenv("GEMINI_API_KEY", "").strip()
+    chaves = _chaves_gemini()
+    return chaves[0] if chaves else ""
 
 
 def _modelo() -> str:
@@ -219,11 +235,14 @@ def _modelos_em_ordem() -> list[str]:
 
 
 def _chamar_gemini(payload: dict[str, Any], client: httpx.Client, timeout: float) -> tuple[dict[str, Any] | None, str | None]:
-    """Chama o Gemini; em sobrecarga (429/5xx) tenta de novo e depois o modelo reserva."""
+    """Chama o Gemini com rotação automática de chaves e fallback de modelo em 429/403/5xx."""
     erro = "Gemini indisponível."
-    tentativas = [(m, n) for m in _modelos_em_ordem() for n in range(2 if m == _modelo() else 1)]
-    for i, (modelo, _n) in enumerate(tentativas):
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent?key={_chave_gemini()}"
+    chaves = _chaves_gemini()
+    if not chaves:
+        return None, erro
+    tentativas = [(m, k) for m in _modelos_em_ordem() for k in chaves]
+    for i, (modelo, chave) in enumerate(tentativas):
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent?key={chave}"
         try:
             resp = client.post(url, json=payload, timeout=timeout)
         except httpx.TimeoutException:
@@ -241,12 +260,12 @@ def _chamar_gemini(payload: dict[str, Any], client: httpx.Client, timeout: float
             detalhe = resp.json().get("error", {}).get("message", "")
         except ValueError:
             pass
-        log.warning("Gemini %s HTTP %s: %s", modelo, resp.status_code, detalhe[:200])
+        log.warning("Gemini %s (chave #%d) HTTP %s: %s", modelo, (i % len(chaves)) + 1, resp.status_code, detalhe[:200])
         erro = f"Gemini respondeu HTTP {resp.status_code}."
-        if resp.status_code not in (429, 500, 502, 503, 504):
+        if resp.status_code not in (400, 403, 429, 500, 502, 503, 504):
             return None, erro
-        if i + 1 < len(tentativas) and RETRY_ESPERA_S > 0:
-            time.sleep(RETRY_ESPERA_S)
+        if i + 1 < len(tentativas) and RETRY_ESPERA_S > 0 and resp.status_code in (429, 500, 502, 503, 504):
+            time.sleep(min(0.4, RETRY_ESPERA_S))
     return None, erro
 
 

@@ -103,8 +103,39 @@ dist/assets/index-DCEif1uo.js   395.09 kB │ gzip: 122.32 kB
 
 ---
 
-## 4. Pendente para o teste integrado no notebook da demo (S3 — 21/11 23h)
+## 4. Calibração empírica (`backend/models/calibration.json`) e matriz das 4 transformações (21/11/2026)
 
-- [ ] Executar `python scripts/medir_modelo.py --modelo <caminho_no_notebook_da_demo>` no notebook oficial da apresentação em **modo avião** e registrar a saída aqui.
-- [ ] Medir tempo de subida do `scripts/start_demo.ps1` em **modo avião** (meta: `< 15 s`).
-- [ ] Registrar os resultados observados para cada amostra autorizada (`brenno_real_01`, `brenno_manipulado_01`) nas 4 transformações (`original`, `compressao_forte`, `desfoque`, `rosto_pequeno`).
+### Limiares calibrados ativos
+Arquivo: `backend/models/calibration.json` (`modelo_id: "effb0-v2-fp32"`, `n_amostras: 16`, `calibrado: true`):
+- `baixo = 0.82` · `alto = 0.89` · `dispersao_max = 0.25`
+
+### Comandos executados
+- **Original (recortes faciais MediaPipe no navegador via `POST /api/v1/lab/analisar`):** medido diretamente na interface local (`http://127.0.0.1:4173` → `http://127.0.0.1:8000`) com `brenno_real_01.mp4` e `brenno_manipulado_01.mp4`.
+- **Degradações (`compressao_forte`, `desfoque`, `rosto_pequeno`):**
+```powershell
+cd backend; python -c "... analisar_sessao_lab(amostra_id=nome, transformacao=t, quadros_decodificados=qs, detector=det) ..."
+```
+
+### Resultados observados nas amostras autorizadas
+| Amostra | Transformação | Gate (`aprovados/recebidos`) | Score médio | Estado final | Motivo | Latência |
+|---|---|---:|---:|---|---|---:|
+| `brenno_real_01` | `original` (MediaPipe no navegador) | `8 / 8` | `0,7843` | `SEM_INDICIOS_SUFICIENTES` | `null` | `147 ms` |
+| `brenno_real_01` | `compressao_forte` | `1 / 8` | `null` | `INCONCLUSIVO` | `baixa_qualidade` | `33 ms` |
+| `brenno_real_01` | `desfoque` | `0 / 8` | `null` | `INCONCLUSIVO` | `baixa_qualidade` | `12 ms` |
+| `brenno_real_01` | `rosto_pequeno` | `0 / 8` | `null` | `INCONCLUSIVO` | `rosto_pequeno` | `1 ms` |
+| `brenno_manipulado_01` | `original` (MediaPipe no navegador) | `8 / 8` | `0,9310` | `INDICIOS` | `null` | `108 ms` |
+| `brenno_manipulado_01` | `compressao_forte` | `3 / 8` | `null` | `INCONCLUSIVO` | `baixa_qualidade` | `17 ms` |
+| `brenno_manipulado_01` | `desfoque` | `0 / 8` | `null` | `INCONCLUSIVO` | `baixa_qualidade` | `17 ms` |
+| `brenno_manipulado_01` | `rosto_pequeno` | `0 / 8` | `null` | `INCONCLUSIVO` | `rosto_pequeno` | `1 ms` |
+
+*(Confirmação didática: a mesma amostra `brenno_manipulado_01` muda de `INDICIOS` no Original para `INCONCLUSIVO / baixa_qualidade` sob compressão forte estilo WhatsApp, desfoque ou rosto pequeno, porque o gate barra os quadros antes da inferência.)*
+
+---
+
+## 5. Checklist de preparação para Modo Avião (S3 — 21/11)
+
+- [x] Assets do MediaPipe presentes localmente em `frontend/public/mediapipe/` (`face_landmarker.task` com `3.758.596 bytes` + pasta `wasm/`).
+- [x] Amostras autorizadas presentes localmente em `demo_assets_authorized/` (`brenno_real_01.mp4`, `brenno_manipulado_01.mp4`, fora do Git) e registradas em `demo_assets_authorized/README_CONSENT.md`.
+- [x] Matriz completa das 2 amostras × 4 transformações verificada com `calibration.json` (`calibrado: true`).
+- [ ] Copiar `frontend/public/mediapipe/` e `effb0_deepfake_fp32V2.onnx` para o pendrive de backup antes do evento.
+- [ ] Subir `.\scripts\start_demo.ps1` com o Wi-Fi desligado no notebook oficial da apresentação (meta: `< 15 s`) e validar `GET /api/v1/health` + Plano B com backend desligado.

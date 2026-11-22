@@ -45,6 +45,8 @@ def status_online() -> dict[str, Any]:
     """Informa quais recursos e modelos do modo experimental online estão configurados."""
     chave_google = bool(os.getenv("GOOGLE_FACTCHECK_API_KEY", "").strip())
     chave_vision = bool(os.getenv("GOOGLE_VISION_API_KEY", "").strip())
+    chave_youtube = bool(os.getenv("YOUTUBE_API_KEY", "").strip()) or chave_google
+    chave_gemini = bool(os.getenv("GEMINI_API_KEY", "").strip())
     return {
         "modo": "experimental_online",
         "video_ia_modelo": os.getenv("VERAZ_HF_VIDEO_MODEL", DEFAULT_HF_VIDEO_MODEL),
@@ -61,6 +63,8 @@ def status_online() -> dict[str, Any]:
         "ffmpeg_disponivel": ffmpeg_disponivel(),
         "google_factcheck_configurado": chave_google,
         "google_vision_configurado": chave_vision,
+        "youtube_configurado": chave_youtube,
+        "gemini_configurado": chave_gemini,
         "noticias_abertas_disponivel": True,
     }
 

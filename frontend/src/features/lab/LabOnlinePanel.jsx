@@ -46,7 +46,7 @@ export default function LabOnlinePanel({ onResultadoOnline, onProgressoOnline })
   const [usarEnsemble, setUsarEnsemble] = useState(false);
   const [perfilAudio, setPerfilAudio] = useState("preciso");
   const [descricao, setDescricao] = useState("");
-  const [transcrever, setTranscrever] = useState(false);
+  const [transcrever, setTranscrever] = useState(true);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState("");
   const timersRef = useRef([]);
@@ -269,7 +269,16 @@ export default function LabOnlinePanel({ onResultadoOnline, onProgressoOnline })
               {arquivo ? arquivo.name : "Anexar vídeo ou imagem (opcional)"}
             </span>
             <span className="lab-upload-sub">
-              Google Fact Check + Notícias + Whisper ({status?.whisper_modelo || "whisper-base"})
+              {[
+                status?.gemini_configurado ? "Gemini" : null,
+                status?.youtube_configurado ? "YouTube" : null,
+                status?.google_vision_configurado ? "Cloud Vision" : null,
+                "Fact Check",
+                "Notícias",
+                "Whisper",
+              ]
+                .filter(Boolean)
+                .join(" + ")}
             </span>
           </label>
           {arquivo && (

@@ -54,18 +54,21 @@ const EXEMPLOS_PLANO_B = [
     id: "gravado-indicios",
     titulo: "Manipulado · Original",
     estado: "Indícios de manipulação",
+    imagem: "/lab-planob/manipulado_original.png",
     texto: "A IA encontra sinais e pede confirmação por outro canal.",
   },
   {
     id: "gravado-inconclusivo",
     titulo: "Manipulado · WhatsApp",
     estado: "Inconclusivo",
-    texto: "A compressão apaga detalhes e a mesma amostra vira Inconclusivo.",
+    imagem: "/lab-planob/manipulado_whatsapp.png",
+    texto: "A compressão apaga detalhes, o gate retém os quadros e a mesma amostra vira Inconclusivo.",
   },
   {
     id: "gravado-sem-indicios",
     titulo: "Sem edição · Original",
     estado: "Sem indícios suficientes",
+    imagem: "/lab-planob/real_original.png",
     texto: "Sem sinais fortes, mas nunca prova autenticidade.",
   },
 ];
@@ -78,7 +81,10 @@ function BlocoPlanoB({ onTentarReconectar }) {
           <span className="lab-header-icone" aria-hidden="true">🧪</span>
           <div>
             <h3>Laboratório Didático de IA</h3>
-            <p className="lab-subtitulo">Laboratório indisponível agora — o resto do app segue funcionando.</p>
+            <p className="lab-subtitulo">
+              Laboratório indisponível agora — o resto do app segue funcionando. Abaixo estão exemplos
+              gravados em 21/11 (não são inferência ao vivo).
+            </p>
           </div>
         </div>
         <button type="button" className="botao botao--secundario" onClick={onTentarReconectar}>
@@ -90,6 +96,20 @@ function BlocoPlanoB({ onTentarReconectar }) {
         {EXEMPLOS_PLANO_B.map((ex) => (
           <article key={ex.id} className="lab-planob-card">
             <span className="lab-selo-gravado">resultado gravado em 21/11</span>
+            <img
+              src={ex.imagem}
+              alt={`Captura gravada em 21/11: ${ex.titulo} — ${ex.estado}`}
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
+              style={{
+                width: "100%",
+                borderRadius: 10,
+                border: "1px solid #d5dcf0",
+                objectFit: "cover",
+                maxHeight: 150,
+              }}
+            />
             <h4 style={{ margin: 0, fontSize: "0.95rem" }}>{ex.titulo}</h4>
             <p style={{ margin: 0, fontSize: "0.84rem", color: "#4f5d7a" }}>
               <strong>{ex.estado}</strong> — {ex.texto}
@@ -567,6 +587,114 @@ export default function LabDetector() {
                       style={{ width: 92, borderRadius: 10, border: "1px solid #d5dcf0" }}
                     />
                   ))}
+                </div>
+              )}
+
+              {resContexto.analise_gemini?.texto && (
+                <details className="lab-detalhes" open>
+                  <summary>🤖 Contexto e origem (Gemini + Busca Google)</summary>
+                  <div style={{ padding: "0 14px 12px", fontSize: "0.85rem", display: "flex", flexDirection: "column", gap: 8 }}>
+                    <p style={{ margin: 0, lineHeight: 1.5, color: "#1d2647", whiteSpace: "pre-line" }}>
+                      {resContexto.analise_gemini.texto}
+                    </p>
+                    {resContexto.analise_gemini.fontes?.length > 0 && (
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                        {resContexto.analise_gemini.fontes.map((f, idx) => (
+                          <a
+                            key={idx}
+                            href={f.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            style={{
+                              padding: "3px 10px",
+                              borderRadius: 999,
+                              background: "#eef2ff",
+                              color: "#3b28cc",
+                              fontSize: "0.76rem",
+                              fontWeight: 700,
+                              textDecoration: "none",
+                            }}
+                          >
+                            🔗 {f.titulo} ↗
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </details>
+              )}
+
+              {resContexto.videos_youtube?.length > 0 && (
+                <details className="lab-detalhes" open>
+                  <summary>▶️ Vídeos encontrados no YouTube ({resContexto.videos_youtube.length})</summary>
+                  <div style={{ padding: "0 14px 12px", fontSize: "0.84rem" }}>
+                    <ul style={{ margin: 0, paddingLeft: 18 }}>
+                      {resContexto.videos_youtube.map((v, idx) => (
+                        <li key={idx}>
+                          <a href={v.url} target="_blank" rel="noreferrer">
+                            {v.titulo} ↗
+                          </a>{" "}
+                          — {v.canal} {v.data ? `(${v.data})` : ""}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </details>
+              )}
+
+              {(resContexto.busca_reversa_visual?.length > 0 ||
+                resContexto.entidades_visuais?.length > 0) && (
+                <details className="lab-detalhes" open>
+                  <summary>
+                    👁️ Busca Reversa Visual · Cloud Vision (
+                    {resContexto.busca_reversa_visual?.length || 0} páginas)
+                  </summary>
+                  <div style={{ padding: "0 14px 12px", fontSize: "0.84rem", display: "flex", flexDirection: "column", gap: 8 }}>
+                    {resContexto.entidades_visuais?.length > 0 && (
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
+                        <strong style={{ fontSize: "0.8rem", color: "#3d4866" }}>
+                          Identificado na cena:
+                        </strong>
+                        {resContexto.entidades_visuais.map((ent, idx) => (
+                          <span
+                            key={idx}
+                            style={{
+                              padding: "2px 9px",
+                              borderRadius: 999,
+                              background: "#eeecff",
+                              color: "#4632d6",
+                              fontSize: "0.76rem",
+                              fontWeight: 700,
+                            }}
+                          >
+                            {ent}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {resContexto.busca_reversa_visual?.length > 0 ? (
+                      <ul style={{ margin: 0, paddingLeft: 18 }}>
+                        {resContexto.busca_reversa_visual.map((p, idx) => (
+                          <li key={idx}>
+                            <a href={p.url} target="_blank" rel="noreferrer">
+                              {p.titulo || p.url} ↗
+                            </a>
+                            {p.tipo_correspondencia ? ` (${p.tipo_correspondencia})` : ""}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <span style={{ color: "#586580", fontSize: "0.8rem" }}>
+                        Nenhuma página pública idêntica encontrada para este quadro.
+                      </span>
+                    )}
+                  </div>
+                </details>
+              )}
+
+              {resContexto.fontes_externas_erro?.length > 0 && (
+                <div className="lab-alerta-inline" role="status">
+                  {resContexto.fontes_externas_erro.join(" · ")}
                 </div>
               )}
 

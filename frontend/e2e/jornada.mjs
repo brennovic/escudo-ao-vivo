@@ -13,10 +13,11 @@ const PORTA_CDP = 9334;
 const BASE = `http://localhost:${PORTA_APP}/`;
 const LARGURA = 360;
 const ROTAS = {
-  trilha: "Trilha no laboratório",
-  missao: "Missão Família",
-  checar: "Posso enviar meus dados?",
-  guardiao: "Guardião",
+  inicio: "Início",
+  trilha: "Aprender: Trilha Guiada",
+  checar: "Checar Agora: Detetive IA",
+  missao: "Proteger: Missão Família",
+  guardiao: "Selo Guardião",
   "seus-dados": "Seus dados",
 };
 
@@ -158,55 +159,69 @@ try {
   await cdp("Log.enable");
   await cdp("Network.enable");
   await cdp("Emulation.setDeviceMetricsOverride", { width: LARGURA, height: 800, deviceScaleFactor: 2, mobile: true });
-  await cdp("Page.navigate", { url: `${BASE}#/trilha` });
+  // O roteiro não depende do servidor do laboratório nem de chave do Gemini: o Detetive
+  // é testado no Plano B (servidor fora do ar → checagem offline).
+  await cdp("Network.setBlockedURLs", { urls: ["*127.0.0.1:8000*", "*localhost:8000*"] });
+  await cdp("Page.navigate", { url: `${BASE}#/inicio` });
   await espera(2000);
 
-  // ---------- 1. Trilha ----------
+  // ---------- 0. Início ----------
+  await checagensDaTela("inicio");
+  const inicio = await js(`
+    const continuar = [...document.querySelectorAll("a")].find((a) => /Começar agora|Continuar de onde parei/.test(a.textContent));
+    return { href: continuar?.getAttribute("href"), cards: document.querySelectorAll(".inicio-card").length };
+  `);
+  confere("Início: 3 verbos e botão para a primeira etapa pendente", inicio.cards === 3 && inicio.href === "#/trilha", JSON.stringify(inicio));
+
+  // ---------- 1. Aprender (Trilha Guiada) ----------
+  await ir("trilha");
   await checagensDaTela("trilha");
   const trilha = await js(`${AJUDA}
-    for (let i = 0; i < 4; i++) { const b = botao("Continuar") || botao("Ir para a verificação"); if (b) { b.click(); await esperar(200); } }
-    const certa = [...document.querySelectorAll(".microlicao__verificacao input[type=radio]")].find((r) => r.value === "b");
-    certa.click(); await esperar(250);
-    for (let i = 0; i < 3; i++) {
-      const certas = [...document.querySelectorAll(".quiz__opcao")];
-      const alvo = certas.find((b) => /Ligar|Cobrar|isca/.test(b.textContent));
+    const mapa = document.querySelectorAll(".trilha-mapa li").length;
+    for (let i = 0; i < 4; i++) await clicar("Próximo cartão");
+    await clicar("Testar o que aprendi");
+    [...document.querySelectorAll(".micro-verificacao input[type=radio]")].find((r) => r.value === "b").click(); await esperar(200);
+    await clicar("Verificar resposta");
+    await clicar("Ir para Mito ou Verdade");
+    for (const c of document.querySelectorAll(".mito")) { c.click(); await esperar(120); }
+    await clicar("Ir para o Simulador");
+    for (let i = 0; i < 40 && !document.querySelector(".quiz__opcao"); i++) await esperar(150);
+    for (let i = 0; i < 4; i++) {
+      const alvo = [...document.querySelectorAll(".quiz__opcao")].find((b) => /número antigo|E-mail de Gmail|isca/.test(b.textContent));
       alvo.click(); await esperar(200);
-      await clicar(i < 2 ? "Próximo cenário" : "Ver resultado");
+      await clicar(i < 3 ? "Próxima conversa" : "Ver resultado");
     }
-    const quiz = document.querySelector(".quiz")?.textContent ?? "";
+    const simulador = document.querySelector(".quiz")?.textContent ?? "";
     await clicar("Concluir a Trilha");
-    return { quiz, concluida: document.querySelector(".jornada__passo--feito") !== null };
+    return { mapa, simulador, concluida: document.querySelector(".jornada__passo--feito") !== null };
   `);
-  confere("Trilha: quiz chega ao fim com 3 de 3", /acertou 3 de 3/.test(trilha.quiz), trilha.quiz.slice(0, 80));
+  confere("Trilha: mapa com 4 passos", trilha.mapa === 4, String(trilha.mapa));
+  confere("Trilha: simulador chega ao fim com 4 de 4", /acertou 4 de 4/.test(trilha.simulador), trilha.simulador.slice(0, 80));
   confere("Trilha: etapa marcada como concluída", trilha.concluida);
 
-  // ---------- 2. Missão Família ----------
-  await ir("missao");
-  await checagensDaTela("missao");
-  const missao = await js(`${AJUDA}
-    const palavra = document.querySelector(".missao__sugestao")?.textContent.trim();
-    const antes = botao("Missão cumprida").disabled;
-    const caixas = [...document.querySelectorAll(".missao input[type=checkbox]")];
-    for (const i of [0, 2, 3]) { caixas[i].click(); await esperar(100); }
-    const depois = botao("Missão cumprida").disabled;
-    await clicar("Missão cumprida");
-    return { palavra, antes, depois, ok: /Missão cumprida!/.test(document.querySelector(".missao")?.textContent ?? "") };
-  `);
-  confere("Missão: Palavra-Segredo sorteada", /^\S+.*\S+$/.test(missao.palavra ?? ""), missao.palavra);
-  confere("Missão: botão só libera com a Palavra-Segredo + 2 itens", missao.antes === true && missao.depois === false);
-  confere("Missão: missão cumprida", missao.ok);
-
-  // ---------- 3. Checador ----------
+  // ---------- 2. Checar Agora (Detetive IA + Checagem Rápida Offline) ----------
   await ir("checar");
   await checagensDaTela("checar");
+  const detetive = await js(`${AJUDA}
+    await escrever(".detetive__linha-envio textarea", "Mãe, troquei de número, meu zap novo é (86) 99876-5412. Preciso de um Pix de R$ 400 urgente, não conta pro pai.");
+    await clicar("Enviar");
+    for (let i = 0; i < 40 && !document.querySelector(".detetive__falha"); i++) await esperar(150);
+    const enviado = document.querySelector(".detetive__balao--usuario")?.textContent ?? "";
+    const falha = document.querySelector(".detetive__falha")?.textContent ?? "";
+    await clicar("⚡ Abrir a Checagem Rápida Offline");
+    return { enviado, falha, rapida: Boolean(document.querySelector("#checador-texto")) };
+  `);
+  confere("Detetive: telefone vira [OCULTADO] antes de sair do aparelho", /\[OCULTADO\]/.test(detetive.enviado) && !/99876-5412/.test(detetive.enviado), detetive.enviado.slice(0, 120));
+  confere("Detetive: sem servidor, mostra Plano B com a checagem offline", /checagem offline do aparelho achou/.test(detetive.falha), detetive.falha.slice(0, 120));
+  confere("Detetive: botão leva à Checagem Rápida Offline", detetive.rapida);
+
   const checar = await js(`${AJUDA}
     const saida = {};
     for (const ex of ["Familiar em Apuros", "Emprego dos Sonhos", "Golpe da Tarefa"]) {
       await clicar(ex); await esperar(200);
       saida[ex] = {
-        nivel: document.querySelector(".checador__nivel")?.textContent.trim(),
-        resposta: document.querySelector(".checador__resposta-titulo")?.textContent.trim(),
-        padrao: document.querySelector(".checador__padrao strong")?.textContent.trim(),
+        titulo: document.querySelector(".checador__nivel")?.textContent.trim(),
+        padrao: document.querySelector(".checador__acordeao-corpo strong")?.textContent.trim(),
         marcas: document.querySelectorAll(".checador__mensagem mark").length,
       };
     }
@@ -215,12 +230,31 @@ try {
     saida.legitima = document.querySelector(".checador__nivel")?.textContent.trim();
     return saida;
   `);
-  for (const [ex, padrao] of [["Familiar em Apuros", "Familiar em Apuros"], ["Emprego dos Sonhos", "Emprego dos Sonhos"], ["Golpe da Tarefa", "Golpe da Tarefa"]]) {
+  for (const ex of ["Familiar em Apuros", "Emprego dos Sonhos", "Golpe da Tarefa"]) {
     const r = checar[ex];
-    confere(`Checador: ${ex} → sinais fortes, padrão certo e trechos destacados`, /Sinais fortes/.test(r.nivel) && r.padrao === padrao && r.marcas > 0, JSON.stringify(r));
+    confere(`Checador: ${ex} → "não envie", padrão certo e trechos destacados`, /não envie/i.test(r.titulo ?? "") && (r.padrao ?? "").includes(ex) && r.marcas > 0, JSON.stringify(r));
   }
-  confere('Checador: Emprego dos Sonhos responde "Não envie."', checar["Emprego dos Sonhos"].resposta === "Não envie.");
-  confere("Checador: mensagem legítima não dá alerta forte", /Não achei sinais fortes/.test(checar.legitima ?? ""), checar.legitima);
+  confere("Checador: mensagem legítima não dá alerta forte", checar.legitima === "Não há pedido direto de dados", checar.legitima);
+
+  // ---------- 3. Proteger (Missão Família) ----------
+  await ir("missao");
+  await checagensDaTela("missao");
+  const missao = await js(`${AJUDA}
+    const palavra = document.querySelector(".missao__sugestao")?.textContent.trim();
+    const antes = botao("Missão cumprida").disabled;
+    await clicar("👩 Mãe ou pai");
+    const pacto = document.querySelector(".missao__pacto")?.textContent ?? "";
+    const caixas = [...document.querySelectorAll(".missao input[type=checkbox]")];
+    const circuloMarcado = caixas[1].checked;
+    for (const i of [0, 2]) { caixas[i].click(); await esperar(100); }
+    const depois = botao("Missão cumprida").disabled;
+    await clicar("Missão cumprida");
+    return { palavra, antes, pacto, circuloMarcado, depois, ok: /Missão cumprida!/.test(document.querySelector(".missao")?.textContent ?? "") };
+  `);
+  confere("Missão: Palavra-Segredo sorteada", /^\S+.*\S+$/.test(missao.palavra ?? ""), missao.palavra);
+  confere("Missão: Círculo de Confiança monta o combinado e marca o item", /mãe ou pai/.test(missao.pacto) && missao.circuloMarcado, missao.pacto.slice(0, 100));
+  confere("Missão: botão só libera com a Palavra-Segredo + 2 itens", missao.antes === true && missao.depois === false);
+  confere("Missão: missão cumprida", missao.ok);
 
   // ---------- 4. Guardião ----------
   await ir("guardiao");

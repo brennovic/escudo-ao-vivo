@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { analisarMensagem } from "../../engine/antigolpe/index.js";
-import { EXEMPLOS, destacar } from "./ChecadorScreen.jsx";
+import { EXEMPLOS, TITULO_ALTO_SEM_DADOS, destacar } from "./ChecadorScreen.jsx";
 
 describe("Tela 3: exemplos de 1 clique", () => {
   const esperado = { familiar: "familiar_em_apuros", emprego: "emprego_dos_sonhos", tarefa: "golpe_da_tarefa" };
@@ -11,6 +11,13 @@ describe("Tela 3: exemplos de 1 clique", () => {
       expect(r.padroes[0].id).toBe(esperado[ex.id]);
     });
   }
+
+  it("Familiar em Apuros é alto risco sem pedido de dados (título próprio na tela)", () => {
+    const r = analisarMensagem(EXEMPLOS[0].texto);
+    expect(r.nivel).toBe("ALTO");
+    expect(r.posso_enviar.resposta).toBe("NAO_HA_PEDIDO_DE_DADOS");
+    expect(TITULO_ALTO_SEM_DADOS.titulo).toMatch(/não envie nada/);
+  });
 
   it("Emprego dos Sonhos responde NÃO para enviar dados", () => {
     expect(analisarMensagem(EXEMPLOS[1].texto).posso_enviar.resposta).toBe("NAO");

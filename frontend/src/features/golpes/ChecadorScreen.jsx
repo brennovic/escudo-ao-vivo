@@ -42,6 +42,7 @@ const RESPOSTA_UI = {
   SO_DEPOIS_DE_CONFIRMAR: { titulo: "Só depois de confirmar", classe: "confirmar" },
   NAO_HA_PEDIDO_DE_DADOS: { titulo: "Não há pedido direto de dados", classe: "sem" },
 };
+export const TITULO_ALTO_SEM_DADOS = { titulo: "Sinais fortes de golpe: não envie nada", classe: "nao" };
 
 const CANAIS = Object.fromEntries(canaisJson.canais.map((c) => [c.id, c]));
 
@@ -72,7 +73,10 @@ export function destacar(texto, trechos) {
 
 function Resultado({ r, texto, tituloRef }) {
   const nivel = NIVEL_UI[r.nivel] || NIVEL_UI.ATENCAO;
-  const resposta = RESPOSTA_UI[r.posso_enviar.resposta] || RESPOSTA_UI.SO_DEPOIS_DE_CONFIRMAR;
+  const respostaBase = RESPOSTA_UI[r.posso_enviar.resposta] || RESPOSTA_UI.SO_DEPOIS_DE_CONFIRMAR;
+  // Alto risco sem pedido de dados (ex.: pedido de Pix): o título não pode soar como "tudo bem".
+  const resposta =
+    r.nivel === "ALTO" && r.posso_enviar.resposta === "NAO_HA_PEDIDO_DE_DADOS" ? TITULO_ALTO_SEM_DADOS : respostaBase;
   const classeBanner = r.nivel === "ALTO" ? "nao" : resposta.classe;
   const fortes = r.padroes.filter((p) => p.forca === "forte");
   const parciais = r.padroes.filter((p) => p.forca !== "forte");

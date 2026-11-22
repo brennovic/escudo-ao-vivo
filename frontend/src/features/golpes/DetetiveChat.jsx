@@ -503,6 +503,7 @@ export default function DetetiveChat({ onVeredito, onAbrirRapida }) {
             className="visualmente-oculto"
             tabIndex={-1}
             aria-hidden="true"
+            aria-label="Escolher a print"
             onChange={(e) => {
               anexar(e.target.files?.[0]);
               e.target.value = "";

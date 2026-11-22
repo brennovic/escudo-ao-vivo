@@ -20,7 +20,7 @@
   --cor-alerta-fundo: #fdeeee;
   --cor-atencao-texto: #7a4b00;
   --cor-atencao-fundo: #fff3d1;
-  --cor-ok: #199455;
+  --cor-ok: #137a45;
   --cor-ok-fundo: #e7f8ef;
   --cor-foco: #4632d6;
 
@@ -397,9 +397,9 @@ p { margin: 0 0 0.6em; }
 .botao--verde {
   background: var(--cor-ok);
   color: #ffffff;
-  box-shadow: 0 4px 12px rgba(25, 148, 85, 0.22);
+  box-shadow: 0 4px 12px rgba(19, 122, 69, 0.22);
 }
-.botao--verde:hover:not(:disabled) { background: #137643; }
+.botao--verde:hover:not(:disabled) { background: #0f6438; }
 .botao--secundario {
   background: #ffffff;
   color: #2b385c;

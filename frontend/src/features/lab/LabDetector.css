@@ -347,7 +347,7 @@
 
 .estado-INCONCLUSIVO .lab-res-circulo { background: #e39a12; }
 .estado-INDICIOS .lab-res-circulo { background: #d62d2d; }
-.estado-SEM_INDICIOS_SUFICIENTES .lab-res-circulo { background: #199455; }
+.estado-SEM_INDICIOS_SUFICIENTES .lab-res-circulo { background: var(--cor-ok); }
 
 .lab-res-topo h4 {
   margin: 0;
@@ -440,7 +440,7 @@
 
 .lab-res-fazer li::before {
   content: "✔ ";
-  color: #199455;
+  color: var(--cor-ok);
   font-weight: 800;
 }
 

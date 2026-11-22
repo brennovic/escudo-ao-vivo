@@ -293,6 +293,7 @@ export default function DetetiveChat({ onVeredito, onAbrirRapida }) {
   const abortRef = useRef(null);
   const avisou = useRef(false);
   const idTexto = useId();
+  const toque = combina("(pointer: coarse)");
 
   useEffect(() => () => {
     urlsRef.current.forEach((u) => URL.revokeObjectURL(u));
@@ -436,7 +437,11 @@ export default function DetetiveChat({ onVeredito, onAbrirRapida }) {
       <div className="detetive__conversa" role="log" aria-live="polite" aria-label="Conversa com o Detetive">
         {turnos.length === 0 && (
           <div className="detetive__vazio">
-            <p>Comece mandando uma print com 📎, colando com Ctrl+V, ou teste um exemplo:</p>
+            <p>
+              {toque
+                ? "Toque no 📎 para mandar a print, ou teste um exemplo:"
+                : "Comece mandando uma print com 📎, colando com Ctrl+V, ou teste um exemplo:"}
+            </p>
             <div className="checador__exemplos-botoes">
               {EXEMPLOS_DETETIVE.map((ex) => (
                 <button key={ex.id} type="button" className="checador__chip" onClick={() => enviar(ex.texto)}>
@@ -545,7 +550,13 @@ export default function DetetiveChat({ onVeredito, onAbrirRapida }) {
                 enviar();
               }
             }}
-            placeholder={turnos.length ? "Responda ao Detetive ou mande outra print…" : "Cole o texto ou a print (Ctrl+V) aqui…"}
+            placeholder={
+              turnos.length
+                ? "Responda ao Detetive ou mande outra print…"
+                : toque
+                  ? "Escreva ou cole o texto da mensagem…"
+                  : "Cole o texto ou a print (Ctrl+V) aqui…"
+            }
             autoComplete="off"
           />
           <button type="submit" className="botao botao--primario" disabled={carregando || (!texto.trim() && !imagem)}>

@@ -218,8 +218,8 @@ export default function App() {
             </ol>
           </nav>
 
-          <span className="trofeu-pill" title={feitas === ETAPAS.length ? "Jornada completa" : `${feitas} de ${ETAPAS.length} etapas`}>
-            <span aria-hidden="true">🏆</span> {feitas} de {ETAPAS.length}
+          <span className="trofeu-pill" title={feitas === ETAPAS.length ? "Jornada completa" : `${feitas} de ${ETAPAS.length} etapas para o Selo`}>
+            <span aria-hidden="true">🏆</span> {feitas} de {ETAPAS.length} para o Selo
           </span>
           {feitas === ETAPAS.length && (
             <span className="visualmente-oculto">Jornada completa: o selo Guardião está liberado.</span>

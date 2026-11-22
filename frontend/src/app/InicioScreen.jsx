@@ -75,7 +75,7 @@ export default function InicioScreen({ pseudonimo, etapasFeitas = [] }) {
               <span className="inicio-continuar__destino">{continuar.icone} {continuar.titulo}</span>
             </a>
             <span className="inicio-continuar__progresso">
-              🏆 {feitas} de {totalEtapas} etapas
+              🏆 {feitas} de {totalEtapas} etapas para o Selo
             </span>
           </div>
         </div>

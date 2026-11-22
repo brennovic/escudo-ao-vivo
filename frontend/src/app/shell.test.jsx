@@ -65,6 +65,7 @@ describe("shell", () => {
     await irPara("inicio");
     const botao = screen.getByRole("link", { name: /Continuar de onde parei/ });
     expect(botao.getAttribute("href")).toBe("#/checar");
+    expect(screen.getByText(/1 de 3 etapas para o Selo/)).toBeTruthy();
   });
 
   it("sem as 3 etapas, o Guardião mostra como conseguir o selo", async () => {

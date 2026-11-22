@@ -158,6 +158,15 @@ describe("Detetive: leitura em uma tela", () => {
   });
 });
 
+describe("Detetive: textos para tela de toque", () => {
+  it("orienta a tocar no clipe em vez de Ctrl+V", () => {
+    vi.stubGlobal("matchMedia", midia((q) => q.includes("pointer: coarse")));
+    render(<DetetiveChat />);
+    expect(screen.getByText(/Toque no 📎 para mandar a print/)).toBeTruthy();
+    expect(screen.queryByText(/Ctrl\+V/)).toBeNull();
+  });
+});
+
 describe("Checar Agora (abas)", () => {
   it("troca entre Detetive IA e Checagem Rápida Offline", async () => {
     vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new Error("offline"))));

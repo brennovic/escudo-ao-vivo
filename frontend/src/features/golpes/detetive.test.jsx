@@ -131,6 +131,33 @@ describe("Detetive IA (chat)", () => {
   });
 });
 
+const midia = (casa) => (q) => ({ matches: casa(q), media: q, addEventListener() {}, removeEventListener() {} });
+
+describe("Detetive: leitura em uma tela", () => {
+  it("no celular mostra veredito e ações antes da investigação, que vem recolhida", async () => {
+    vi.stubGlobal("matchMedia", midia(() => false));
+    vi.stubGlobal("fetch", vi.fn(() => respostaJson(RESPOSTA_VEREDITO)));
+    render(<DetetiveChat />);
+    fireEvent.click(screen.getByRole("button", { name: "E-mail de vaga com taxa" }));
+    await screen.findByText("Alto risco de golpe");
+    const investigacao = screen.getByText(/Ver a investigação/).closest("details");
+    expect(investigacao.open).toBe(false);
+    const acoes = screen.getByText("Não responda");
+    const tabela = screen.getByRole("table", { hidden: true });
+    expect(acoes.compareDocumentPosition(tabela) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByText(/1 checagens e 1 fontes/)).toBeTruthy();
+  });
+
+  it("na tela grande a investigação já vem aberta", async () => {
+    vi.stubGlobal("matchMedia", midia((q) => q.includes("min-width")));
+    vi.stubGlobal("fetch", vi.fn(() => respostaJson(RESPOSTA_VEREDITO)));
+    render(<DetetiveChat />);
+    fireEvent.click(screen.getByRole("button", { name: "E-mail de vaga com taxa" }));
+    await screen.findByText("Alto risco de golpe");
+    expect(screen.getByText(/Ver a investigação/).closest("details").open).toBe(true);
+  });
+});
+
 describe("Checar Agora (abas)", () => {
   it("troca entre Detetive IA e Checagem Rápida Offline", async () => {
     vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new Error("offline"))));

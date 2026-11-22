@@ -4,6 +4,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { analisarMensagem } from "../../engine/antigolpe/index.js";
 import { hrefDaRota } from "../../app/rotas";
+import { combina } from "../../app/midia";
 import { LIMITE_IMAGEM_BYTES, conversarDetetive, prepararImagem, resumoDoTurno } from "./detetiveApi";
 import { mascararPII } from "./pii";
 
@@ -94,6 +95,11 @@ function CopiarAlerta({ texto }) {
 export function RespostaDetetive({ r, ultima, onResposta, onPedirPrint }) {
   const ui = VEREDITO_UI[r.veredito] ?? VEREDITO_UI.INCONCLUSIVO;
   const precisa = r.status === "precisa_info";
+  // Ação primeiro; a investigação (tabela, checagens, Raio-X e fontes) fica num bloco
+  // recolhível, aberto por padrão só em tela grande.
+  const nChecagens = r.evidencias_tecnicas?.length ?? 0;
+  const nFontes = r.fontes?.length ?? 0;
+  const temInvestigacao = Boolean(r.comparacao?.length || nChecagens || r.raio_x_ia || nFontes);
 
   return (
     <div className="detetive__resposta">
@@ -147,6 +153,26 @@ export function RespostaDetetive({ r, ultima, onResposta, onPedirPrint }) {
         </section>
       )}
 
+      {!precisa && (
+        <section className="detetive__bloco">
+          <h4>✅ O que fazer agora</h4>
+          <ul className="detetive__acoes">
+            {(r.acoes_recomendadas ?? []).map((a) => (
+              <li key={a}>{a}</li>
+            ))}
+            <li>
+              <a href={hrefDaRota("missao")}>👨‍👩‍👧 Fale com seu Círculo de Confiança antes de qualquer passo →</a>
+            </li>
+          </ul>
+          {r.alerta_compartilhavel && <CopiarAlerta texto={r.alerta_compartilhavel} />}
+        </section>
+      )}
+
+      {temInvestigacao && (
+        <details className="detetive__investigacao" open={combina("(min-width: 900px)")}>
+          <summary>
+            🔎 Ver a investigação: tabela, {nChecagens} checagens e {nFontes} fontes
+          </summary>
       {r.comparacao?.length > 0 && (
         <section className="detetive__bloco">
           <div className="detetive__tabela-wrap">
@@ -166,9 +192,9 @@ export function RespostaDetetive({ r, ultima, onResposta, onPedirPrint }) {
                   return (
                     <tr key={`${l.item}-${i}`} className={`detetive__linha--${l.status}`}>
                       <th scope="row">{l.item}</th>
-                      <td>{l.encontrado}</td>
-                      <td>{l.oficial}</td>
-                      <td className="detetive__status">
+                      <td data-rotulo="Na mensagem">{l.encontrado}</td>
+                      <td data-rotulo="Oficial">{l.oficial}</td>
+                      <td className="detetive__status" data-rotulo="Status">
                         <span aria-hidden="true">{st.icone}</span> {st.rotulo}
                       </td>
                     </tr>
@@ -202,21 +228,6 @@ export function RespostaDetetive({ r, ultima, onResposta, onPedirPrint }) {
         </section>
       )}
 
-      {!precisa && (
-        <section className="detetive__bloco">
-          <h4>✅ O que fazer agora</h4>
-          <ul className="detetive__acoes">
-            {(r.acoes_recomendadas ?? []).map((a) => (
-              <li key={a}>{a}</li>
-            ))}
-            <li>
-              <a href={hrefDaRota("missao")}>👨‍👩‍👧 Fale com seu Círculo de Confiança antes de qualquer passo →</a>
-            </li>
-          </ul>
-          {r.alerta_compartilhavel && <CopiarAlerta texto={r.alerta_compartilhavel} />}
-        </section>
-      )}
-
       {r.fontes?.length > 0 && (
         <section className="detetive__bloco">
           <h4>🔗 Fontes consultadas</h4>
@@ -230,6 +241,8 @@ export function RespostaDetetive({ r, ultima, onResposta, onPedirPrint }) {
             ))}
           </ul>
         </section>
+      )}
+        </details>
       )}
 
       <p className="detetive__rodape">

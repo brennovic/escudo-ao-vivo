@@ -318,6 +318,7 @@
     {
       "id": "familiar_em_apuros",
       "nome": "Familiar em Apuros",
+      "como_ia_e_usada": "A clonagem de voz usa gravações de uma pessoa para sintetizar falas com timbre parecido. Mesmo se a voz soar familiar, confirme pelo número que você já conhece.",
       "requer_todos": [
         "pedido_dinheiro"
       ],
@@ -344,6 +345,7 @@
     {
       "id": "falso_vendedor",
       "nome": "Falso Vendedor / Falsa Loja",
+      "como_ia_e_usada": "IA generativa pode produzir fotos e anúncios convincentes. Vídeos manipulados (deepfakes) também podem simular provas, e a compressão do WhatsApp pode apagar pistas visuais.",
       "requer_todos": [
         "pedido_dinheiro"
       ],
@@ -371,6 +373,7 @@
     {
       "id": "falso_advogado",
       "nome": "Falso Advogado",
+      "como_ia_e_usada": "IA generativa pode imitar a linguagem de escritórios e criar imagens de documentos ou comprovantes. Confira o processo no site do tribunal e ligue para o contato salvo.",
       "requer_todos": [
         "se_passa_por_advogado"
       ],
@@ -401,6 +404,7 @@
     {
       "id": "falsa_central",
       "nome": "Falsa Central do Banco",
+      "como_ia_e_usada": "IA pode imitar a voz e a linguagem de um atendente para pressionar você. Encerre o contato e ligue para o banco pelo número oficial.",
       "requer_todos": [
         "se_passa_por_banco"
       ],
@@ -433,6 +437,7 @@
     {
       "id": "emprego_dos_sonhos",
       "nome": "Emprego dos Sonhos",
+      "como_ia_e_usada": "Modelos de linguagem (LLMs) podem escrever vagas personalizadas e convincentes, sem erros aparentes. Confira a vaga no site oficial antes de enviar documentos.",
       "requer_todos": [
         "vaga_facil"
       ],
@@ -465,6 +470,7 @@
     {
       "id": "golpe_da_tarefa",
       "nome": "Golpe da Tarefa",
+      "como_ia_e_usada": "IA generativa pode criar depoimentos e imagens de pagamentos para dar aparência de sucesso. Um print de saldo não comprova que o dinheiro pode ser sacado.",
       "requer_todos": [
         "tarefa_paga"
       ],

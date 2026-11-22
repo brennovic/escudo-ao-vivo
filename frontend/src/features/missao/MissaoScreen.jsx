@@ -9,6 +9,25 @@ import "./missao.css";
 const CANAIS = Object.fromEntries(canaisJson.canais.map((c) => [c.id, c]));
 const MINIMO = 3;
 
+const CIRCULO = [
+  {
+    id: "palavra_segredo",
+    titulo: "Familiar de referência",
+    descricao: "Escolha um familiar de referência e combine pessoalmente com ele a Palavra-Segredo para confirmar pedidos urgentes.",
+  },
+  {
+    id: "adulto_confiavel",
+    titulo: "Adulto de confiança na escola",
+    descricao: "Saiba qual professor ou pessoa da coordenação pode ajudar se algo on-line deixar você preocupado.",
+  },
+  {
+    id: "canal_oficial",
+    titulo: "Canal oficial de ajuda salvo",
+    descricao: "Escolha um canal adequado e salve por conta própria no seu aparelho. Não informe seus dados aqui.",
+    canais: ["bo_facil", "safernet_ajuda", "procon_mppi"],
+  },
+];
+
 const ITENS = [
   {
     id: "palavra_segredo",
@@ -122,11 +141,21 @@ function CirculoDeConfianca({ onMontado }) {
 export default function MissaoScreen({ onConcluir }) {
   const [palavra, setPalavra] = useState(() => gerarPalavraSegredo());
   const [feitos, setFeitos] = useState(() => new Set());
+  const [circuloFeitos, setCirculoFeitos] = useState(() => new Set());
   const [cumprida, setCumprida] = useState(false);
   const pronto = feitos.has("palavra_segredo") && feitos.size >= MINIMO;
 
   function alternar(id) {
     setFeitos((atual) => {
+      const novo = new Set(atual);
+      if (novo.has(id)) novo.delete(id);
+      else novo.add(id);
+      return novo;
+    });
+  }
+
+  function alternarCirculo(id) {
+    setCirculoFeitos((atual) => {
       const novo = new Set(atual);
       if (novo.has(id)) novo.delete(id);
       else novo.add(id);
@@ -181,6 +210,35 @@ export default function MissaoScreen({ onConcluir }) {
                     <span className="missao__fonte">Onde achar: {item.fonte.nome}</span>
                   ))}
               </details>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="missao__circulo" aria-labelledby="missao-circulo">
+        <h2 id="missao-circulo">Meu Círculo de Confiança</h2>
+        <p>Reflita sobre quem pode ajudar. Estas marcações ficam só enquanto esta tela estiver aberta.</p>
+        <ul className="missao__circulo-itens">
+          {CIRCULO.map((item) => (
+            <li key={item.id} className={`cartao missao__circulo-item${circuloFeitos.has(item.id) ? " missao__circulo-item--feito" : ""}`}>
+              <label className="missao__marcar">
+                <input type="checkbox" checked={circuloFeitos.has(item.id)} onChange={() => alternarCirculo(item.id)} />
+                <span>{item.titulo}</span>
+              </label>
+              <p>{item.descricao}</p>
+              {item.canais && (
+                <ul className="missao__canais">
+                  {item.canais.map((id) => {
+                    const canal = CANAIS[id];
+                    return (
+                      <li key={id}>
+                        <strong>{canal.nome}</strong>: {canal.contato} — {canal.quando}
+                        <a href={canal.fonte} target="_blank" rel="noopener noreferrer"> Fonte oficial ↗</a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
             </li>
           ))}
         </ul>

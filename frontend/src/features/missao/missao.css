@@ -1,197 +1,37 @@
-/* Tela 2 "Missão Família" — visual limpo estilo mockups (card hero + checklist compacto) */
-.missao {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.missao__intro {
-  margin: 0;
-  color: var(--cor-texto-suave);
-  font-size: 0.92rem;
-}
-
-/* Card Hero Palavra-Segredo */
-.missao__palavra {
-  background: linear-gradient(135deg, #ece9ff 0%, #e5efff 100%);
-  border: 1px solid #d5ddf8;
-  border-radius: 20px;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.missao__palavra h2 {
-  margin: 0;
-  font-size: 1.15rem;
-  color: #13203b;
-}
-
-.missao__palavra-linha {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-}
-
+/* Tela 2 "Missão Família" — usa os tokens de app/tema.css */
+.missao h2 { font-size: 1.2rem; margin: 0 0 8px; }
+.missao__palavra { margin-top: 16px; }
 .missao__sugestao {
-  flex: 1 1 220px;
-  margin: 0;
-  padding: 14px 18px;
-  border-radius: 14px;
-  background: #ffffff;
-  border: 1.5px solid #cfd9f5;
-  color: var(--cor-roxo);
-  font-size: 1.45rem;
+  margin: 8px 0 12px;
+  padding: 12px 16px;
+  border-radius: var(--raio);
+  background: var(--cor-primaria-clara);
+  color: var(--cor-primaria-escura);
+  font-size: 1.6rem;
   font-weight: 800;
   text-align: center;
   overflow-wrap: anywhere;
 }
-
-.missao__nota {
-  margin: 0;
-  color: #465775;
-  font-size: 0.82rem;
+.missao__nota { color: var(--cor-texto-suave); font-size: 0.9rem; }
+.missao__checklist { margin-top: 24px; }
+.missao__circulo { margin-top: 24px; }
+.missao__circulo > p { color: var(--cor-texto-suave); }
+.missao__circulo-itens { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+.missao__circulo-item { border-left: 6px solid var(--cor-borda); }
+.missao__circulo-item--feito { border-left-color: var(--cor-ok); background: var(--cor-ok-fundo); }
+.missao__circulo-item p { margin: 6px 0 0 36px; }
+.missao__canais { margin: 10px 0 0 36px; padding-left: 20px; display: grid; gap: 8px; }
+.missao__canais a { color: var(--cor-primaria); }
+.missao__itens { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+.missao__item { border-left: 6px solid var(--cor-borda); }
+.missao__item--feito { border-left-color: var(--cor-ok); background: var(--cor-ok-fundo); }
+.missao__item p { margin: 6px 0 0 36px; }
+.missao__marcar { display: flex; align-items: center; gap: 12px; min-height: var(--alvo-toque); font-weight: 700; cursor: pointer; }
+.missao__marcar input { width: 24px; height: 24px; flex: none; accent-color: var(--cor-primaria); }
+.missao__fonte { display: inline-block; margin: 6px 0 0 36px; font-size: 0.9rem; color: var(--cor-primaria); }
+span.missao__fonte { color: var(--cor-texto-suave); }
+.missao__final { margin-top: 20px; }
+.missao__contagem { color: var(--cor-texto-suave); }
+@media (max-width: 420px) {
+  .missao__item p, .missao__fonte, .missao__circulo-item p, .missao__canais { margin-left: 0; }
 }
-
-/* Check-up compacto em acordeões */
-.missao__checklist {
-  background: #ffffff;
-  border: 1px solid var(--cor-borda);
-  border-radius: 20px;
-  padding: 18px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  box-shadow: 0 4px 18px rgba(20, 45, 110, 0.04);
-}
-
-.missao__checklist h2 {
-  margin: 0;
-  font-size: 1.12rem;
-}
-
-.missao__itens {
-  list-style: none;
-  padding: 0;
-  margin: 4px 0 0;
-  display: grid;
-  gap: 8px;
-}
-
-.missao__item {
-  border: 1.5px solid #e2e8f6;
-  border-radius: 14px;
-  background: #f9fbff;
-  padding: 10px 14px;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-.missao__item--feito {
-  border-color: #a8dfbf;
-  background: #edf9f2;
-}
-
-.missao__marcar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 40px;
-  font-weight: 700;
-  font-size: 0.94rem;
-  color: #162440;
-  cursor: pointer;
-}
-
-.missao__marcar input {
-  width: 22px;
-  height: 22px;
-  flex: none;
-  accent-color: var(--cor-ok);
-}
-
-.missao__detalhe {
-  margin-left: 34px;
-}
-
-.missao__detalhe summary {
-  min-height: 28px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--cor-primaria);
-}
-
-.missao__detalhe p {
-  margin: 4px 0 6px;
-  font-size: 0.86rem;
-  color: #364865;
-  line-height: 1.45;
-}
-
-.missao__fonte {
-  display: inline-block;
-  font-size: 0.8rem;
-  color: var(--cor-primaria);
-}
-
-span.missao__fonte {
-  color: var(--cor-texto-suave);
-}
-
-.missao__final {
-  background: #ffffff;
-  border: 1px solid var(--cor-borda);
-  border-radius: 18px;
-  padding: 14px 18px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.missao__contagem {
-  margin: 0;
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--cor-texto-suave);
-}
-
-@media (max-width: 480px) {
-  .missao__detalhe { margin-left: 0; }
-}
-
-/* Círculo de Confiança */
-.missao__circulo {
-  background: linear-gradient(135deg, #e7f8ef 0%, #eef6ff 100%);
-  border: 1px solid #c8e9d7;
-  border-radius: 20px;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.missao__circulo h2 { margin: 0; font-size: 1.15rem; color: #13203b; }
-.missao__circulo .missao__detalhe { margin-left: 0; }
-.missao__circulo ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 0.9rem; }
-.missao__papeis { display: flex; flex-wrap: wrap; gap: 8px; }
-.missao__papel {
-  padding: 9px 14px;
-  border-radius: 999px;
-  border: 2px solid #cfe0d6;
-  background: #fff;
-  color: #1d2d4a;
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-.missao__papel:hover:not(:disabled) { border-color: var(--cor-ok); }
-.missao__papel:disabled { opacity: 0.45; cursor: not-allowed; }
-.missao__papel--marcado { border-color: var(--cor-ok); background: var(--cor-ok); color: #fff; }
-.missao__pacto { padding: 12px 14px; border-radius: 14px; background: #fff; border: 1px dashed var(--cor-ok); font-size: 0.93rem; }
-
-.missao__pacto .icone { color: var(--cor-ok); margin-right: 4px; }
-
-.missao__papel { display: inline-flex; align-items: center; gap: 6px; }

@@ -1,104 +1,76 @@
-// Tela 1 — Trilha de Aprendizagem (focada apenas em Microlição + Quiz, sem misturar o Laboratório).
+// Etapa 1 "Aprender": Trilha Guiada em um mapa visual de 4 passos rápidos (≈7 min).
+// 1. Como a IA funciona (cartões curtos + antes/depois + verificação)  2. Mito ou Verdade?
+// 3. Simulador: você cairia? (chat de WhatsApp, e-mail e áudio)        4. Mão na massa (Detetive IA / Laboratório)
+// O andamento dos passos fica só na memória da tela; no aparelho vai apenas "trilha concluída".
 import { useId, useState } from "react";
 import licao from "../../data/trilha/microlicao.json";
 import { hrefDaRota } from "../../app/rotas";
 import Externo from "../../app/Externo";
+import TextoComGlossario from "./Glossario.jsx";
 import "./trilha.css";
+import "./trilha-mapa.css";
 
-function MascoteRoboIA() {
-  return (
-    <svg viewBox="0 0 240 160" width="220" height="146" aria-hidden="true">
-      <defs>
-        <linearGradient id="chipGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#1e90ff" />
-          <stop offset="100%" stopColor="#354ce6" />
-        </linearGradient>
-      </defs>
-      <ellipse cx="130" cy="86" rx="95" ry="56" fill="#eceeff" />
-      <rect x="44" y="42" width="64" height="64" rx="14" fill="url(#chipGrad)" />
-      <text x="76" y="84" textAnchor="middle" fill="#fff" fontSize="28" fontWeight="800" fontFamily="Segoe UI, sans-serif">IA</text>
-      <path d="M58 30v10M76 30v10M94 30v10M58 108v10M76 108v10M94 108v10" stroke="#45b7ff" strokeWidth="4" strokeLinecap="round" />
-      <path d="M24 58l10 4M22 74h12M24 90l10-4" stroke="#f7c948" strokeWidth="4" strokeLinecap="round" />
-      <line x1="170" y1="20" x2="170" y2="38" stroke="#2c63f0" strokeWidth="4" strokeLinecap="round" />
-      <circle cx="170" cy="18" r="6" fill="#2c63f0" />
-      <rect x="128" y="38" width="84" height="68" rx="24" fill="#ffffff" stroke="#c8d2f0" strokeWidth="3" />
-      <rect x="140" y="50" width="60" height="40" rx="14" fill="#131c44" />
-      <path d="M153 72c2-6 10-6 12 0M175 72c2-6 10-6 12 0" fill="none" stroke="#45e3ff" strokeWidth="4" strokeLinecap="round" />
-      <path d="M164 81q6 5 12 0" fill="none" stroke="#45e3ff" strokeWidth="3" strokeLinecap="round" />
-      <rect x="136" y="110" width="68" height="36" rx="18" fill="#ffffff" stroke="#c8d2f0" strokeWidth="3" />
-      <circle cx="170" cy="128" r="7" fill="#4632d6" />
-    </svg>
-  );
-}
+export const IDS_PASSOS = licao.mapa.map((p) => p.id);
+export const PASSOS_OBRIGATORIOS = ["como_funciona", "mito_verdade", "simulador"];
+const G = licao.glossario;
 
-function Microlicao({ onEntendeu, entendeu, onIrParaQuiz }) {
-  const [passo, setPasso] = useState(0);
+function ComoFunciona({ feito, onFeito, onSeguir }) {
+  const total = licao.passos.length;
+  const [i, setI] = useState(feito ? total + 1 : 0);
   const [escolha, setEscolha] = useState(null);
   const [confirmado, setConfirmado] = useState(false);
   const idGrupo = useId();
-
-  const total = licao.passos.length;
-  const atual = licao.passos[passo];
-  const naVerificacao = passo >= total;
+  const noAntesDepois = i === total;
+  const naVerificacao = i > total;
+  const cartao = licao.passos[i];
   const opcao = licao.verificacao.opcoes.find((o) => o.id === escolha);
 
-  const verificar = () => {
-    if (!opcao) return;
-    setConfirmado(true);
-    if (opcao.correta) onEntendeu();
-  };
-
   return (
-    <section className="micro-card" aria-labelledby="parte-licao">
-      <div className="micro-progresso-trilho" aria-hidden="true">
-        {licao.passos.map((p, i) => (
-          <span key={p.id} className={i <= passo ? "micro-ponto micro-ponto--feito" : "micro-ponto"} />
+    <section className="passo-card" aria-labelledby="passo1-titulo">
+      <div className="passo-card__pontos" aria-hidden="true">
+        {Array.from({ length: total + 2 }, (_, k) => (
+          <span key={k} className={k <= i ? "passo-ponto passo-ponto--feito" : "passo-ponto"} />
         ))}
-        <span className={naVerificacao ? "micro-ponto micro-ponto--feito" : "micro-ponto"} />
       </div>
 
-      <div className="micro-hero">
-        <div>
-          <span className="micro-pill">
-            <span aria-hidden="true">📖</span>{" "}
-            {naVerificacao ? "Microlição · Verificação" : `Microlição · Parte ${passo + 1} de ${total}`}
-          </span>
-          <h2 id="parte-licao" className="micro-titulo">
-            {naVerificacao ? licao.titulo : atual.titulo}
-          </h2>
-          <p className="micro-texto">
-            {naVerificacao
-              ? "Uma IA aprende com muitos exemplos, como fotos, textos e vídeos — e pode errar quando a imagem perde qualidade."
-              : atual.texto}
+      {!noAntesDepois && !naVerificacao && (
+        <div className="cartao-ia" key={cartao.id}>
+          <span className="cartao-ia__icone" aria-hidden="true">{cartao.icone}</span>
+          <h3 id="passo1-titulo" className="cartao-ia__titulo">{cartao.titulo}</h3>
+          <p className="cartao-ia__texto"><TextoComGlossario texto={cartao.texto} glossario={G} /></p>
+          <p className="cartao-ia__exemplo">
+            <span aria-hidden="true">📱</span> <strong>No dia a dia:</strong> <TextoComGlossario texto={cartao.exemplo} glossario={G} />
           </p>
+          <p className="cartao-ia__lembrete"><span aria-hidden="true">💡</span> {cartao.lembrete}</p>
         </div>
-        <div className="micro-ilustracao">
-          <MascoteRoboIA />
-        </div>
-      </div>
+      )}
 
-      <div className="micro-lembrete">
-        <span className="micro-lembrete__ico" aria-hidden="true">💡</span>
-        <div>
-          <strong>Lembre-se:</strong>
-          <span>
-            {naVerificacao
-              ? "A IA não pensa como nós, ela encontra padrões nos dados!"
-              : atual.lembrete}
-          </span>
+      {noAntesDepois && (
+        <div className="antes-depois">
+          <h3 id="passo1-titulo">{licao.antes_depois.titulo}</h3>
+          <div className="antes-depois__grade">
+            <div className="antes-depois__lado antes-depois__lado--antes">
+              <span className="antes-depois__rotulo">Antes</span>
+              <p>{licao.antes_depois.antes}</p>
+            </div>
+            <span className="antes-depois__seta" aria-hidden="true">→</span>
+            <div className="antes-depois__lado antes-depois__lado--depois">
+              <span className="antes-depois__rotulo">Com IA</span>
+              <p><TextoComGlossario texto={licao.antes_depois.depois} glossario={G} /></p>
+            </div>
+          </div>
         </div>
-      </div>
+      )}
 
       {naVerificacao && (
         <fieldset className="micro-verificacao">
-          <legend>
+          <legend id="passo1-titulo">
             <span aria-hidden="true">❓</span> {licao.verificacao.pergunta}
           </legend>
           <div className="micro-opcoes-grid">
             {licao.verificacao.opcoes.map((o) => {
               const marcada = escolha === o.id;
-              const classe =
-                confirmado && marcada ? (o.correta ? " opcao--certa" : " opcao--errada") : "";
+              const classe = confirmado && marcada ? (o.correta ? " opcao--certa" : " opcao--errada") : "";
               return (
                 <label key={o.id} className={`opcao${classe}`}>
                   <input
@@ -116,7 +88,6 @@ function Microlicao({ onEntendeu, entendeu, onIrParaQuiz }) {
               );
             })}
           </div>
-
           {confirmado && opcao && (
             <p className={`aviso-bloco ${opcao.correta ? "aviso-bloco--ok" : "aviso-bloco--erro"}`} role="status">
               {opcao.feedback}
@@ -125,37 +96,31 @@ function Microlicao({ onEntendeu, entendeu, onIrParaQuiz }) {
         </fieldset>
       )}
 
-      <div className="micro-acoes">
-        {passo > 0 && (
-          <button
-            type="button"
-            className="botao botao--secundario"
-            onClick={() => setPasso((p) => p - 1)}
-          >
+      <div className="passo-card__acoes">
+        {i > 0 && (
+          <button type="button" className="botao botao--secundario" onClick={() => setI((n) => n - 1)}>
             ← Voltar
           </button>
         )}
-
         {!naVerificacao ? (
-          <button
-            type="button"
-            className="botao botao--roxo"
-            onClick={() => setPasso((p) => p + 1)}
-          >
-            {passo === total - 1 ? "Ir para a verificação →" : "Continuar →"}
+          <button type="button" className="botao botao--roxo" onClick={() => setI((n) => n + 1)}>
+            {noAntesDepois ? "Testar o que aprendi →" : "Próximo cartão →"}
           </button>
-        ) : entendeu ? (
-          <button type="button" className="botao botao--roxo" onClick={onIrParaQuiz}>
-            Ir para o Quiz dos Golpes →
+        ) : feito ? (
+          <button type="button" className="botao botao--roxo" onClick={onSeguir}>
+            Ir para Mito ou Verdade →
           </button>
         ) : (
           <button
             type="button"
             className="botao botao--roxo"
             disabled={!escolha}
-            onClick={verificar}
+            onClick={() => {
+              setConfirmado(true);
+              if (opcao?.correta) onFeito();
+            }}
           >
-            Verificar Resposta →
+            Verificar resposta →
           </button>
         )}
       </div>
@@ -163,86 +128,184 @@ function Microlicao({ onEntendeu, entendeu, onIrParaQuiz }) {
   );
 }
 
+function MitoOuVerdade({ feito, onFeito, onSeguir }) {
+  const [viradas, setViradas] = useState(() => new Set(feito ? licao.mitos.map((m) => m.id) : []));
+
+  function virar(id) {
+    if (viradas.has(id)) return;
+    const novo = new Set(viradas);
+    novo.add(id);
+    setViradas(novo);
+    if (novo.size === licao.mitos.length) onFeito();
+  }
+
+  const todas = viradas.size === licao.mitos.length;
+  return (
+    <section className="passo-card" aria-labelledby="passo2-titulo">
+      <h3 id="passo2-titulo" className="passo-card__titulo">Mito ou Verdade? Toque para virar cada carta.</h3>
+      <div className="mitos">
+        {licao.mitos.map((m) => {
+          const virada = viradas.has(m.id);
+          return (
+            <button
+              key={m.id}
+              type="button"
+              className={`mito${virada ? " mito--virada" : ""}${virada ? (m.verdade ? " mito--verdade" : " mito--mito") : ""}`}
+              aria-pressed={virada}
+              onClick={() => virar(m.id)}
+            >
+              {virada ? (
+                <>
+                  <span className="mito__selo">{m.verdade ? "✅ Verdade" : "❌ Mito"}</span>
+                  <span className="mito__texto">{m.explicacao}</span>
+                </>
+              ) : (
+                <>
+                  <span className="mito__frase">“{m.frente}”</span>
+                  <span className="mito__dica">Toque para virar ↻</span>
+                </>
+              )}
+            </button>
+          );
+        })}
+      </div>
+      {todas && (
+        <p className="glossario-dica">
+          Palavras novas: {Object.keys(G).slice(0, 4).map((t, k) => (
+            <span key={t}>{k > 0 && " · "}<TextoComGlossario texto={t} glossario={G} /></span>
+          ))}
+        </p>
+      )}
+      <div className="passo-card__acoes">
+        <button type="button" className="botao botao--roxo" disabled={!todas} onClick={onSeguir}>
+          {todas ? "Ir para o Simulador →" : `Vire as ${licao.mitos.length - viradas.size} carta(s) que faltam`}
+        </button>
+      </div>
+    </section>
+  );
+}
+
+function Simulador({ feito, onFeito, onSeguir }) {
+  return (
+    <section className="passo-card" aria-labelledby="passo3-titulo">
+      <h3 id="passo3-titulo" className="passo-card__titulo">Simulador: você cairia?</h3>
+      <p className="passo-card__sub">4 conversas inventadas, parecidas com as que chegam no celular. Escolha o que você faria.</p>
+      <Externo id="QuizPrebunking" props={{ onConcluir: onFeito }} />
+      {feito && (
+        <div className="passo-card__acoes">
+          <button type="button" className="botao botao--roxo" onClick={onSeguir}>Ir para Mão na massa →</button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function MaoNaMassa({ onFeito }) {
+  return (
+    <section className="passo-card" aria-labelledby="passo4-titulo">
+      <h3 id="passo4-titulo" className="passo-card__titulo">Mão na massa: teste uma mensagem ou um vídeo</h3>
+      <div className="mao-na-massa">
+        <a className="mao-na-massa__opcao" href={hrefDaRota("checar")} onClick={onFeito}>
+          <span aria-hidden="true">🕵️</span>
+          <strong>Checar uma mensagem com o Detetive IA</strong>
+          <span>Mande a print de um e-mail, WhatsApp ou vaga. Ele pesquisa a empresa e o site.</span>
+        </a>
+        <a className="mao-na-massa__opcao" href={hrefDaRota("lab")} onClick={onFeito}>
+          <span aria-hidden="true">🧪</span>
+          <strong>Testar um vídeo no Laboratório de IA</strong>
+          <span>Veja na prática quando a IA acerta, erra ou diz “inconclusivo”.</span>
+        </a>
+      </div>
+    </section>
+  );
+}
+
 export default function TrilhaScreen({ onConcluir, concluida }) {
-  const [aba, setAba] = useState("microlicao"); // microlicao | quiz
-  const [entendeu, setEntendeu] = useState(concluida);
-  const [quizFeito, setQuizFeito] = useState(concluida);
+  const [atual, setAtual] = useState("como_funciona");
+  const [feitos, setFeitos] = useState(() => new Set(concluida ? IDS_PASSOS : []));
+  const marcar = (id) => setFeitos((s) => (s.has(id) ? s : new Set([...s, id])));
+  const proximo = (id) => IDS_PASSOS[Math.min(IDS_PASSOS.indexOf(id) + 1, IDS_PASSOS.length - 1)];
+  const seguir = (id) => {
+    setAtual(proximo(id));
+    window.scrollTo?.(0, 0);
+  };
+  const prontos = PASSOS_OBRIGATORIOS.every((id) => feitos.has(id));
+  const pct = Math.round((feitos.size / IDS_PASSOS.length) * 100);
 
   return (
     <div className="trilha">
-      {/* 2 abas limpas: só aprendizado (o Laboratório agora tem sua tela própria #/lab!) */}
-      <div className="trilha-abas trilha-abas--duas" role="tablist" aria-label="Atividades da Trilha">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={aba === "microlicao"}
-          className={`trilha-aba${aba === "microlicao" ? " ativa" : ""}`}
-          onClick={() => setAba("microlicao")}
-        >
-          <span aria-hidden="true">📖</span>
-          <span>1. Microlição: Como uma IA aprende</span>
-          {entendeu && <span className="trilha-aba__check">✓</span>}
-        </button>
-
-        <button
-          type="button"
-          role="tab"
-          aria-selected={aba === "quiz"}
-          className={`trilha-aba${aba === "quiz" ? " ativa" : ""}`}
-          onClick={() => setAba("quiz")}
-        >
-          <span aria-hidden="true">🎮</span>
-          <span>2. Quiz dos Golpes do Piauí</span>
-          {quizFeito && <span className="trilha-aba__check">✓</span>}
-        </button>
-      </div>
-
-      {aba === "microlicao" ? (
-        <Microlicao
-          entendeu={entendeu}
-          onEntendeu={() => setEntendeu(true)}
-          onIrParaQuiz={() => setAba("quiz")}
-        />
-      ) : (
-        <section className="trilha-quiz-card" aria-labelledby="parte-quiz">
-          <div className="trilha-quiz-topo">
-            <div>
-              <h2 id="parte-quiz" style={{ margin: 0 }}>Quiz: golpes que mais aparecem no Piauí</h2>
-              <p style={{ margin: "4px 0 0", color: "var(--cor-texto-suave)", fontSize: "0.9rem" }}>
-                3 cenários rápidos com feedback explicado.
-              </p>
-            </div>
-            {quizFeito && <span className="selo-etiqueta">✓ Quiz concluído</span>}
+      <header className="trilha-topo">
+        <div>
+          <h2 className="trilha-topo__titulo">🎓 Aprender: Trilha Guiada</h2>
+          <p className="trilha-topo__sub">4 passos rápidos, uns 7 minutos. Sem textão.</p>
+        </div>
+        <div className="trilha-progresso" aria-label={`${feitos.size} de ${IDS_PASSOS.length} passos feitos`}>
+          <div className="trilha-progresso__barra" aria-hidden="true">
+            <span style={{ width: `${pct}%` }} />
           </div>
-          <Externo id="QuizPrebunking" props={{ onConcluir: () => setQuizFeito(true) }} />
-        </section>
+          <span className="trilha-progresso__texto">{feitos.size} de {IDS_PASSOS.length} passos</span>
+        </div>
+      </header>
+
+      <nav aria-label="Mapa da trilha">
+        <ol className="trilha-mapa">
+          {licao.mapa.map((p) => {
+            const feito = feitos.has(p.id);
+            const ehAtual = atual === p.id;
+            return (
+              <li key={p.id}>
+                <button
+                  type="button"
+                  className={`trilha-mapa__passo${ehAtual ? " trilha-mapa__passo--atual" : ""}${feito ? " trilha-mapa__passo--feito" : ""}`}
+                  aria-current={ehAtual ? "step" : undefined}
+                  onClick={() => setAtual(p.id)}
+                >
+                  <span className="trilha-mapa__numero" aria-hidden="true">{feito ? "✓" : p.numero}</span>
+                  <span className="trilha-mapa__icone" aria-hidden="true">{p.icone}</span>
+                  <span className="trilha-mapa__nome">{p.nome}</span>
+                  <span className="trilha-mapa__meta">⏱ {p.tempo} · {p.formato}</span>
+                  {feito && <span className="visualmente-oculto"> (feito)</span>}
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+
+      {atual === "como_funciona" && (
+        <ComoFunciona feito={feitos.has("como_funciona")} onFeito={() => marcar("como_funciona")} onSeguir={() => seguir("como_funciona")} />
       )}
+      {atual === "mito_verdade" && (
+        <MitoOuVerdade feito={feitos.has("mito_verdade")} onFeito={() => marcar("mito_verdade")} onSeguir={() => seguir("mito_verdade")} />
+      )}
+      {atual === "simulador" && (
+        <Simulador feito={feitos.has("simulador")} onFeito={() => marcar("simulador")} onSeguir={() => seguir("simulador")} />
+      )}
+      {atual === "teste_real" && <MaoNaMassa onFeito={() => marcar("teste_real")} />}
 
       <section className="cartao trilha__fim" aria-labelledby="fim-trilha">
         <h2 id="fim-trilha" className="visualmente-oculto">Fechar a Trilha</h2>
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 14 }}>
-          <ul className="trilha__checklist">
-            <li className={entendeu ? "feito" : undefined}>{entendeu ? "✓" : "○"} Microlição</li>
-            <li className={quizFeito ? "feito" : undefined}>{quizFeito ? "✓" : "○"} Quiz dos golpes</li>
-          </ul>
-          <a className="botao botao--texto" href={hrefDaRota("lab")}>
-            🧪 Testar na prática no Laboratório de IA →
-          </a>
-        </div>
-
+        <p className="trilha__fim-texto">
+          {prontos ? "Você já sabe o essencial. Bora fechar a Trilha!" : "Faça os passos 1, 2 e 3 para concluir a Trilha."}
+        </p>
         {concluida ? (
-          <span style={{ color: "var(--cor-ok)", fontWeight: 800 }}>✓ Trilha concluída</span>
+          <span className="trilha__ok">✓ Trilha concluída</span>
         ) : (
-          <button
-            type="button"
-            className="botao botao--verde"
-            disabled={!entendeu}
-            onClick={onConcluir}
-          >
-            {entendeu ? "Concluir a Trilha ✓" : "Complete a Microlição para concluir"}
+          <button type="button" className="botao botao--verde" disabled={!prontos} onClick={onConcluir}>
+            {prontos ? "Concluir a Trilha ✓" : "Complete os passos 1 a 3"}
           </button>
         )}
       </section>
+
+      <details className="trilha-professores">
+        <summary>👩‍🏫 {licao.para_professores.titulo}</summary>
+        <p>{licao.para_professores.texto}</p>
+        <ul>
+          {licao.para_professores.normas.map((n) => (
+            <li key={n}>{n}</li>
+          ))}
+        </ul>
+      </details>
     </div>
   );
 }

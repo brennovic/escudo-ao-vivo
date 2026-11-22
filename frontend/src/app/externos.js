@@ -19,7 +19,7 @@ function carregar(caminho) {
 
 export const EXTERNOS = {
   LabDetector: { componente: carregar("../features/lab/LabDetector.jsx"), nome: "Laboratório de IA", dono: "Brenno" },
-  QuizPrebunking: { componente: carregar("../features/golpes/QuizPrebunking.jsx"), nome: "Quiz dos golpes", dono: "Cadu" },
-  ChecadorScreen: { componente: carregar("../features/golpes/ChecadorScreen.jsx"), nome: "Posso enviar meus dados?", dono: "Cadu" },
+  QuizPrebunking: { componente: carregar("../features/golpes/QuizPrebunking.jsx"), nome: "Simulador de golpes", dono: "Cadu" },
+  ChecadorScreen: { componente: carregar("../features/golpes/ChecadorScreen.jsx"), nome: "Checar Agora (Detetive IA)", dono: "Cadu" },
   MissaoScreen: { componente: carregar("../features/missao/MissaoScreen.jsx"), nome: "Missão Família", dono: "Cadu" },
 };

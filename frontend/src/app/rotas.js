@@ -3,10 +3,10 @@
 // #/trilha, #/missao, #/checar, #/guardiao (jornada) e #/seus-dados (privacidade).
 
 export const ROTAS = [
-  { id: "trilha", numero: 1, titulo: "Trilha no laboratório", curto: "Trilha", etapa: "trilha" },
-  { id: "missao", numero: 2, titulo: "Missão Família", curto: "Missão", etapa: "missao_familia" },
-  { id: "checar", numero: 3, titulo: "Posso enviar meus dados?", curto: "Checar", etapa: "checador" },
-  { id: "guardiao", numero: 4, titulo: "Guardião", curto: "Guardião", etapa: null },
+  { id: "trilha", numero: 1, titulo: "Aprender: Trilha Guiada", curto: "Aprender", icone: "🎓", etapa: "trilha" },
+  { id: "checar", numero: 2, titulo: "Checar Agora: Detetive IA", curto: "Checar", icone: "🕵️", etapa: "checador" },
+  { id: "missao", numero: 3, titulo: "Proteger: Missão Família", curto: "Proteger", icone: "🛡️", etapa: "missao_familia" },
+  { id: "guardiao", numero: 4, titulo: "Selo Guardião", curto: "Selo", icone: "🏅", etapa: null },
 ];
 
 export const PAGINAS_EXTRAS = [
@@ -35,6 +35,11 @@ export function ehDaJornada(id) {
 
 export function hrefDaRota(id) {
   return `#/${id}`;
+}
+
+/** Primeira etapa da jornada ainda não feita (para o "Continuar de onde parei"). */
+export function proximaRotaPendente(etapasFeitas = []) {
+  return ROTAS.find((r) => r.etapa && !etapasFeitas.includes(r.etapa)) ?? ROTAS[ROTAS.length - 1];
 }
 
 export function rotaVizinha(id, passo) {

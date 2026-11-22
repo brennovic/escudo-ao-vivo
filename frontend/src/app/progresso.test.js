@@ -70,19 +70,19 @@ describe("progresso da jornada", () => {
 });
 
 describe("rotas por hash", () => {
-  it("lê as 4 rotas e cai na trilha quando não conhece", () => {
+  it("lê as 4 rotas e cai na tela inicial quando não conhece", () => {
     expect(lerRota("#/trilha")).toBe("trilha");
     expect(lerRota("#/missao")).toBe("missao");
     expect(lerRota("#/checar")).toBe("checar");
     expect(lerRota("#/GUARDIAO")).toBe("guardiao");
     expect(lerRota("#/guardiao?x=1")).toBe("guardiao");
-    expect(lerRota("")).toBe("trilha");
-    expect(lerRota("#/dm")).toBe("trilha"); // não existe rota de mensagem privada
+    expect(lerRota("")).toBe("inicio");
+    expect(lerRota("#/dm")).toBe("inicio"); // não existe rota de mensagem privada
   });
 
   it("sabe a etapa anterior e a próxima", () => {
     expect(rotaVizinha("trilha", -1)).toBeNull();
-    expect(rotaVizinha("trilha", 1).id).toBe("missao");
+    expect(rotaVizinha("trilha", 1).id).toBe("checar");
     expect(rotaVizinha("guardiao", 1)).toBeNull();
   });
 });

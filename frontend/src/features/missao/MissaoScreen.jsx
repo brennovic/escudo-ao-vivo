@@ -1,5 +1,5 @@
-// Tela 2 "Missão Família" (VJ-14): visual limpo com card hero e check-up em acordeões.
-// Nada é guardado: a Palavra-Segredo e as caixas marcadas somem ao sair da tela.
+// "Proteger: Missão Família" (VJ-14): Palavra-Segredo, Círculo de Confiança e check-up em acordeões.
+// Nada é guardado: a Palavra-Segredo, o círculo e as caixas marcadas somem ao sair da tela.
 import { useState } from "react";
 import canaisJson from "../../data/golpes/canais.json";
 import { gerarPalavraSegredo } from "./palavraSegredo.js";
@@ -13,6 +13,12 @@ const ITENS = [
     id: "palavra_segredo",
     titulo: "Combinar a Palavra-Segredo (obrigatório)",
     como: "Escolham juntos, pessoalmente, uma palavra que só a família sabe. Se alguém pedir dinheiro por mensagem, pergunte a palavra antes de qualquer Pix.",
+    fonte: null,
+  },
+  {
+    id: "circulo_confianca",
+    titulo: "Montar o Círculo de Confiança",
+    como: "Escolha até 3 pessoas (pelo papel, sem precisar escrever nomes) e combine: antes de pagar, mandar documento ou clicar em link estranho, você mostra a mensagem para uma delas.",
     fonte: null,
   },
   {
@@ -40,6 +46,77 @@ const ITENS = [
     fonte: { nome: CANAIS.med_pix.fonte_nome, link: CANAIS.med_pix.fonte },
   },
 ];
+
+export const PAPEIS_CIRCULO = [
+  { id: "mae_pai", rotulo: "Mãe ou pai", icone: "👩" },
+  { id: "responsavel", rotulo: "Responsável", icone: "🧑‍🍼" },
+  { id: "avos", rotulo: "Avó ou avô", icone: "👵" },
+  { id: "irmaos", rotulo: "Irmã(o) mais velha(o)", icone: "🧑" },
+  { id: "tios", rotulo: "Tia ou tio", icone: "🧔" },
+  { id: "professor", rotulo: "Professor(a)", icone: "👩‍🏫" },
+];
+const MAX_CIRCULO = 3;
+
+const QUANDO_ACIONAR = [
+  "Pedido de Pix, depósito ou taxa (mesmo de \"parente\").",
+  "Vaga ou prêmio que pede documento, selfie ou pagamento.",
+  "Link para \"regularizar conta\" ou código que chegou por SMS.",
+  "Áudio ou vídeo de alguém conhecido pedindo algo com pressa.",
+];
+
+function CirculoDeConfianca({ onMontado }) {
+  const [escolhidos, setEscolhidos] = useState([]);
+  const cheio = escolhidos.length >= MAX_CIRCULO;
+
+  function alternar(id) {
+    const atual = escolhidos;
+    const novo = atual.includes(id) ? atual.filter((x) => x !== id) : atual.length < MAX_CIRCULO ? [...atual, id] : atual;
+    setEscolhidos(novo);
+    if (novo.length > 0) onMontado();
+  }
+
+  return (
+    <section className="missao__circulo" aria-labelledby="missao-circulo">
+      <h2 id="missao-circulo">2. Círculo de Confiança</h2>
+      <p className="missao__intro">
+        Escolha até {MAX_CIRCULO} pessoas que você vai procurar antes de agir numa mensagem suspeita. Só o papel, sem nomes.
+      </p>
+      <div className="missao__papeis" role="group" aria-label="Pessoas do seu Círculo de Confiança">
+        {PAPEIS_CIRCULO.map((p) => {
+          const marcado = escolhidos.includes(p.id);
+          return (
+            <button
+              key={p.id}
+              type="button"
+              className={`missao__papel${marcado ? " missao__papel--marcado" : ""}`}
+              aria-pressed={marcado}
+              disabled={!marcado && cheio}
+              onClick={() => alternar(p.id)}
+            >
+              <span aria-hidden="true">{p.icone}</span> {p.rotulo}
+            </button>
+          );
+        })}
+      </div>
+      {escolhidos.length > 0 && (
+        <div className="missao__pacto" role="status">
+          <strong>🤝 Meu combinado:</strong>{" "}
+          antes de pagar, mandar documento ou clicar em link estranho, eu mostro a mensagem para{" "}
+          {escolhidos.map((id) => PAPEIS_CIRCULO.find((p) => p.id === id).rotulo.toLowerCase()).join(", ")}.
+        </div>
+      )}
+      <details className="missao__detalhe">
+        <summary>Quando acionar o círculo?</summary>
+        <ul>
+          {QUANDO_ACIONAR.map((q) => (
+            <li key={q}>{q}</li>
+          ))}
+        </ul>
+      </details>
+      <p className="missao__nota">Nada disso é guardado. O Detetive IA e o Checador lembram você do seu círculo nas ações.</p>
+    </section>
+  );
+}
 
 export default function MissaoScreen({ onConcluir }) {
   const [palavra, setPalavra] = useState(() => gerarPalavraSegredo());
@@ -77,8 +154,10 @@ export default function MissaoScreen({ onConcluir }) {
         </p>
       </section>
 
+      <CirculoDeConfianca onMontado={() => setFeitos((a) => (a.has("circulo_confianca") ? a : new Set([...a, "circulo_confianca"])))} />
+
       <section className="missao__checklist" aria-labelledby="missao-checkup">
-        <h2 id="missao-checkup">2. Check-up da família</h2>
+        <h2 id="missao-checkup">3. Check-up da família</h2>
         <p className="missao__intro">
           Marque a Palavra-Segredo e pelo menos mais {MINIMO - 1} itens para concluir.
         </p>

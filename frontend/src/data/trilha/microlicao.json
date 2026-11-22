@@ -1,60 +1,109 @@
 {
-  "versao": "2026-11-20.1",
-  "titulo": "Como uma IA aprende (e por que ela às vezes diz \"não sei\")",
-  "contexto": {
-    "texto": "Esta etapa é feita no laboratório de informática da escola, com o professor junto.",
-    "normas": [
-      "A Lei 15.100/2025 só permite usar aparelhos eletrônicos na aula para fins pedagógicos, com orientação do professor.",
-      "A Resolução CNE/CP nº 1/2026 (art. 23) pede mediação do professor no uso de IA generativa nos Anos Finais do Ensino Fundamental."
-    ]
-  },
+  "versao": "2026-11-21.2",
+  "titulo": "Como a IA funciona (sem enrolação)",
+  "mapa": [
+    { "id": "como_funciona", "numero": 1, "nome": "Como a IA funciona", "tempo": "2 min", "icone": "🤖", "formato": "4 cartões rápidos + antes e depois" },
+    { "id": "mito_verdade", "numero": 2, "nome": "Mito ou Verdade?", "tempo": "1 min", "icone": "🃏", "formato": "3 cartas para virar" },
+    { "id": "simulador", "numero": 3, "nome": "Simulador: você cairia?", "tempo": "2 min", "icone": "📱", "formato": "Chat de WhatsApp, e-mail e áudio" },
+    { "id": "teste_real", "numero": 4, "nome": "Mão na massa", "tempo": "2 min", "icone": "🕵️", "formato": "Detetive IA ou Laboratório" }
+  ],
   "passos": [
     {
       "id": "exemplos",
-      "titulo": "1. Exemplos",
-      "texto": "Uma IA não nasce sabendo. Para aprender a separar rosto original de rosto manipulado, ela recebe milhares de exemplos já marcados por pessoas: \"este é original\", \"este foi manipulado\".",
-      "lembrete": "Se os exemplos forem poucos ou parecidos demais entre si, a IA aprende errado."
+      "icone": "📚",
+      "titulo": "1. Ela aprende com exemplos",
+      "texto": "A IA não nasce sabendo. Ela vê milhares de exemplos marcados por pessoas e aprende o padrão.",
+      "exemplo": "É como o Instagram, que aprende do que você gosta vendo o que você curte.",
+      "lembrete": "Exemplos ruins ensinam errado."
     },
     {
       "id": "treino",
-      "titulo": "2. Treino",
-      "texto": "No treino, a IA chuta uma resposta para cada exemplo, compara com a marcação e se ajusta um pouquinho. Repete isso muitas vezes até errar menos. Ela não entende o vídeo como a gente: ela acha padrões nos pixels.",
-      "lembrete": "Padrão de pixel muda quando o vídeo é comprimido, borrado ou o rosto aparece pequeno."
+      "icone": "🎯",
+      "titulo": "2. Ela treina chutando",
+      "texto": "No treino, a IA chuta, confere a resposta e se ajusta. Ela não entende o vídeo: acha padrões nos pontinhos da imagem.",
+      "exemplo": "Vídeo borrado de tanto ser repassado no WhatsApp perde esses pontinhos.",
+      "lembrete": "Imagem ruim = pista fraca."
     },
     {
       "id": "acerta_e_erra",
-      "titulo": "3. Acerta e erra",
-      "texto": "Toda IA erra. Às vezes aponta manipulação onde não tem (falso positivo); às vezes deixa passar uma manipulação (falso negativo). Por isso a Resolução CNE/CP nº 1/2026 diz que detectores de IA, por causa desses erros, não devem servir de base para punir ninguém.",
+      "icone": "⚖️",
+      "titulo": "3. Toda IA erra",
+      "texto": "Às vezes ela vê manipulação onde não tem. Às vezes deixa passar um Deepfake.",
+      "exemplo": "Um filtro de beleza pode confundir a IA, e um vídeo falso bem feito pode passar.",
       "lembrete": "Resultado de IA é pista, não prova."
     },
     {
       "id": "inconclusivo",
-      "titulo": "4. Dizer \"inconclusivo\" é honesto",
-      "texto": "Quando a imagem perdeu detalhes (vídeo repassado várias vezes no WhatsApp, por exemplo), a resposta mais honesta é \"inconclusivo\": a IA não tem informação suficiente. Inventar uma certeza seria pior.",
-      "lembrete": "Na dúvida, confirme por outro canal: ligue para a pessoa ou pergunte a Palavra-Segredo da família."
+      "icone": "🤔",
+      "titulo": "4. \"Não sei\" é honesto",
+      "texto": "Quando falta informação, a resposta honesta é \"inconclusivo\". Inventar certeza seria pior.",
+      "exemplo": "Áudio do \"seu primo\" pedindo Pix? Ligue no número antigo dele antes de tudo.",
+      "lembrete": "Na dúvida, confirme por outro canal ou peça a Palavra-Segredo."
     }
   ],
+  "antes_depois": {
+    "titulo": "Antes e depois da IA nos golpes",
+    "antes": "Mensagem cheia de erros de português e logo pixelado: fácil de desconfiar.",
+    "depois": "Texto perfeito, logo copiado e até voz clonada: parece oficial, por isso confira o canal."
+  },
+  "mitos": [
+    {
+      "id": "voz_igual",
+      "frente": "Se a voz é igualzinha à da minha mãe, é ela mesma.",
+      "verdade": false,
+      "explicacao": "Mito. Com poucos segundos de áudio, a IA faz Clonagem de voz. Pergunte a Palavra-Segredo."
+    },
+    {
+      "id": "texto_sem_erro",
+      "frente": "Mensagem sem erro de português é de empresa de verdade.",
+      "verdade": false,
+      "explicacao": "Mito. A IA escreve texto formal em segundos. Olhe o Domínio do e-mail e o pedido feito."
+    },
+    {
+      "id": "empresa_nao_cobra",
+      "frente": "Seleção de emprego séria não cobra taxa para você entrar.",
+      "verdade": true,
+      "explicacao": "Verdade. Taxa de uniforme ou cadastro antes da vaga é sinal clássico de Phishing de emprego."
+    }
+  ],
+  "glossario": {
+    "Deepfake": "Vídeo, foto ou voz montados por IA para parecer outra pessoa.",
+    "Phishing": "Mensagem que imita empresa ou pessoa para roubar dados ou dinheiro.",
+    "Domínio": "O \"endereço\" do site ou do e-mail, a parte depois do @ ou do www.",
+    "Clonagem de voz": "IA que copia o jeito de falar de alguém a partir de um áudio curto.",
+    "Palavra-Segredo": "Palavra combinada pessoalmente com a família para confirmar pedidos."
+  },
   "verificacao": {
-    "pergunta": "Um vídeo de um parente pedindo Pix chegou muito comprimido, e a IA do laboratório respondeu \"inconclusivo\". O que fazer?",
+    "pergunta": "Chegou um vídeo do seu tio pedindo Pix, muito borrado, e a IA respondeu \"inconclusivo\". O que fazer?",
     "opcoes": [
       {
         "id": "a",
         "texto": "Fazer o Pix, porque a IA não achou manipulação.",
         "correta": false,
-        "feedback": "Não. \"Inconclusivo\" quer dizer que a IA não conseguiu analisar: não é um sinal verde."
+        "feedback": "Não. \"Inconclusivo\" quer dizer que a IA não conseguiu analisar: não é sinal verde."
       },
       {
         "id": "b",
-        "texto": "Confirmar por outro canal: ligar para o número antigo da pessoa ou perguntar a Palavra-Segredo.",
+        "texto": "Ligar para o número antigo dele ou perguntar a Palavra-Segredo.",
         "correta": true,
-        "feedback": "Isso! A IA ajuda, mas quem decide é você — confirmando por outro caminho."
+        "feedback": "Isso! A IA ajuda, mas quem decide é você, confirmando por outro caminho."
       },
       {
         "id": "c",
         "texto": "Mandar o vídeo de novo até a IA dar outra resposta.",
         "correta": false,
-        "feedback": "Não. Repetir não melhora o vídeo. O caminho é confirmar com a pessoa por outro canal."
+        "feedback": "Não. Repetir não melhora o vídeo. Confirme com a pessoa por outro canal."
       }
+    ]
+  },
+  "para_professores": {
+    "titulo": "Para professores e pais",
+    "texto": "Esta trilha pode ser feita no laboratório de informática da escola, com mediação do professor.",
+    "normas": [
+      "A Lei 15.100/2025 só permite usar aparelhos eletrônicos na aula para fins pedagógicos, com orientação do professor.",
+      "A Resolução CNE/CP nº 1/2026 (art. 23) pede mediação do professor no uso de IA generativa nos Anos Finais do Ensino Fundamental.",
+      "Pela mesma resolução, detectores de IA erram (falso positivo e falso negativo) e não devem servir de base para punir ninguém.",
+      "O Detetive IA mascara CPF e telefone antes de enviar texto e não guarda prints nem conversas (ECA Digital: privacidade por padrão)."
     ]
   }
 }

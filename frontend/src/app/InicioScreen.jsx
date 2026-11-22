@@ -1,5 +1,6 @@
-// Tela Inicial do Veraz Jovem — 2 entradas claras (Trilha de Aprendizagem vs Ferramentas Agora).
-import { hrefDaRota } from "./rotas";
+// Tela Inicial do Veraz Jovem — 3 verbos simples: Aprender, Checar Agora e Proteger & Crescer,
+// com o botão "Continuar de onde parei" levando para a primeira etapa pendente.
+import { ROTAS, hrefDaRota, proximaRotaPendente } from "./rotas";
 
 function MascoteBoasVindas() {
   return (
@@ -54,66 +55,86 @@ function IlustracaoNotebook() {
   );
 }
 
-export default function InicioScreen({ pseudonimo }) {
+export default function InicioScreen({ pseudonimo, etapasFeitas = [] }) {
+  const continuar = proximaRotaPendente(etapasFeitas);
+  const comecou = etapasFeitas.length > 0;
+  const feitas = ROTAS.filter((r) => r.etapa && etapasFeitas.includes(r.etapa)).length;
+  const totalEtapas = ROTAS.filter((r) => r.etapa).length;
+
   return (
     <div className="inicio">
       <section className="inicio-hero">
         <div>
           <h2 className="inicio-hero__titulo">Olá, {pseudonimo}!</h2>
           <p className="inicio-hero__sub">
-            <span className="inicio-hero__destaque">Aprenda,</span> pratique e se proteja no mundo digital.
+            <span className="inicio-hero__destaque">Aprenda,</span> cheque e se proteja no mundo digital.
           </p>
+          <div className="inicio-continuar">
+            <a className="botao botao--roxo inicio-continuar__botao" href={hrefDaRota(continuar.id)}>
+              {comecou ? "▶ Continuar de onde parei" : "▶ Começar agora"}
+              <span className="inicio-continuar__destino">{continuar.icone} {continuar.titulo}</span>
+            </a>
+            <span className="inicio-continuar__progresso">
+              🏆 {feitas} de {totalEtapas} etapas
+            </span>
+          </div>
         </div>
         <MascoteBoasVindas />
       </section>
 
-      <div className="inicio-cards">
-        {/* Card 1 — Trilha de Aprendizagem (Lavanda) */}
+      <div className="inicio-cards inicio-cards--tres">
+        {/* 1 — Aprender */}
         <article className="inicio-card inicio-card--trilha">
           <div className="inicio-card__topo">
-            <span className="inicio-card__icone inicio-card__icone--roxo" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M2 10 12 5l10 5-10 5-10-5Z" fill="currentColor" fillOpacity="0.18" />
-                <path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5" />
-              </svg>
-            </span>
-            <h3 className="inicio-card__titulo">Começar a Trilha de Aprendizagem</h3>
+            <span className="inicio-card__icone inicio-card__icone--roxo" aria-hidden="true">🎓</span>
+            <h3 className="inicio-card__titulo">Aprender</h3>
             <IlustracaoLivros />
           </div>
-
           <p className="inicio-card__desc">
-            Microlição → Quiz → Missão Família → Selo Guardião, Mentoria e Oportunidades
+            Trilha Guiada em 4 passos rápidos: como a IA funciona, Mito ou Verdade e o simulador “Você cairia?”.
           </p>
-
           <div className="inicio-card__acoes">
             <a className="botao botao--roxo inicio-card__cta" href={hrefDaRota("trilha")}>
-              → Acessar Trilha
+              → Abrir a Trilha
             </a>
           </div>
         </article>
 
-        {/* Card 2 — Ferramentas Agora (Menta) */}
+        {/* 2 — Checar Agora */}
         <article className="inicio-card inicio-card--ferramentas">
           <div className="inicio-card__topo">
-            <span className="inicio-card__icone inicio-card__icone--verde" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="2.1">
-                <path d="M9 3h6M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3" fill="currentColor" fillOpacity="0.16" />
-              </svg>
-            </span>
-            <h3 className="inicio-card__titulo">Usar as Ferramentas Agora</h3>
+            <span className="inicio-card__icone inicio-card__icone--verde" aria-hidden="true">🕵️</span>
+            <h3 className="inicio-card__titulo">Checar Agora</h3>
             <IlustracaoNotebook />
           </div>
-
           <p className="inicio-card__desc">
-            Laboratório de IA para vídeos, áudios e contexto + Checador de mensagens
+            Mande a print de um e-mail, WhatsApp ou vaga para o Detetive IA. Vídeo ou áudio estranho? Use o Laboratório.
           </p>
-
           <div className="inicio-card__acoes inicio-card__acoes--duplo">
-            <a className="botao botao--roxo" href={hrefDaRota("lab")}>
-              ▶ Laboratório de IA
-            </a>
             <a className="botao botao--roxo" href={hrefDaRota("checar")}>
-              💬 Checar Mensagem
+              🕵️ Detetive IA
+            </a>
+            <a className="botao botao--roxo" href={hrefDaRota("lab")}>
+              🧪 Laboratório
+            </a>
+          </div>
+        </article>
+
+        {/* 3 — Proteger & Crescer */}
+        <article className="inicio-card inicio-card--proteger">
+          <div className="inicio-card__topo">
+            <span className="inicio-card__icone inicio-card__icone--azul" aria-hidden="true">🛡️</span>
+            <h3 className="inicio-card__titulo">Proteger &amp; Crescer</h3>
+          </div>
+          <p className="inicio-card__desc">
+            Palavra-Segredo e Círculo de Confiança com a família. Depois, o Selo Guardião, mentoria e oportunidades em IA.
+          </p>
+          <div className="inicio-card__acoes inicio-card__acoes--duplo">
+            <a className="botao botao--roxo" href={hrefDaRota("missao")}>
+              👨‍👩‍👧 Missão Família
+            </a>
+            <a className="botao botao--roxo" href={hrefDaRota("guardiao")}>
+              🏅 Selo Guardião
             </a>
           </div>
         </article>

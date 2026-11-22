@@ -1,9 +1,13 @@
-// Tela 3 "Posso enviar meus dados?" (estilo mockup 2: 2 colunas + banner + balão + acordeões).
-// Tudo roda no navegador: a mensagem colada não sai do aparelho e não é guardada.
+// Tela "Checar Agora": duas abas bem claras.
+// 💬 Detetive IA (online): conversa com print/texto, pesquisa em fontes reais e veredito com fontes.
+// ⚡ Checagem Rápida Offline: motor antigolpe local; a mensagem não sai do aparelho e não é guardada.
 import { useRef, useState } from "react";
 import canaisJson from "../../data/golpes/canais.json";
 import { analisarMensagem } from "../../engine/antigolpe/index.js";
+import { hrefDaRota } from "../../app/rotas";
+import DetetiveChat from "./DetetiveChat.jsx";
 import "./golpes.css";
+import "./detetive.css";
 
 export const EXEMPLOS = [
   {
@@ -126,6 +130,9 @@ function Resultado({ r, texto, tituloRef }) {
               {r.acoes.map((a) => (
                 <li key={a.id}>{a.texto}</li>
               ))}
+              <li>
+                <a href={hrefDaRota("missao")}>Fale com alguém do seu Círculo de Confiança antes de agir →</a>
+              </li>
             </ul>
           </div>
         </details>
@@ -154,7 +161,7 @@ function Resultado({ r, texto, tituloRef }) {
   );
 }
 
-export default function ChecadorScreen({ onConcluir }) {
+function ChecagemRapida({ onConcluir }) {
   const [texto, setTexto] = useState("");
   const [analisado, setAnalisado] = useState("");
   const [resultado, setResultado] = useState(null);
@@ -276,6 +283,66 @@ export default function ChecadorScreen({ onConcluir }) {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+const ABAS = [
+  { id: "detetive", icone: "💬", nome: "Detetive IA (print ou chat)", desc: "Online · lê prints e pesquisa em fontes reais" },
+  { id: "rapida", icone: "⚡", nome: "Checagem Rápida Offline", desc: "Sem internet · a mensagem não sai do aparelho" },
+];
+
+function abaInicial() {
+  try {
+    return globalThis.navigator?.onLine === false ? "rapida" : "detetive";
+  } catch {
+    return "detetive";
+  }
+}
+
+export default function ChecadorScreen({ onConcluir }) {
+  const [aba, setAba] = useState(abaInicial);
+  const concluiu = useRef(false);
+  const concluir = () => {
+    if (concluiu.current) return;
+    concluiu.current = true;
+    onConcluir?.();
+  };
+
+  return (
+    <div className="checar">
+      <div className="checar__abas" role="tablist" aria-label="Como você quer checar">
+        {ABAS.map((a) => (
+          <button
+            key={a.id}
+            type="button"
+            role="tab"
+            id={`aba-${a.id}`}
+            aria-selected={aba === a.id}
+            aria-controls={`painel-${a.id}`}
+            className={`checar__aba${aba === a.id ? " checar__aba--ativa" : ""}`}
+            onClick={() => setAba(a.id)}
+          >
+            <span className="checar__aba-icone" aria-hidden="true">{a.icone}</span>
+            <span>
+              <strong>{a.nome}</strong>
+              <small>{a.desc}</small>
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <div role="tabpanel" id={`painel-${aba}`} aria-labelledby={`aba-${aba}`}>
+        {aba === "detetive" ? (
+          <DetetiveChat onVeredito={concluir} onAbrirRapida={() => setAba("rapida")} />
+        ) : (
+          <ChecagemRapida onConcluir={concluir} />
+        )}
+      </div>
+
+      <p className="checar__lab">
+        Recebeu um vídeo ou áudio estranho? <a href={hrefDaRota("lab")}>🧪 Teste no Laboratório de IA →</a>
+      </p>
     </div>
   );
 }

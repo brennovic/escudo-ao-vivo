@@ -98,7 +98,7 @@ export default function App() {
 
   let tela;
   if (rota === "inicio") {
-    tela = <InicioScreen pseudonimo={progresso.pseudonimo} />;
+    tela = <InicioScreen pseudonimo={progresso.pseudonimo} etapasFeitas={progresso.etapas} />;
   } else if (rota === "lab") {
     tela = (
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -108,10 +108,10 @@ export default function App() {
           </a>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <a className="botao botao--secundario" href={hrefDaRota("checar")}>
-              💬 Checar Mensagem
+              🕵️ Checar com o Detetive IA
             </a>
             <a className="botao botao--roxo" href={hrefDaRota("trilha")}>
-              🎓 Ir para a Trilha
+              🎓 Aprender na Trilha
             </a>
           </div>
         </div>
@@ -212,7 +212,10 @@ export default function App() {
                       aria-current={atual ? "step" : undefined}
                     >
                       <span className="jornada__marcador" aria-hidden="true">{feita ? "✓" : r.numero}</span>
-                      <span className="jornada__nome">{r.id === "missao" ? "Missão Família" : r.curto}</span>
+                      <span className="jornada__nome">
+                        <span aria-hidden="true">{r.icone} </span>
+                        {r.curto}
+                      </span>
                       {feita && <span className="visualmente-oculto"> (concluída)</span>}
                     </a>
                   </li>
@@ -276,7 +279,7 @@ export default function App() {
           className="botao botao--texto"
           onClick={() => { if (apagar()) window.location.hash = hrefDaRota("inicio"); }}
         >
-          🗑 Apagar meu progresso
+          <span aria-hidden="true">🗑</span> Apagar meu progresso
         </button>
       </footer>
     </div>

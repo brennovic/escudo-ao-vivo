@@ -31,7 +31,8 @@ afterEach(() => {
 describe("shell", () => {
   it("abre na Trilha com faixa de protótipo e 4 etapas", () => {
     render(<App />);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveProperty("textContent", "Trilha no laboratório");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveProperty("textContent", "Aprender: Trilha Guiada");
+    expect(screen.getByRole("navigation", { name: "Mapa da trilha" }).querySelectorAll("li")).toHaveLength(4);
     expect(screen.getByRole("note").textContent).toMatch(/Protótipo do Ideathon/);
     const etapas = screen.getByRole("navigation", { name: "Etapas da jornada" }).querySelectorAll("li");
     expect(etapas).toHaveLength(4);
@@ -50,9 +51,20 @@ describe("shell", () => {
   it("carrega as telas do Cadu pelo import.meta.glob", async () => {
     render(<App />);
     await irPara("checar");
+    expect(await screen.findByLabelText("Mensagem para o Detetive")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: /Checagem Rápida Offline/ }));
     expect(await screen.findByLabelText("Mensagem recebida")).toBeTruthy();
     await irPara("missao");
     expect(await screen.findByRole("button", { name: "Missão cumprida" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "2. Círculo de Confiança" })).toBeTruthy();
+  });
+
+  it("a tela inicial mostra 'Continuar de onde parei' para a próxima etapa pendente", async () => {
+    localStorage.setItem(CHAVE_STORAGE, JSON.stringify({ etapas: ["trilha"], pseudonimo: "Guardião Caju 7" }));
+    render(<App />);
+    await irPara("inicio");
+    const botao = screen.getByRole("link", { name: /Continuar de onde parei/ });
+    expect(botao.getAttribute("href")).toBe("#/checar");
   });
 
   it("sem as 3 etapas, o Guardião mostra como conseguir o selo", async () => {
@@ -78,7 +90,7 @@ describe("shell", () => {
     await waitFor(() => expect(JSON.parse(localStorage.getItem(CHAVE_STORAGE))).toEqual({ etapas: ["trilha"], pseudonimo: "Guardião Caju 7" }));
     fireEvent.click(screen.getByRole("button", { name: "Apagar meu progresso" }));
     await waitFor(() => expect(JSON.parse(localStorage.getItem(CHAVE_STORAGE)).etapas).toEqual([]));
-    expect(window.location.hash).toBe("#/trilha");
+    expect(window.location.hash).toBe("#/inicio");
   });
 
   it("letra maior e alto contraste valem na hora e ficam no aparelho", () => {

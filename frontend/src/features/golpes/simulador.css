@@ -1,0 +1,60 @@
+/* Simulador de chat "Você cairia?" (WhatsApp, e-mail e áudio inventados) */
+
+.simulador__titulo { margin: 0; font-size: 1.05rem; }
+.simulador__grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 760px) { .simulador__grade { grid-template-columns: 1fr; } }
+.simulador__lado { display: grid; gap: 10px; }
+
+.sim-zap {
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid #d7dccf;
+  background: #efeae2;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+}
+.sim-zap__topo { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #075e54; color: #fff; }
+.sim-zap__topo small { display: block; opacity: 0.8; font-size: 0.75rem; }
+.sim-zap__avatar {
+  width: 34px; height: 34px; border-radius: 50%; background: #cfd8dc; color: #37474f;
+  display: inline-flex; align-items: center; justify-content: center; font-weight: 800;
+}
+.sim-zap__corpo { padding: 12px; display: grid; gap: 8px; min-height: 140px; align-content: start; }
+.sim-zap__msg {
+  margin: 0;
+  justify-self: start;
+  max-width: 88%;
+  background: #fff;
+  color: #111;
+  padding: 7px 10px 16px;
+  border-radius: 10px;
+  border-top-left-radius: 2px;
+  position: relative;
+  font-size: 0.92rem;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08);
+}
+.sim-zap__msg small { position: absolute; right: 8px; bottom: 3px; font-size: 0.66rem; color: #667781; }
+.sim-zap__msg--eu { justify-self: end; background: #d9fdd3; border-top-left-radius: 10px; border-top-right-radius: 2px; }
+.sim-zap__msg--audio { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; padding-bottom: 10px; }
+.sim-zap__msg--audio small { position: static; }
+.sim-zap__play { width: 30px; height: 30px; border-radius: 50%; background: #00a884; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; }
+.sim-zap__onda { display: flex; align-items: center; gap: 2px; }
+.sim-zap__onda i { width: 3px; border-radius: 2px; background: #8696a0; }
+.sim-zap__transcricao { grid-column: 1 / -1; margin: 4px 0 0; font-size: 0.82rem; color: #3b4a54; font-style: italic; }
+
+.sim-email {
+  border-radius: 16px;
+  border: 1px solid var(--cor-borda);
+  background: #fff;
+  padding: 14px 16px;
+  display: grid;
+  gap: 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+}
+.sim-email__assunto { margin: 0; font-weight: 800; font-size: 1rem; }
+.sim-email__de { display: flex; align-items: center; gap: 10px; }
+.sim-email__de small { display: block; color: #5f6368; font-size: 0.8rem; }
+.sim-email__avatar {
+  width: 34px; height: 34px; border-radius: 50%; background: #e8590c; color: #fff;
+  display: inline-flex; align-items: center; justify-content: center; font-weight: 800;
+}
+.sim-email__corpo { margin: 0; font-size: 0.93rem; line-height: 1.5; color: #202124; }

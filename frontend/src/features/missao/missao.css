@@ -161,3 +161,33 @@ span.missao__fonte {
 @media (max-width: 480px) {
   .missao__detalhe { margin-left: 0; }
 }
+
+/* Círculo de Confiança */
+.missao__circulo {
+  background: linear-gradient(135deg, #e7f8ef 0%, #eef6ff 100%);
+  border: 1px solid #c8e9d7;
+  border-radius: 20px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.missao__circulo h2 { margin: 0; font-size: 1.15rem; color: #13203b; }
+.missao__circulo .missao__detalhe { margin-left: 0; }
+.missao__circulo ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 0.9rem; }
+.missao__papeis { display: flex; flex-wrap: wrap; gap: 8px; }
+.missao__papel {
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 2px solid #cfe0d6;
+  background: #fff;
+  color: #1d2d4a;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.missao__papel:hover:not(:disabled) { border-color: var(--cor-ok); }
+.missao__papel:disabled { opacity: 0.45; cursor: not-allowed; }
+.missao__papel--marcado { border-color: var(--cor-ok); background: var(--cor-ok); color: #fff; }
+.missao__pacto { padding: 12px 14px; border-radius: 14px; background: #fff; border: 1px dashed var(--cor-ok); font-size: 0.93rem; }

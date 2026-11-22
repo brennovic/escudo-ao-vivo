@@ -19,6 +19,7 @@ from analyzers.imaging import FrameInputError
 from analyzers.pipeline import MOCK_MODE, SessionState, analyze_frame, reset
 from routers.lab import router as lab_router
 from routers.lab_online import router as lab_online_router
+from routers.detetive import router as detetive_router
 
 CORS_ORIGINS_PERMITIDAS = [
     "http://localhost:5173",
@@ -54,6 +55,7 @@ app.add_middleware(
 )
 app.include_router(lab_router)
 app.include_router(lab_online_router)
+app.include_router(detetive_router)
 
 
 @app.on_event("startup")

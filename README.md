@@ -1,11 +1,19 @@
 # Veraz Jovem
 
-Protótipo do **Ideathon Campus Weekend Piauí 2026** para o desafio *"Cidadania digital contra golpes e deepfakes: da escola à comunidade"*. É uma jornada em 4 etapas que roda no navegador, inclusive sem internet depois da primeira visita (PWA):
+Protótipo do **Ideathon Campus Weekend Piauí 2026** para o desafio *"Cidadania digital contra golpes e deepfakes: da escola à comunidade"*. Organizado em 3 verbos (Aprender, Checar Agora, Proteger & Crescer), numa jornada de 4 etapas que roda no navegador, inclusive sem internet depois da primeira visita (PWA). A tela inicial (`#/inicio`) tem o botão "Continuar de onde parei".
 
-1. **Trilha no laboratório** (`#/trilha`): microlição "como uma IA aprende", laboratório didático de IA (vídeos autorizados, backend local) e quiz de prebunking.
-2. **Missão Família** (`#/missao`): Palavra-Segredo e check-up de 15 minutos com a família.
-3. **Posso enviar meus dados?** (`#/checar`): motor antigolpe explicável, com sinais, trecho, ações e canais oficiais. A mensagem não sai do aparelho.
-4. **Guardião** (`#/guardiao`): selo no formato Open Badges 3.0 (sem assinatura no protótipo), sala de mentoria em grupo com filtro de dados pessoais e oportunidades conferidas.
+1. **Aprender: Trilha Guiada** (`#/trilha`): mapa de 4 passos rápidos (≈7 min): cartões curtos com exemplos do dia a dia e glossário clicável, "Mito ou Verdade?", simulador "Você cairia?" (WhatsApp, e-mail de empresa e áudio clonado) e "Mão na massa". Normas (CNE/Lei 15.100) ficam no acordeão "Para professores e pais".
+2. **Checar Agora** (`#/checar`), em duas abas:
+   - **Detetive IA (online)**: conversa com print ou texto. O Gemini lê a print, os verificadores técnicos consultam BrasilAPI (CNPJ), RDAP (idade do domínio), DNS (MX/SPF/DMARC), analisador de links (encurtador, IP, imitação de marca) e Safe Browsing (opcional), e a síntese usa Google Search Grounding. Se faltar dado (ex.: e-mail do remetente cortado na print), ele pergunta. Devolve veredito, tabela "na mensagem vs. oficial", Raio-X da IA, fontes clicáveis e alerta para copiar sem dados pessoais. CPF/telefone viram `[OCULTADO]` antes do envio; nada é salvo.
+   - **Checagem Rápida Offline**: motor antigolpe local; a mensagem não sai do aparelho.
+3. **Proteger: Missão Família** (`#/missao`): Palavra-Segredo, Círculo de Confiança (até 3 pessoas, só pelo papel) e check-up de 15 minutos.
+4. **Selo Guardião** (`#/guardiao`): selo no formato Open Badges 3.0 (sem assinatura no protótipo), sala de mentoria em grupo com filtro de dados pessoais e oportunidades conferidas.
+
+O Laboratório de IA (`#/lab`) testa vídeos e áudios autorizados com o backend local.
+
+### Chaves do modo online
+
+Copie `backend/.env.example` para `backend/.env` e preencha as chaves (o `.env` está no `.gitignore`, nunca suba). Sem `GEMINI_API_KEY`, o Detetive continua com regras locais + verificadores técnicos. Se o Gemini estiver sobrecarregado (HTTP 429/503), ele tenta de novo e cai no `gemini-2.5-flash-lite`.
 
 Ética: nenhum dado pessoal é guardado (só ids de etapa e um pseudônimo gerado), mentoria só em grupo e com professor visível, mentores e salas fictícios e rotulados como exemplo, e números só de [`docs/FONTES_VERIFICADAS.md`](docs/FONTES_VERIFICADAS.md).
 

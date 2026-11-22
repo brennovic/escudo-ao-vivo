@@ -10,9 +10,9 @@ export const CHAVE_STORAGE = "veraz-jovem:progresso:v1";
 
 /** Etapas que valem conquista no selo (ids do contrato §4.3). */
 export const ETAPAS = [
-  { id: "trilha", rota: "trilha", titulo: "Trilha no laboratório", curto: "Trilha" },
-  { id: "missao_familia", rota: "missao", titulo: "Missão Família", curto: "Missão" },
-  { id: "checador", rota: "checar", titulo: "Posso enviar meus dados?", curto: "Checar" },
+  { id: "trilha", rota: "trilha", titulo: "Aprender: Trilha Guiada", curto: "Aprender" },
+  { id: "missao_familia", rota: "missao", titulo: "Proteger: Missão Família", curto: "Proteger" },
+  { id: "checador", rota: "checar", titulo: "Checar Agora: Detetive IA", curto: "Checar" },
 ];
 
 export const IDS_ETAPAS = ETAPAS.map((e) => e.id);

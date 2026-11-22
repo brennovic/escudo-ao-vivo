@@ -722,8 +722,35 @@ html[data-contraste="alto"] .faixa-prototipo { background: #000; color: #fff; }
   gap: 10px;
 }
 
+.inicio-cards--tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.inicio-card--proteger {
+  background: linear-gradient(145deg, #eef6ff 0%, #d9e8ff 100%);
+  border: 2px solid #a9c6f5;
+}
+.inicio-card__icone { font-size: 1.9rem; }
+.inicio-card__icone--azul { background: #ffffff; color: #2364ee; }
+
+.inicio-continuar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px; }
+.inicio-continuar__botao {
+  min-height: 56px;
+  border-radius: 999px;
+  padding: 10px 24px;
+  font-size: 1.05rem;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.2;
+  box-shadow: 0 8px 22px rgba(75, 53, 214, 0.28);
+}
+.inicio-continuar__destino { font-size: 0.8rem; font-weight: 600; opacity: 0.9; }
+.inicio-continuar__progresso { font-weight: 800; color: #3a2fb0; background: #ffffff; border: 1px solid #d9d4fb; border-radius: 999px; padding: 6px 12px; font-size: 0.85rem; }
+
+@media (max-width: 1100px) {
+  .inicio-cards--tres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 @media (max-width: 900px) {
-  .inicio-cards { grid-template-columns: 1fr; }
+  .inicio-cards, .inicio-cards--tres { grid-template-columns: 1fr; }
   .inicio-hero__robo { display: none; }
 }
 

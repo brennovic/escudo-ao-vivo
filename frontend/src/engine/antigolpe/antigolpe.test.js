@@ -160,8 +160,9 @@ describe("regras.json (esquema)", () => {
     }
   });
 
-  it("quiz tem 3 cenários com exatamente uma alternativa certa", () => {
-    expect(quiz.cenarios.map((c) => c.id)).toEqual(["familiar_em_apuros", "emprego_dos_sonhos", "golpe_da_tarefa"]);
+  it("simulador tem 4 conversas (WhatsApp, e-mail e áudio) com exatamente uma alternativa certa", () => {
+    expect(quiz.cenarios.map((c) => c.id)).toEqual(["familiar_em_apuros", "emprego_dos_sonhos", "audio_clonado", "golpe_da_tarefa"]);
+    expect(new Set(quiz.cenarios.map((c) => c.canal))).toEqual(new Set(["whatsapp", "email", "audio"]));
     for (const c of quiz.cenarios) {
       expect(c.opcoes.filter((o) => o.correta).length, c.id).toBe(1);
       for (const o of c.opcoes) expect(o.feedback.length, `${c.id}/${o.id}`).toBeGreaterThan(10);

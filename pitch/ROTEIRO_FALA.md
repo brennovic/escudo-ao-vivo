@@ -60,6 +60,7 @@ Critérios da banca cobertos (etiqueta no canto de cada slide): criatividade e o
 - **Honestidade (pedido das oficinas):** diga "ainda não testamos com jovens" com segurança; a banca valoriza o estágio real da proposta.
 - **Se passar de 2:55 no ensaio:** corte primeiro no slide 2 ("E o jovem já está na IA... generativa."), depois no 7 ("e cooperativas podem patrocinar...").
 - **Arquivo local:** apresente com `pitch/veraz-jovem.pdf` salvo no computador (a oficina pede slides testados e disponíveis localmente).
+- **Regenerar o PDF:** na raiz do repo, `node pitch/ferramentas/render.mjs`. Ele sai com erro se algum slide transbordar, tiver texto menor que 18 px ou mostrar captura pequena demais para o telão. Para refazer as capturas, suba `veraz-backend-8001` e `veraz-dev-detetive` (`.claude/launch.json`) e rode `node pitch/ferramentas/capturas.mjs`.
 
 | Ensaio | Data/hora | Tempo | Observação |
 |---|---|---|---|

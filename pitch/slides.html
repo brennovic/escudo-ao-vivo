@@ -12,11 +12,13 @@
 -->
 <style>
   @page { size: 1600px 900px; margin: 0; }
+  /* Mesmas cores do app (frontend/src/app/tema.css). */
   :root {
-    --ink: #0f2233; --ink2: #23384a; --muted: #5b6b78; --line: #d9d3c7;
-    --paper: #f7f4ee; --card: #ffffff;
-    --teal: #0e7c7b; --teal-l: #d6efec; --sun: #f2a541; --sun-l: #fdecd0;
-    --coral: #d9472b; --coral-l: #fbe1da; --grey-l: #e9e6df; --violet: #4b35d6; --violet-l: #ece9ff;
+    --ink: #141c38; --ink2: #24305a; --muted: #586580; --line: #e2e6f5;
+    --paper: #f3f5fc; --card: #ffffff;
+    --brand: #4b35d6; --brand-l: #ece9ff; --sun: #f7c948; --sun-l: #fff6d6;
+    --coral: #c92a2a; --coral-l: #fdeeee; --ok: #137a45; --grey-l: #e9ecf6;
+    --teal: var(--brand); --teal-l: var(--brand-l); --violet: var(--brand); --violet-l: var(--brand-l);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { background: #888; }
@@ -28,7 +30,7 @@
   @media print { html, body { background: none; } .slide { margin: 0; } }
   .num { font-family: Bahnschrift, "Segoe UI", sans-serif; font-weight: 700; letter-spacing: -0.02em; }
   .kicker { font-size: 19px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--teal); margin-bottom: 12px; }
-  h1 { font-size: 46px; line-height: 1.12; font-weight: 700; max-width: 1220px; letter-spacing: -0.01em; }
+  h1 { font-size: 44px; line-height: 1.12; font-weight: 700; max-width: 1180px; letter-spacing: -0.01em; }
   h1 em { font-style: normal; color: var(--teal); }
   .lead { font-size: 24px; color: var(--muted); margin-top: 14px; max-width: 1250px; line-height: 1.4; }
   .src { position: absolute; left: 88px; right: 220px; bottom: 22px; font-size: 13px; color: var(--muted); line-height: 1.35; }
@@ -36,7 +38,7 @@
   .crit { position: absolute; right: 88px; top: 50px; display: flex; gap: 8px; }
   .crit span { font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 6px 12px; border-radius: 999px; background: var(--ink); color: #fff; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 26px 30px; }
-  .real { position: absolute; top: -13px; left: 18px; background: #1d6b3a; color: #fff; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; letter-spacing: .06em; z-index: 2; }
+  .real { position: absolute; top: -13px; left: 18px; background: var(--ok); color: #fff; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; letter-spacing: .06em; z-index: 2; }
   .shot { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 10px; box-shadow: 0 10px 30px rgba(15,34,51,.08); }
   .shot img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: top center; border-radius: 10px; }
   .shot.topo img { object-fit: cover; object-position: top left; }
@@ -61,7 +63,7 @@
   .cover .pergunta { margin-top: 34px; display: inline-flex; align-items: center; gap: 18px; background: #ffffff14; border: 1px solid #ffffff2e; border-radius: 18px; padding: 20px 26px; font-size: 26px; max-width: 1150px; line-height: 1.35; }
   .cover .pergunta b { color: var(--sun); }
   .cover .rodape { margin-top: auto; border-top: 1px solid #ffffff33; padding-top: 22px; display: grid; grid-template-columns: 1.35fr 1fr; gap: 48px; font-size: 18px; color: #c9d3db; line-height: 1.45; }
-  .cover .rodape b { display: block; color: var(--sun); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 6px; }
+  .cover .rodape b { display: block; color: var(--sun); font-size: 18px; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 6px; }
 
   /* 2 · problema */
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 34px; }
@@ -76,7 +78,7 @@
   .insight p { font-size: 25px; line-height: 1.4; }
   .insight p b { color: var(--sun); }
   .limite { border: 2px dashed #b9b2a3; border-radius: 18px; padding: 24px 28px; font-size: 20px; color: var(--ink2); line-height: 1.42; background: #fbf9f4; }
-  .limite b { display: block; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .limite b { display: block; font-size: 18px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
 
   /* 3 · três verbos */
   .verbos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin-top: 30px; flex: 1; min-height: 0; }
@@ -85,7 +87,8 @@
   .verbo .ico { width: 58px; height: 58px; border-radius: 16px; display: grid; place-items: center; font-size: 30px; }
   .verbo h3 { font-size: 30px; }
   .verbo p { font-size: 20px; color: var(--ink2); line-height: 1.4; }
-  .verbo .shot { flex: 1; min-height: 0; }
+  .verbo .shot { flex: 0 1 auto; min-height: 0; align-self: flex-start; }
+  .verbo .shot img { width: auto; height: auto; max-width: 100%; }
   .v1 .ico { background: var(--violet-l); } .v2 .ico { background: var(--teal-l); } .v3 .ico { background: var(--sun-l); }
 
   /* 4 · aprender */
@@ -95,17 +98,20 @@
   .passos4 { display: grid; gap: 12px; }
   .passos4 div { display: grid; grid-template-columns: 46px 1fr auto; align-items: center; gap: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; font-size: 21px; }
   .passos4 .n { width: 40px; height: 40px; border-radius: 50%; background: var(--violet); color: #fff; display: grid; place-items: center; font-weight: 800; }
-  .passos4 .t { color: var(--muted); font-size: 17px; font-weight: 700; }
+  .passos4 .t { color: var(--muted); font-size: 18px; font-weight: 700; }
   .regras { margin-top: 16px; font-size: 19px; color: var(--ink2); line-height: 1.4; }
 
   /* 5 · detetive */
   .fluxo { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
   .fluxo span { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; font-size: 18px; font-weight: 600; color: var(--ink2); }
   .fluxo span b { color: var(--teal); margin-right: 6px; }
-  .detetive { display: grid; grid-template-columns: 0.82fr 1fr; gap: 28px; margin-top: 22px; flex: 1; min-height: 0; }
-  .detetive .col { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
-  .detetive .col .shot { min-height: 0; }
-  .detetive .legenda { font-size: 17px; font-weight: 700; color: var(--ink2); }
+  .detetive { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 22px; flex: 1; min-height: 0; }
+  .detetive .col { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+  .detetive .col .shot { min-height: 0; flex: 0 0 auto; }
+  .detetive .col .shot img { width: 100%; height: auto; }
+  .detetive .legenda { font-size: 20px; font-weight: 700; color: var(--ink2); }
+  .detetive .nota { font-size: 20px; color: var(--ink2); line-height: 1.4; margin-top: 4px; }
+  .detetive .nota b { color: var(--brand); }
   .detetive .legenda em { font-style: normal; color: var(--coral); }
 
   /* 6 · teste */
@@ -116,7 +122,7 @@
   .teste li b { color: var(--ink); }
   .hipotese { background: var(--sun-l); border-color: #f0cf95; display: flex; flex-direction: column; }
   .cartao-teste { display: grid; grid-template-columns: 160px 1fr; gap: 18px 18px; font-size: 25px; line-height: 1.4; margin-top: 6px; }
-  .cartao-teste dt { font-weight: 800; font-size: 15px; letter-spacing: .1em; text-transform: uppercase; color: #8a5300; padding-top: 7px; }
+  .cartao-teste dt { font-weight: 800; font-size: 18px; letter-spacing: .1em; text-transform: uppercase; color: #8a5300; padding-top: 7px; }
   .cartao-teste dd { color: var(--ink2); }
   .honesto { margin-top: auto; font-size: 22px; font-weight: 700; color: #8a5300; border-top: 1px solid #f0cf95; padding-top: 16px; }
 
@@ -124,7 +130,11 @@
   .tres { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 22px; margin-top: 28px; flex: 1; min-height: 0; }
   .tres .card { display: flex; flex-direction: column; min-height: 0; }
   .tres h3 { font-size: 25px; margin-bottom: 14px; }
-  .tres li { font-size: 19px; line-height: 1.38; color: var(--ink2); margin-bottom: 9px; }
+  .tres .card { padding: 32px 34px; }
+  .tres li { font-size: 29px; line-height: 1.35; color: var(--ink2); margin-bottom: 22px; }
+  .tres li::before { top: .5em; }
+  .tres h3 { font-size: 32px; margin-bottom: 22px; }
+  .rodape-card { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); font-size: 19px; font-weight: 700; color: var(--brand); }
   .tres .shot { margin-top: auto; height: 210px; padding: 6px; }
   .futuro { margin-top: 20px; background: var(--ink); color: #fff; border-radius: 16px; padding: 18px 28px; font-size: 21px; display: flex; gap: 18px; align-items: center; }
   .futuro b { color: var(--sun); white-space: nowrap; }
@@ -151,10 +161,7 @@
 <!-- 1 · PESSOA E PROPOSTA (0:00–0:20) -->
 <section class="slide cover">
   <div class="logo">
-    <svg viewBox="0 0 24 24" width="56" height="56" aria-hidden="true">
-      <path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Z" fill="#f2a541"/>
-      <path d="m8.5 11.5 2.5 2.5 4.5-5" fill="none" stroke="#0f2233" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
+    <img src="../frontend/public/icons/icone.svg" width="64" height="64" alt="Logo do Veraz Jovem">
     <span class="name">Veraz <span>Jovem</span></span>
   </div>
   <h1>Ajudamos jovens do Piauí a <em>checar golpes e deepfakes antes de enviar dados</em>, e a levar essa proteção para a família.</h1>
@@ -196,22 +203,22 @@
 <section class="slide">
   <div class="crit"><span>Criatividade e originalidade</span></div>
   <p class="kicker">A solução</p>
-  <h1>Uma plataforma, três verbos: <em>Aprender, Checar e Proteger</em>.</h1>
+  <h1>Três verbos: <em>Aprender, Checar e Proteger</em>.</h1>
   <div class="verbos">
     <div class="verbo v1">
       <div class="topo"><span class="ico">🎓</span><h3>Aprender</h3></div>
-      <p>Trilha de 7 minutos no laboratório da escola: como a IA funciona e o simulador “Você cairia?”.</p>
-      <div class="shot topo"><span class="real">TELA REAL</span><img src="capturas/trilha-mapa.png" alt="Mapa da trilha com 4 passos"></div>
+      <p>Trilha de 7 minutos, sem textão.</p>
+      <div class="shot"><span class="real">TELA REAL</span><img src="capturas/recorte-trilha-cartao.png" alt="Cartão curto da Trilha"></div>
     </div>
     <div class="verbo v2">
       <div class="topo"><span class="ico">🕵️</span><h3>Checar Agora</h3></div>
-      <p>Detetive IA: manda a print, ele investiga em fontes reais. Sem internet, checagem rápida no aparelho.</p>
-      <div class="shot topo"><span class="real">TELA REAL</span><img src="capturas/detetive-veredito.png" alt="Veredito do Detetive IA"></div>
+      <p>Manda a print; o Detetive investiga.</p>
+      <div class="shot"><span class="real">TELA REAL</span><img src="capturas/recorte-veredito-resumo.png" alt="Veredito do Detetive IA"></div>
     </div>
     <div class="verbo v3">
       <div class="topo"><span class="ico">🛡️</span><h3>Proteger &amp; Crescer</h3></div>
-      <p>Missão Família com Palavra-Segredo e Círculo de Confiança. Depois, selo Guardião e mentoria segura.</p>
-      <div class="shot"><span class="real">TELA REAL</span><img src="capturas/missao-circulo.png" alt="Círculo de Confiança"></div>
+      <p>Família, Círculo de Confiança e selo.</p>
+      <div class="shot"><span class="real">TELA REAL</span><img src="capturas/recorte-circulo.png" alt="Círculo de Confiança"></div>
     </div>
   </div>
   <span class="pg">3/8</span>
@@ -221,11 +228,10 @@
 <section class="slide">
   <div class="crit"><span>Aplicabilidade</span></div>
   <p class="kicker">Aprender · Trilha Guiada</p>
-  <h1>Letramento em IA <em>sem textão</em>: treina antes de o golpe chegar.</h1>
+  <h1>Letramento em IA <em>sem textão</em>.</h1>
   <div class="aprender">
     <div class="esq">
-      <div class="shot"><span class="real">TELA REAL</span><img src="capturas/simulador-email.png" alt="Simulador com e-mail falso de RH"></div>
-      <div class="shot" style="flex:0.62"><span class="real">TELA REAL</span><img src="capturas/trilha-mito-verdade.png" alt="Cartas de Mito ou Verdade viradas"></div>
+      <div class="shot"><span class="real">TELA REAL</span><img src="capturas/recorte-simulador.png" alt="Simulador com e-mail falso de RH"></div>
     </div>
     <div>
       <div class="passos4">
@@ -244,7 +250,7 @@
 <section class="slide">
   <div class="crit"><span>Elemento futuro</span></div>
   <p class="kicker">Checar Agora · Detetive IA</p>
-  <h1>Uma IA que <em>investiga em fontes reais</em> e pergunta quando falta pista.</h1>
+  <h1>Uma IA que <em>investiga</em> e pergunta.</h1>
   <div class="fluxo">
     <span><b>1</b>Lê a print (Gemini)</span>
     <span><b>2</b>Checa CNPJ, idade do domínio, DNS do e-mail e links</span>
@@ -254,12 +260,13 @@
   <div class="detetive">
     <div class="col">
       <p class="legenda">Faltou o e-mail na print? <em>Ele pergunta, não chuta.</em></p>
-      <div class="shot topo" style="flex:1"><span class="real">TESTE AO VIVO</span><img src="capturas/detetive-pergunta.png" alt="Detetive pedindo o e-mail completo do remetente"></div>
+      <div class="shot"><span class="real">TESTE AO VIVO</span><img src="capturas/recorte-pergunta.png" alt="Detetive pedindo o e-mail completo do remetente"></div>
+      <p class="nota">Com a pista, ele cruza <b>CNPJ</b>, <b>idade do site</b>, <b>e-mail</b> e <b>links</b> com o canal oficial e responde em ~20 s.</p>
+      <div class="shot"><img src="capturas/recorte-banner.png" alt="Alto risco de golpe"></div>
     </div>
     <div class="col">
-      <p class="legenda">Com as pistas: veredito em ~20 s, comparando com o oficial.</p>
-      <div class="shot topo" style="flex:0 0 auto; height:96px; padding:6px"><img src="capturas/detetive-banner.png" alt="Alto risco de golpe"></div>
-      <div class="shot" style="flex:1"><span class="real">TESTE AO VIVO</span><img src="capturas/detetive-tabela.png" alt="Tabela na sua mensagem versus oficial encontrado"></div>
+      <p class="legenda">Na mensagem vs. o que é oficial:</p>
+      <div class="shot"><span class="real">TESTE AO VIVO</span><img src="capturas/recorte-tabela.png" alt="Tabela na sua mensagem versus oficial encontrado"></div>
     </div>
   </div>
   <p class="src">Teste ao vivo em 21/11/2026 com Gemini 2.5 Flash + Google Search, BrasilAPI (CNPJ), RDAP, DNS-over-HTTPS. Exemplo fictício com marca conhecida; e-mail e site inventados.</p>
@@ -299,33 +306,34 @@
 <section class="slide">
   <div class="crit"><span>Barreira de entrada</span><span>Modelo de negócio</span></div>
   <p class="kicker">Viabilidade e proteção</p>
-  <h1>Protege por padrão, <em>custa pouco</em> e roda no celular que o aluno já tem.</h1>
+  <h1>Protege por padrão e <em>custa pouco</em>.</h1>
   <div class="tres">
     <div class="card">
-      <h3>🔒 Proteção (ECA Digital e LGPD)</h3>
+      <h3>🔒 Proteção</h3>
       <ul class="dots">
-        <li>CPF e telefone viram <b>[OCULTADO]</b> antes de sair do aparelho.</li>
-        <li>Print e conversa não ficam salvos no servidor; sem cadastro.</li>
-        <li>Mentoria só em grupo, com professor visível.</li>
+        <li>CPF e telefone viram <b>[OCULTADO]</b></li>
+        <li>Nada salvo no servidor, sem cadastro</li>
+        <li>Mentoria só em grupo, com professor</li>
       </ul>
-      <div class="shot"><img src="capturas/detetive-acoes.png" alt="Ações recomendadas e alerta sem dados pessoais"></div>
+      <p class="rodape-card">ECA Digital e LGPD por padrão</p>
     </div>
     <div class="card">
       <h3>⚙️ Viabilidade</h3>
       <ul class="dots">
-        <li>APIs públicas e gratuitas: BrasilAPI, RDAP e DNS.</li>
-        <li>Gemini na cota gratuita, com modelo reserva.</li>
-        <li>Sem internet, a checagem rápida e a trilha continuam (app web instalável).</li>
-        <li>Laboratório da escola + celular em casa.</li>
+        <li>APIs públicas gratuitas (CNPJ, domínio, DNS)</li>
+        <li>Gemini na cota gratuita, com reserva</li>
+        <li>Checagem rápida funciona sem internet</li>
       </ul>
+      <p class="rodape-card">Roda no celular que o aluno já tem</p>
     </div>
     <div class="card">
       <h3>💼 Modelo de negócio</h3>
       <ul class="dots">
-        <li><b>Gratuito</b> para alunos e famílias, sem anúncios.</li>
-        <li>Quem contrata: o poder público, pelo contrato de solução inovadora do Marco das Startups (LC 182/2021).</li>
-        <li>Cooperativas que querem menos fraude podem patrocinar, <b>sem acesso a dado de aluno</b>.</li>
+        <li><b>Gratuito</b> para alunos e famílias</li>
+        <li>Poder público contrata (Marco das Startups)</li>
+        <li>Cooperativas patrocinam, <b>sem dados de aluno</b></li>
       </ul>
+      <p class="rodape-card">Contrato de solução inovadora, LC 182/2021</p>
     </div>
   </div>
   <div class="futuro"><b>Elemento futuro →</b> IA que investiga, não só responde. Próximos: Detetive no WhatsApp e resposta em áudio para avós.</div>
@@ -335,7 +343,7 @@
 <!-- 8 · EQUIPE E PRÓXIMO PASSO (2:35–3:00) -->
 <section class="slide fim">
   <p class="kicker">Equipe e próximo passo</p>
-  <h1>Buscamos <em>uma escola parceira</em> para o primeiro piloto.</h1>
+  <h1>Buscamos <em>uma escola parceira</em>.</h1>
   <div class="ponte">
     <div><span class="num">130 mil+</span>estudantes tiveram aulas de IA na rede estadual em 2025 (Seduc-PI).</div>
     <div><span class="num">14</span>municípios com polos da Faculdade PIT a partir de 2027: o piloto começa por eles.</div>

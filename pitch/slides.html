@@ -3,373 +3,358 @@
 <head>
 <meta charset="utf-8">
 <title>Veraz Jovem — Pitch</title>
+<!--
+  Pitch de 3 minutos no modelo de 6 blocos da oficina "Construindo o Pitch Perfeito" (CPW Piauí 3):
+  pessoa e proposta · problema e evidência · solução em uso (3 telas) · teste e aprendizado ·
+  viabilidade e proteção · equipe e próximo passo. Números: docs/FONTES_VERIFICADAS.md e o caderno
+  oficial de contexto do Ideathon. Capturas reais do protótipo em pitch/capturas/.
+  PDF: Chrome headless --print-to-pdf (ver pitch/ROTEIRO_FALA.md).
+-->
 <style>
   @page { size: 1600px 900px; margin: 0; }
   :root {
     --ink: #0f2233; --ink2: #23384a; --muted: #5b6b78; --line: #d9d3c7;
     --paper: #f7f4ee; --card: #ffffff;
     --teal: #0e7c7b; --teal-l: #d6efec; --sun: #f2a541; --sun-l: #fdecd0;
-    --coral: #d9472b; --coral-l: #fbe1da; --grey-l: #e9e6df;
+    --coral: #d9472b; --coral-l: #fbe1da; --grey-l: #e9e6df; --violet: #4b35d6; --violet-l: #ece9ff;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { background: #888; }
   body { font-family: "Segoe UI", system-ui, sans-serif; color: var(--ink);
          -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .slide { width: 1600px; height: 900px; position: relative; overflow: hidden;
-           background: var(--paper); padding: 64px 88px 70px; page-break-after: always;
+           background: var(--paper); padding: 58px 88px 66px; page-break-after: always;
            display: flex; flex-direction: column; margin: 0 auto 24px; }
   @media print { html, body { background: none; } .slide { margin: 0; } }
   .num { font-family: Bahnschrift, "Segoe UI", sans-serif; font-weight: 700; letter-spacing: -0.02em; }
-  .kicker { font-size: 20px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--teal); margin-bottom: 14px; }
-  h1 { font-size: 50px; line-height: 1.12; font-weight: 700; max-width: 1340px; letter-spacing: -0.01em; }
+  .kicker { font-size: 19px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--teal); margin-bottom: 12px; }
+  h1 { font-size: 46px; line-height: 1.12; font-weight: 700; max-width: 1220px; letter-spacing: -0.01em; }
   h1 em { font-style: normal; color: var(--teal); }
-  .lead { font-size: 25px; color: var(--muted); margin-top: 16px; max-width: 1200px; line-height: 1.4; }
-  .body { flex: 1; display: flex; align-items: stretch; gap: 32px; margin-top: 40px; min-height: 0; }
-  .src { position: absolute; left: 88px; right: 220px; bottom: 26px; font-size: 13.5px; color: var(--muted); line-height: 1.35; }
-  .pg { position: absolute; right: 88px; bottom: 24px; font-size: 15px; color: var(--muted); font-weight: 600; }
-  .brand { position: absolute; right: 88px; top: 40px; display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: var(--ink2); }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 30px 32px; }
-  .tag { display: inline-block; font-size: 15px; font-weight: 700; padding: 5px 12px; border-radius: 999px; }
-  .t-teal { background: var(--teal-l); color: #0a5a59; } .t-sun { background: var(--sun-l); color: #8a5300; }
-  .t-coral { background: var(--coral-l); color: #9b2a14; } .t-grey { background: var(--grey-l); color: var(--ink2); }
-  ul.clean { list-style: none; } ul.clean li { margin-bottom: 12px; }
+  .lead { font-size: 24px; color: var(--muted); margin-top: 14px; max-width: 1250px; line-height: 1.4; }
+  .src { position: absolute; left: 88px; right: 220px; bottom: 22px; font-size: 13px; color: var(--muted); line-height: 1.35; }
+  .pg { position: absolute; right: 88px; bottom: 22px; font-size: 15px; color: var(--muted); font-weight: 600; }
+  .crit { position: absolute; right: 88px; top: 50px; display: flex; gap: 8px; }
+  .crit span { font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 6px 12px; border-radius: 999px; background: var(--ink); color: #fff; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 26px 30px; }
+  .real { position: absolute; top: -13px; left: 18px; background: #1d6b3a; color: #fff; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; letter-spacing: .06em; z-index: 2; }
+  .shot { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 10px; box-shadow: 0 10px 30px rgba(15,34,51,.08); }
+  .shot img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: top center; border-radius: 10px; }
+  .shot.topo img { object-fit: cover; object-position: top left; }
+  .verbos3 { margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; max-width: 1250px; }
+  .verbos3 div { background: #ffffff10; border-left: 4px solid var(--sun); border-radius: 12px; padding: 14px 18px; font-size: 19px; color: #d6dee5; line-height: 1.35; }
+  .verbos3 b { display: block; color: #fff; font-size: 24px; margin-bottom: 4px; }
+  .passos3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 34px; position: relative; }
+  .passos3::before { content: ""; position: absolute; left: 22px; right: 22px; top: 21px; height: 3px; background: #ffffff40; }
+  .passos3 div { position: relative; padding-right: 30px; font-size: 20px; color: #d6dee5; line-height: 1.4; }
+  .passos3 .dot { width: 44px; height: 44px; border-radius: 50%; background: var(--sun); color: var(--ink); display: grid; place-items: center; font-weight: 800; font-size: 20px; margin-bottom: 12px; position: relative; }
+  .passos3 b { display: block; color: #fff; font-size: 22px; }
+  ul.dots { list-style: none; } ul.dots li { position: relative; padding-left: 26px; margin-bottom: 12px; }
+  ul.dots li::before { content: ""; position: absolute; left: 4px; top: .55em; width: 10px; height: 10px; border-radius: 50%; background: var(--teal); }
 
-  /* capa */
-  .cover { background: var(--ink); color: #fff; padding: 80px 96px; }
-  .cover h1 { font-size: 64px; color: #fff; max-width: 1180px; }
+  /* 1 · capa */
+  .cover { background: var(--ink); color: #fff; padding: 72px 96px 60px; }
+  .cover .logo { display: flex; align-items: center; gap: 18px; margin-bottom: 44px; }
+  .cover .logo .name { font-size: 34px; font-weight: 700; letter-spacing: .02em; }
+  .cover .logo .name span { color: var(--sun); }
+  .cover h1 { font-size: 60px; color: #fff; max-width: 1250px; }
   .cover h1 em { color: var(--sun); }
-  .cover .chal { margin-top: auto; border-top: 1px solid #ffffff33; padding-top: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; font-size: 19px; color: #c9d3db; line-height: 1.45; }
-  .cover .chal b { display: block; color: var(--sun); font-size: 14px; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 6px; }
-  .logo-big { display: flex; align-items: center; gap: 22px; margin-bottom: 54px; }
-  .logo-big .name { font-size: 34px; font-weight: 700; letter-spacing: .02em; }
-  .logo-big .name span { color: var(--sun); }
-  .team { margin-top: 30px; font-size: 22px; color: #c9d3db; }
+  .cover .pergunta { margin-top: 34px; display: inline-flex; align-items: center; gap: 18px; background: #ffffff14; border: 1px solid #ffffff2e; border-radius: 18px; padding: 20px 26px; font-size: 26px; max-width: 1150px; line-height: 1.35; }
+  .cover .pergunta b { color: var(--sun); }
+  .cover .rodape { margin-top: auto; border-top: 1px solid #ffffff33; padding-top: 22px; display: grid; grid-template-columns: 1.35fr 1fr; gap: 48px; font-size: 18px; color: #c9d3db; line-height: 1.45; }
+  .cover .rodape b { display: block; color: var(--sun); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 6px; }
 
-  /* barras */
-  .bars { display: flex; flex-direction: column; gap: 16px; }
-  .bar { display: grid; grid-template-columns: 300px 1fr 90px; align-items: center; gap: 18px; font-size: 22px; }
-  .bar .track { height: 34px; background: var(--grey-l); border-radius: 8px; overflow: hidden; }
-  .bar .fill { height: 100%; background: var(--ink2); border-radius: 8px; }
-  .bar.hl .fill { background: var(--coral); } .bar.hl { font-weight: 700; color: var(--coral); }
-  .bar .v { text-align: right; font-family: Bahnschrift, sans-serif; font-weight: 700; }
+  /* 2 · problema */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 34px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 26px 28px; }
+  .stat .big { font-size: 78px; line-height: 1; }
+  .stat .big small { font-size: 34px; }
+  .stat p { font-size: 21px; color: var(--ink2); margin-top: 10px; line-height: 1.38; }
+  .stat.coral .big { color: var(--coral); } .stat.sun .big { color: #b86e00; } .stat.teal .big { color: var(--teal); }
+  .duo { display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; margin-top: 24px; flex: 1; min-height: 0; }
+  .insight { background: var(--ink); color: #fff; border-radius: 18px; padding: 28px 32px; display: flex; gap: 26px; align-items: center; }
+  .insight .big { font-size: 92px; color: var(--sun); line-height: 1; }
+  .insight p { font-size: 25px; line-height: 1.4; }
+  .insight p b { color: var(--sun); }
+  .limite { border: 2px dashed #b9b2a3; border-radius: 18px; padding: 24px 28px; font-size: 20px; color: var(--ink2); line-height: 1.42; background: #fbf9f4; }
+  .limite b { display: block; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
 
-  .big { font-size: 92px; line-height: 1; }
-  .stat-label { font-size: 21px; color: var(--muted); margin-top: 8px; line-height: 1.35; }
+  /* 3 · três verbos */
+  .verbos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin-top: 30px; flex: 1; min-height: 0; }
+  .verbo { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+  .verbo .topo { display: flex; align-items: center; gap: 14px; }
+  .verbo .ico { width: 58px; height: 58px; border-radius: 16px; display: grid; place-items: center; font-size: 30px; }
+  .verbo h3 { font-size: 30px; }
+  .verbo p { font-size: 20px; color: var(--ink2); line-height: 1.4; }
+  .verbo .shot { flex: 1; min-height: 0; }
+  .v1 .ico { background: var(--violet-l); } .v2 .ico { background: var(--teal-l); } .v3 .ico { background: var(--sun-l); }
 
-  /* jornada */
-  .journey { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; align-items: stretch; }
-  .step { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 26px 22px; display: flex; flex-direction: column; gap: 12px; }
-  .step .n { width: 46px; height: 46px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-size: 22px; font-weight: 700; }
-  .step h3 { font-size: 27px; line-height: 1.2; }
-  .step p { font-size: 21px; color: var(--muted); line-height: 1.42; }
-  .band { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-  .band div { background: var(--ink); color: #fff; border-radius: 14px; padding: 18px 24px; font-size: 21px; font-weight: 600; }
-  .band div span { color: var(--sun); margin-right: 8px; }
-  .step .where { margin-top: auto; }
-  .step:not(:last-child)::after { content: "→"; position: absolute; right: -17px; top: 34px; font-size: 26px; color: var(--teal); font-weight: 700; z-index: 2; }
+  /* 4 · aprender */
+  .aprender { display: grid; grid-template-columns: 1.35fr 1fr; gap: 30px; margin-top: 28px; flex: 1; min-height: 0; }
+  .aprender .esq { display: flex; flex-direction: column; gap: 22px; min-height: 0; }
+  .aprender .esq .shot { flex: 1; min-height: 0; }
+  .passos4 { display: grid; gap: 12px; }
+  .passos4 div { display: grid; grid-template-columns: 46px 1fr auto; align-items: center; gap: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; font-size: 21px; }
+  .passos4 .n { width: 40px; height: 40px; border-radius: 50%; background: var(--violet); color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .passos4 .t { color: var(--muted); font-size: 17px; font-weight: 700; }
+  .regras { margin-top: 16px; font-size: 19px; color: var(--ink2); line-height: 1.4; }
 
-  /* telas */
-  .phones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; flex: 1; }
-  .phone { background: var(--card); border: 2px solid var(--ink2); border-radius: 28px; padding: 22px 22px 18px; display: flex; flex-direction: column; gap: 12px; position: relative; }
-  .phone .bar-top { font-size: 15px; color: var(--muted); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
-  .phone .msg { background: var(--grey-l); border-radius: 12px; padding: 14px 16px; font-size: 20px; line-height: 1.42; }
-  .phone .res { border-radius: 12px; padding: 16px; font-size: 20px; line-height: 1.38; }
-  .phone .res b { display: block; font-size: 25px; margin-bottom: 4px; }
-  .res.coral { background: var(--coral-l); color: #7d2010; } .res.sun { background: var(--sun-l); color: #6e4300; } .res.teal { background: var(--teal-l); color: #0a4e4d; }
-  .phone .cap { font-size: 21px; font-weight: 700; margin-top: auto; padding-top: 6px; }
-  .phone .mark { mark { background: #ffd59a; } }
-  mark { background: #ffd59a; padding: 0 2px; border-radius: 3px; }
-  .phones { min-height: 0; } .phone { min-height: 0; }
-  .phone .shot { display: block; width: 100%; height: 0; flex: 1 1 0; object-fit: cover; object-position: top center; border-radius: 14px; border: 1px solid var(--grey-l); background: #fff; }
-  .real { position: absolute; top: -14px; right: 18px; background: #1d6b3a; color: #fff; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; letter-spacing: .06em; }
-  .draft { position: absolute; top: -14px; right: 18px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; letter-spacing: .06em; }
+  /* 5 · detetive */
+  .fluxo { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  .fluxo span { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; font-size: 18px; font-weight: 600; color: var(--ink2); }
+  .fluxo span b { color: var(--teal); margin-right: 6px; }
+  .detetive { display: grid; grid-template-columns: 0.82fr 1fr; gap: 28px; margin-top: 22px; flex: 1; min-height: 0; }
+  .detetive .col { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+  .detetive .col .shot { min-height: 0; }
+  .detetive .legenda { font-size: 17px; font-weight: 700; color: var(--ink2); }
+  .detetive .legenda em { font-style: normal; color: var(--coral); }
 
-  /* conformidade */
-  .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; flex: 1; }
-  .rule { display: grid; grid-template-columns: 1fr 1fr; background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
-  .rule > div { padding: 28px 28px; font-size: 22px; line-height: 1.42; }
-  .rule .law { background: #eef2f4; }
-  .rule .law b, .rule .how b { display: block; font-size: 24px; margin-bottom: 10px; }
-  .rule .how b { color: var(--teal); }
+  /* 6 · teste */
+  .teste { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 30px; flex: 1; min-height: 0; }
+  .teste .card { padding: 32px 36px; }
+  .teste h3 { font-size: 31px; margin-bottom: 22px; display: flex; align-items: center; gap: 12px; }
+  .teste li { font-size: 25px; line-height: 1.42; color: var(--ink2); margin-bottom: 18px; }
+  .teste li b { color: var(--ink); }
+  .hipotese { background: var(--sun-l); border-color: #f0cf95; display: flex; flex-direction: column; }
+  .cartao-teste { display: grid; grid-template-columns: 160px 1fr; gap: 18px 18px; font-size: 25px; line-height: 1.4; margin-top: 6px; }
+  .cartao-teste dt { font-weight: 800; font-size: 15px; letter-spacing: .1em; text-transform: uppercase; color: #8a5300; padding-top: 7px; }
+  .cartao-teste dd { color: var(--ink2); }
+  .honesto { margin-top: auto; font-size: 22px; font-weight: 700; color: #8a5300; border-top: 1px solid #f0cf95; padding-top: 16px; }
 
-  /* ecossistema */
-  .eco { display: grid; grid-template-columns: 1.15fr 1fr; gap: 36px; flex: 1; }
-  .opp { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .opp .card { padding: 26px 28px; display: flex; flex-direction: column; }
-  .opp h4 { font-size: 27px; margin-bottom: 10px; }
-  .opp p { font-size: 21px; color: var(--ink2); line-height: 1.4; }
-  .opp p.sub { color: var(--muted); font-size: 19px; margin-top: auto; padding-top: 12px; }
+  /* 7 · viabilidade e proteção */
+  .tres { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 22px; margin-top: 28px; flex: 1; min-height: 0; }
+  .tres .card { display: flex; flex-direction: column; min-height: 0; }
+  .tres h3 { font-size: 25px; margin-bottom: 14px; }
+  .tres li { font-size: 19px; line-height: 1.38; color: var(--ink2); margin-bottom: 9px; }
+  .tres .shot { margin-top: auto; height: 210px; padding: 6px; }
+  .futuro { margin-top: 20px; background: var(--ink); color: #fff; border-radius: 16px; padding: 18px 28px; font-size: 21px; display: flex; gap: 18px; align-items: center; }
+  .futuro b { color: var(--sun); white-space: nowrap; }
 
-  /* negócio */
-  .cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; flex: 1; }
-  .cols3 h3 { font-size: 30px; margin: 16px 0 18px; }
-  .cols3 p, .cols3 li { font-size: 23px; line-height: 1.42; color: var(--ink2); }
-  .cols3 li { margin-left: 24px; margin-bottom: 14px; }
-  .banner { margin-top: 22px; background: var(--ink); color: #fff; border-radius: 14px; padding: 18px 28px; font-size: 22px; display: flex; justify-content: space-between; align-items: center; }
-  .banner b { color: var(--sun); }
-
-  /* roadmap */
-  .road { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 10px; position: relative; }
-  .road::before { content: ""; position: absolute; left: 0; right: 0; top: 23px; height: 4px; background: var(--teal); border-radius: 2px; }
-  .mile { padding-right: 34px; position: relative; }
-  .mile .dot { width: 50px; height: 50px; border-radius: 50%; background: var(--paper); border: 5px solid var(--teal); position: relative; z-index: 1; }
-  .mile h3 { font-size: 31px; margin: 20px 0 10px; } .mile .when { font-size: 18px; font-weight: 700; color: var(--teal); letter-spacing: .1em; text-transform: uppercase; margin-top: 16px; }
-  .mile p { font-size: 22px; color: var(--ink2); line-height: 1.42; }
-  .tech { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 40px; }
-  .tech .tag { font-size: 20px; padding: 10px 18px; }
-  .closing { margin-top: auto; font-size: 34px; font-weight: 700; line-height: 1.25; }
-  .closing em { font-style: normal; color: var(--teal); }
-
-  .compare { display: flex; gap: 40px; align-items: flex-end; height: 330px; padding: 0 20px; }
-  .col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 210px; height: 100%; }
-  .col .blk { width: 100%; border-radius: 12px 12px 0 0; }
-  .col .val { font-size: 64px; margin-bottom: 8px; }
-  .col .lbl { margin-top: 12px; font-size: 20px; text-align: center; line-height: 1.3; color: var(--ink2); }
+  /* 8 · equipe */
+  .fim { background: var(--ink); color: #fff; }
+  .fim .kicker { color: var(--sun); }
+  .fim h1 { color: #fff; font-size: 54px; }
+  .fim h1 em { color: var(--sun); }
+  .ponte { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 28px; }
+  .ponte div { background: #ffffff12; border: 1px solid #ffffff2b; border-radius: 16px; padding: 20px 24px; font-size: 20px; color: #d6dee5; line-height: 1.4; }
+  .ponte .num { display: block; font-size: 44px; color: var(--sun); margin-bottom: 4px; }
+  .equipe { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 30px; }
+  .equipe div { border-top: 3px solid var(--sun); padding-top: 14px; }
+  .equipe b { display: block; font-size: 25px; }
+  .equipe span { font-size: 18px; color: #c9d3db; line-height: 1.4; }
+  .fecho { margin-top: auto; font-size: 28px; font-weight: 700; }
+  .fecho em { font-style: normal; color: var(--sun); }
+  .fim .src, .fim .pg, .cover .pg { color: #9fb0bd; }
 </style>
 </head>
 <body>
 
-<!-- Símbolo reutilizável -->
-<svg width="0" height="0" style="position:absolute">
-  <defs>
-    <symbol id="shield" viewBox="0 0 64 72">
-      <path d="M32 2 L60 12 V34 C60 52 47 64 32 70 C17 64 4 52 4 34 V12 Z" fill="currentColor"/>
-      <path d="M32 18 l4.6 9.6 10.4 1.4-7.6 7.2 1.9 10.3L32 41.5l-9.3 5 1.9-10.3-7.6-7.2 10.4-1.4Z" fill="#f2a541"/>
-    </symbol>
-  </defs>
-</svg>
-
-<!-- 1. CAPA -->
-<section class="slide cover" id="s1">
-  <div class="logo-big">
-    <svg width="72" height="81" style="color:#fff"><use href="#shield"/></svg>
-    <div class="name">VERAZ <span>JOVEM</span></div>
+<!-- 1 · PESSOA E PROPOSTA (0:00–0:20) -->
+<section class="slide cover">
+  <div class="logo">
+    <svg viewBox="0 0 24 24" width="56" height="56" aria-hidden="true">
+      <path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Z" fill="#f2a541"/>
+      <path d="m8.5 11.5 2.5 2.5 4.5-5" fill="none" stroke="#0f2233" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span class="name">Veraz <span>Jovem</span></span>
   </div>
-  <h1>O jovem do interior aprende IA protegendo a família e chega <em>com segurança</em> às oportunidades.</h1>
-  <div class="team">Antônio Felipe · Brenno Victor · Carlos Eduardo — Ideathon Campus Weekend Piauí 2026</div>
-  <div class="chal">
-    <div><b>Título do desafio</b>Cidadania digital contra golpes e deepfakes: da escola à comunidade</div>
-    <div><b>Pergunta do desafio</b>Como podemos orientar e conectar jovens do interior a oportunidades em IA, com mentoria segura e compartilhamento responsável de suas informações?</div>
+  <h1>Ajudamos jovens do Piauí a <em>checar golpes e deepfakes antes de enviar dados</em>, e a levar essa proteção para a família.</h1>
+  <p class="pergunta"><span style="font-size:40px">📧</span><span>Chegou um e-mail do “RH” com vaga de jovem aprendiz, pedindo RG e taxa. <b>Como você decide se pode confiar?</b></span></p>
+  <div class="verbos3">
+    <div><b>🎓 Aprender</b>Trilha de 7 minutos na escola</div>
+    <div><b>🕵️ Checar Agora</b>Detetive IA que investiga a print</div>
+    <div><b>🛡️ Proteger</b>Família, Círculo de Confiança e selo</div>
   </div>
+  <div class="rodape">
+    <p><b>O desafio</b>Cidadania digital: como gerar soluções contra golpes e deepfakes que orientem e conectem jovens do interior a oportunidades em IA, com mentoria segura e compartilhamento responsável de suas informações?</p>
+    <p><b>Equipe</b>Antônio Felipe · Brenno Victor · Carlos Eduardo<br>Ideathon Campus Weekend Piauí 3 · 2026</p>
+  </div>
+  <span class="pg">1/8</span>
 </section>
 
-<!-- 2. PROBLEMA: GOLPES -->
-<section class="slide" id="s2">
-  <div class="brand"><svg width="26" height="29" style="color:var(--ink)"><use href="#shield"/></svg>Veraz Jovem</div>
-  <div class="kicker">O problema · golpes</div>
-  <h1>Em 2025, golpes digitais chegaram a <em>205 dos 224</em> municípios do Piauí.</h1>
-  <div class="body">
-    <div style="width:420px; display:flex; flex-direction:column; gap:34px; justify-content:center">
-      <div><div class="num big">7.478</div><div class="stat-label">boletins de ocorrência de golpes virtuais em 2025</div></div>
-      <div><div class="num big">R$ 31,3 mi</div><div class="stat-label">de prejuízo declarado pelas vítimas</div></div>
+<!-- 2 · PROBLEMA E EVIDÊNCIA (0:20–0:50) -->
+<section class="slide">
+  <div class="crit"><span>Aplicabilidade</span></div>
+  <p class="kicker">Problema e evidência</p>
+  <h1>O golpe chega pelo celular do jovem <em>e da família inteira</em>.</h1>
+  <div class="stats">
+    <div class="stat coral"><div class="big num">7.478</div><p>boletins de golpes virtuais no Piauí em 2025, com <b>R$ 31,3 milhões</b> de prejuízo declarado.</p></div>
+    <div class="stat sun"><div class="big num">5º</div><p>golpe mais registrado: o <b>Emprego dos Sonhos</b> (270 BOs), que mira quem busca a primeira oportunidade.</p></div>
+    <div class="stat teal"><div class="big num">65<small>%</small></div><p>de quem tem 9 a 17 anos e usa internet já usou IA generativa (92% dessa faixa está online).</p></div>
+  </div>
+  <div class="duo">
+    <div class="insight">
+      <div class="big num">50%</div>
+      <p>dos responsáveis aprendem segurança na internet <b>com o próprio filho</b>, o dobro dos que recorrem ao governo (25%). <b>O jovem é a porta para proteger a família.</b></p>
     </div>
-    <div class="card" style="flex:1; display:flex; flex-direction:column; justify-content:center">
-      <div style="font-size:22px; font-weight:700; margin-bottom:22px">Os 5 golpes mais registrados (BOs, 2025)</div>
-      <div class="bars">
-        <div class="bar"><span>Familiares em Apuros</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="v">1.381</span></div>
-        <div class="bar"><span>Falso Vendedor / Loja</span><div class="track"><div class="fill" style="width:93.4%"></div></div><span class="v">1.290</span></div>
-        <div class="bar"><span>Falso Advogado</span><div class="track"><div class="fill" style="width:67.4%"></div></div><span class="v">931</span></div>
-        <div class="bar"><span>Falsa Central</span><div class="track"><div class="fill" style="width:53%"></div></div><span class="v">732</span></div>
-        <div class="bar hl"><span>Emprego dos Sonhos</span><div class="track"><div class="fill" style="width:19.6%"></div></div><span class="v">270</span></div>
+    <div class="limite"><b>Limite da evidência</b>Não existe base municipal validada sobre golpes e deepfakes entre estudantes do Piauí (caderno do Ideathon). Por isso o piloto já nasce medindo.</div>
+  </div>
+  <p class="src">Fontes: Procon/MPPI com BOs da SSP-PI (MeioNews, 09/01/2026) · TIC Kids Online Brasil 2025 (Cetic.br) · Caderno de contexto do Ideathon Piauí, seção 6.</p>
+  <span class="pg">2/8</span>
+</section>
+
+<!-- 3 · SOLUÇÃO EM USO: VISÃO GERAL (0:50–1:05) -->
+<section class="slide">
+  <div class="crit"><span>Criatividade e originalidade</span></div>
+  <p class="kicker">A solução</p>
+  <h1>Uma plataforma, três verbos: <em>Aprender, Checar e Proteger</em>.</h1>
+  <div class="verbos">
+    <div class="verbo v1">
+      <div class="topo"><span class="ico">🎓</span><h3>Aprender</h3></div>
+      <p>Trilha de 7 minutos no laboratório da escola: como a IA funciona e o simulador “Você cairia?”.</p>
+      <div class="shot topo"><span class="real">TELA REAL</span><img src="capturas/trilha-mapa.png" alt="Mapa da trilha com 4 passos"></div>
+    </div>
+    <div class="verbo v2">
+      <div class="topo"><span class="ico">🕵️</span><h3>Checar Agora</h3></div>
+      <p>Detetive IA: manda a print, ele investiga em fontes reais. Sem internet, checagem rápida no aparelho.</p>
+      <div class="shot topo"><span class="real">TELA REAL</span><img src="capturas/detetive-veredito.png" alt="Veredito do Detetive IA"></div>
+    </div>
+    <div class="verbo v3">
+      <div class="topo"><span class="ico">🛡️</span><h3>Proteger &amp; Crescer</h3></div>
+      <p>Missão Família com Palavra-Segredo e Círculo de Confiança. Depois, selo Guardião e mentoria segura.</p>
+      <div class="shot"><span class="real">TELA REAL</span><img src="capturas/missao-circulo.png" alt="Círculo de Confiança"></div>
+    </div>
+  </div>
+  <span class="pg">3/8</span>
+</section>
+
+<!-- 4 · SOLUÇÃO EM USO: APRENDER (1:05–1:17) -->
+<section class="slide">
+  <div class="crit"><span>Aplicabilidade</span></div>
+  <p class="kicker">Aprender · Trilha Guiada</p>
+  <h1>Letramento em IA <em>sem textão</em>: treina antes de o golpe chegar.</h1>
+  <div class="aprender">
+    <div class="esq">
+      <div class="shot"><span class="real">TELA REAL</span><img src="capturas/simulador-email.png" alt="Simulador com e-mail falso de RH"></div>
+      <div class="shot" style="flex:0.62"><span class="real">TELA REAL</span><img src="capturas/trilha-mito-verdade.png" alt="Cartas de Mito ou Verdade viradas"></div>
+    </div>
+    <div>
+      <div class="passos4">
+        <div><span class="n">1</span>Como a IA funciona<span class="t">2 min</span></div>
+        <div><span class="n">2</span>Mito ou Verdade?<span class="t">1 min</span></div>
+        <div><span class="n">3</span>Simulador: WhatsApp, e-mail e áudio clonado<span class="t">2 min</span></div>
+        <div><span class="n">4</span>Mão na massa no Detetive ou no Laboratório<span class="t">2 min</span></div>
       </div>
-      <div style="font-size:19px; color:var(--coral); font-weight:600; margin-top:22px">O 5º golpe mira quem procura a primeira oportunidade de trabalho.</div>
+      <p class="regras">Até 2 frases por tela, exemplo do dia a dia e glossário que abre ao tocar (Deepfake, Phishing, Domínio). As normas ficam em “Para professores e pais”.</p>
     </div>
   </div>
-  <div class="src">Fonte: Procon/MPPI, com base em boletins de ocorrência da SSP-PI. MeioNews, 09/01/2026. Acesso em 20/11/2026.</div>
-  <div class="pg">2</div>
+  <span class="pg">4/8</span>
 </section>
 
-<!-- 3. PROBLEMA: JOVEM E IA -->
-<section class="slide" id="s3">
-  <div class="brand"><svg width="26" height="29" style="color:var(--ink)"><use href="#shield"/></svg>Veraz Jovem</div>
-  <div class="kicker">O problema · o jovem e a IA</div>
-  <h1>O Piauí ensina IA a mais de 130 mil alunos, mas o caminho até a oportunidade <em>ainda é inseguro</em>.</h1>
-  <div class="body" style="flex-direction:column; gap:24px">
-    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:28px; flex:1">
-    <div class="card" style="border-top:8px solid var(--teal)">
-      <span class="tag t-teal">Aprende IA</span>
-      <div class="num big" style="margin-top:22px">+130 mil</div>
-      <div class="stat-label" style="font-size:24px">estudantes tiveram aulas de IA na rede estadual em 2025. Programa laureado com o Prêmio UNESCO–Rei Hamad Bin Isa Al-Khalifa 2025.</div>
-    </div>
-    <div class="card" style="border-top:8px solid var(--sun)">
-      <span class="tag t-sun">Usa IA</span>
-      <div class="num big" style="margin-top:22px">75%</div>
-      <div class="stat-label" style="font-size:24px">dos adolescentes de 13 a 17 anos usuários de internet já usaram IA generativa.</div>
-    </div>
-    <div class="card" style="border-top:8px solid var(--coral)">
-      <span class="tag t-coral">Corre risco</span>
-      <div class="num big" style="margin-top:22px">20%</div>
-      <div class="stat-label" style="font-size:24px">dos usuários de 11 a 17 anos receberam mensagem ou pedido de cunho sexual na internet.</div>
-    </div>
-    </div>
-    <div class="banner" style="margin-top:0"><span>O jovem quer entrar na IA. Falta <b>uma ponte segura</b>: orientação, mentoria protegida e cuidado com os dados.</span></div>
+<!-- 5 · SOLUÇÃO EM USO: DETETIVE IA (1:17–1:40) -->
+<section class="slide">
+  <div class="crit"><span>Elemento futuro</span></div>
+  <p class="kicker">Checar Agora · Detetive IA</p>
+  <h1>Uma IA que <em>investiga em fontes reais</em> e pergunta quando falta pista.</h1>
+  <div class="fluxo">
+    <span><b>1</b>Lê a print (Gemini)</span>
+    <span><b>2</b>Checa CNPJ, idade do domínio, DNS do e-mail e links</span>
+    <span><b>3</b>Busca o canal oficial no Google</span>
+    <span><b>4</b>Veredito com fontes</span>
   </div>
-  <div class="src">Fontes: Seduc-PI (pi.gov.br, 02/01/2026 e 10/10/2025); Agência Brasil, 12/10/2025; TIC Kids Online Brasil 2025 — Resumo Executivo, Cetic.br/NIC.br. Acesso em 20/11/2026.</div>
-  <div class="pg">3</div>
-</section>
-
-<!-- 4. INSIGHT -->
-<section class="slide" id="s4">
-  <div class="brand"><svg width="26" height="29" style="color:var(--ink)"><use href="#shield"/></svg>Veraz Jovem</div>
-  <div class="kicker">O insight</div>
-  <h1>Metade dos pais aprende segurança digital com os próprios filhos: <em>o dobro</em> dos que recorrem ao governo.</h1>
-  <div class="body" style="align-items:center; gap:80px">
-    <div class="compare">
-      <div class="col"><div class="num val" style="color:var(--teal)">50%</div><div class="blk" style="height:260px; background:var(--teal)"></div><div class="lbl">recorrem à própria criança ou adolescente</div></div>
-      <div class="col"><div class="num val" style="color:var(--muted)">25%</div><div class="blk" style="height:130px; background:#b9c3ca"></div><div class="lbl">recorrem a governos</div></div>
+  <div class="detetive">
+    <div class="col">
+      <p class="legenda">Faltou o e-mail na print? <em>Ele pergunta, não chuta.</em></p>
+      <div class="shot topo" style="flex:1"><span class="real">TESTE AO VIVO</span><img src="capturas/detetive-pergunta.png" alt="Detetive pedindo o e-mail completo do remetente"></div>
     </div>
-    <div style="flex:1">
-      <div style="font-size:34px; font-weight:700; line-height:1.25">O jovem já é a porta de entrada da segurança digital em casa.</div>
-      <div class="lead" style="font-size:26px">Por isso, no Veraz Jovem, o estudante não é público-alvo de campanha: é o <b style="color:var(--ink)">Guardião</b> que leva a proteção à família e à comunidade.</div>
+    <div class="col">
+      <p class="legenda">Com as pistas: veredito em ~20 s, comparando com o oficial.</p>
+      <div class="shot topo" style="flex:0 0 auto; height:96px; padding:6px"><img src="capturas/detetive-banner.png" alt="Alto risco de golpe"></div>
+      <div class="shot" style="flex:1"><span class="real">TESTE AO VIVO</span><img src="capturas/detetive-tabela.png" alt="Tabela na sua mensagem versus oficial encontrado"></div>
     </div>
   </div>
-  <div class="src">Fonte: TIC Kids Online Brasil 2025 — Resumo Executivo (Cetic.br/NIC.br): fontes de informação dos responsáveis sobre uso seguro da internet. Acesso em 20/11/2026.</div>
-  <div class="pg">4</div>
+  <p class="src">Teste ao vivo em 21/11/2026 com Gemini 2.5 Flash + Google Search, BrasilAPI (CNPJ), RDAP, DNS-over-HTTPS. Exemplo fictício com marca conhecida; e-mail e site inventados.</p>
+  <span class="pg">5/8</span>
 </section>
 
-<!-- 5. SOLUÇÃO -->
-<section class="slide" id="s5">
-  <div class="brand"><svg width="26" height="29" style="color:var(--ink)"><use href="#shield"/></svg>Veraz Jovem</div>
-  <div class="kicker">A solução</div>
-  <h1>Da aula de IA à proteção da família e à primeira oportunidade, <em>em uma só jornada</em>.</h1>
-  <div class="body" style="flex-direction:column; gap:22px">
-    <div class="journey" style="flex:1">
-      <div class="step"><div class="n">1</div><h3>Laboratório da escola</h3><p>Aula de IA e laboratório: "veja uma IA tentando detectar deepfake, e por que às vezes ela diz <i>inconclusivo</i>".</p><span class="tag t-grey where">Escola · sem celular</span></div>
-      <div class="step"><div class="n">2</div><h3>Missão Família</h3><p>Palavra-Segredo, verificação em duas etapas, BC Protege+ e B.O. Fácil com pais e avós.</p><span class="tag t-grey where">Casa · comunidade</span></div>
-      <div class="step"><div class="n">3</div><h3>"Posso enviar meus dados?"</h3><p>Checador antigolpe que explica os sinais, inclusive de vagas e cursos falsos.</p><span class="tag t-grey where">Celular · offline</span></div>
-      <div class="step"><div class="n">4</div><h3>Selo Guardião</h3><p>Credencial pelo que fez, sem CPF, foto nem telefone.</p><span class="tag t-grey where">Portfólio sem dados</span></div>
-      <div class="step"><div class="n">5</div><h3>Mentoria segura + oportunidades</h3><p>Salas em grupo com professor e caminhos reais: PIT, Piauí Oportunidades, IMPA Tech, Hackers do Bem, ONIA.</p><span class="tag t-grey where">Carreira em IA</span></div>
+<!-- 6 · TESTE E APRENDIZADO (1:40–2:10) -->
+<section class="slide">
+  <div class="crit"><span>Aplicabilidade</span></div>
+  <p class="kicker">Teste e aprendizado</p>
+  <h1>O que já <em>testamos</em> e o que ainda é <em>hipótese</em>.</h1>
+  <div class="teste">
+    <div class="card">
+      <h3>✅ Evidência do protótipo</h3>
+      <ul class="dots">
+        <li><b>Teste ao vivo com print:</b> sem o e-mail, o Detetive pediu a pista; com o e-mail, deu “alto risco” com fontes oficiais.</li>
+        <li><b>316 testes automáticos</b> (265 no site, 51 no servidor), com a internet simulada e dados pessoais mascarados.</li>
+        <li><b>Funciona sem internet:</b> a checagem rápida roda no próprio aparelho, e mensagens legítimas de teste não disparam alerta forte.</li>
+        <li><b>Aprendizado:</b> a IA cortava respostas longas; agora resume e recupera o que veio pela metade.</li>
+      </ul>
     </div>
-    <div class="band">
-      <div><span>●</span>Nenhuma tela pede CPF, foto ou telefone</div>
-      <div><span>●</span>Funciona sem internet</div>
-      <div><span>●</span>Na escola, o professor conduz</div>
+    <div class="card hipotese">
+      <h3>🧪 Primeiro teste com jovens</h3>
+      <dl class="cartao-teste">
+        <dt>Hipótese</dt><dd>O jovem consegue confirmar a origem de uma oferta <b>sem enviar documentos</b>.</dd>
+        <dt>Tarefa</dt><dd>10 alunos analisam 3 ofertas simuladas (dados fictícios) com o Detetive.</dd>
+        <dt>Medida</dt><dd>Decisão certa, tempo e o que pensaram em enviar.</dd>
+        <dt>Critério</dt><dd>Seguimos se <b>2 em cada 3</b> decidirem certo em até 2 minutos.</dd>
+      </dl>
+      <p class="honesto">Ainda não testamos com jovens: é o primeiro passo do piloto.</p>
     </div>
   </div>
-  <div class="src">A proteção vira credencial; a credencial abre a porta.</div>
-  <div class="pg">5</div>
+  <span class="pg">6/8</span>
 </section>
 
-<!-- 6. PROTÓTIPO -->
-<section class="slide" id="s6">
-  <div class="brand"><svg width="26" height="29" style="color:var(--ink)"><use href="#shield"/></svg>Veraz Jovem</div>
-  <div class="kicker">O protótipo</div>
-  <h1>Roda offline, e <em>nenhuma mensagem sai do aparelho</em>.</h1>
-  <div class="body">
-    <div class="phones">
-      <div class="phone"><span class="real">CAPTURA REAL · 21/11</span>
-        <div class="bar-top">Posso enviar meus dados?</div>
-        <img class="shot" src="capturas/checador-nao-envie.png" alt="Checador mostrando Sinais fortes de golpe e Não envie para uma vaga que pede selfie com RG e taxa">
-        <div class="cap">Checador antigolpe explicável</div>
-      </div>
-      <div class="phone"><span class="draft">ESBOÇO · AGUARDA AMOSTRA AUTORIZADA</span>
-        <div class="bar-top">Laboratório de IA</div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
-          <div class="res sun" style="font-size:19px"><b style="font-size:22px">Original</b>Indícios de manipulação</div>
-          <div class="res" style="background:var(--grey-l); font-size:19px"><b style="font-size:22px">Comprimido</b>Inconclusivo</div>
-        </div>
-        <div class="msg">O mesmo vídeo autorizado, comprimido como no WhatsApp: a IA perdeu os detalhes que usa.</div>
-        <div class="res teal"><b>Às vezes a IA precisa dizer que não sabe.</b>O certo é confirmar por outro canal.</div>
-        <div class="cap">IA explicada, sem câmera nem rosto de aluno</div>
-      </div>
-      <div class="phone"><span class="real">CAPTURA REAL · 21/11</span>
-        <div class="bar-top">Sala de mentoria (exemplo)</div>
-        <img class="shot" src="capturas/sala-bloqueia-telefone.png" alt="Sala de mentoria bloqueando telefone e convite para conversa privada antes de publicar">
-        <div class="cap">Mentoria segura em grupo</div>
-      </div>
+<!-- 7 · VIABILIDADE E PROTEÇÃO (2:10–2:35) -->
+<section class="slide">
+  <div class="crit"><span>Barreira de entrada</span><span>Modelo de negócio</span></div>
+  <p class="kicker">Viabilidade e proteção</p>
+  <h1>Protege por padrão, <em>custa pouco</em> e roda no celular que o aluno já tem.</h1>
+  <div class="tres">
+    <div class="card">
+      <h3>🔒 Proteção (ECA Digital e LGPD)</h3>
+      <ul class="dots">
+        <li>CPF e telefone viram <b>[OCULTADO]</b> antes de sair do aparelho.</li>
+        <li>Print e conversa não ficam salvos no servidor; sem cadastro.</li>
+        <li>Mentoria só em grupo, com professor visível.</li>
+      </ul>
+      <div class="shot"><img src="capturas/detetive-acoes.png" alt="Ações recomendadas e alerta sem dados pessoais"></div>
+    </div>
+    <div class="card">
+      <h3>⚙️ Viabilidade</h3>
+      <ul class="dots">
+        <li>APIs públicas e gratuitas: BrasilAPI, RDAP e DNS.</li>
+        <li>Gemini na cota gratuita, com modelo reserva.</li>
+        <li>Sem internet, a checagem rápida e a trilha continuam (app web instalável).</li>
+        <li>Laboratório da escola + celular em casa.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>💼 Modelo de negócio</h3>
+      <ul class="dots">
+        <li><b>Gratuito</b> para alunos e famílias, sem anúncios.</li>
+        <li>Quem contrata: o poder público, pelo contrato de solução inovadora do Marco das Startups (LC 182/2021).</li>
+        <li>Cooperativas que querem menos fraude podem patrocinar, <b>sem acesso a dado de aluno</b>.</li>
+      </ul>
     </div>
   </div>
-  <div class="src">Protótipo do Ideathon. Mentores, salas e mensagens são fictícios. Laboratório usa só mídia autorizada de integrante adulto da equipe.</div>
-  <div class="pg">6</div>
+  <div class="futuro"><b>Elemento futuro →</b> IA que investiga, não só responde. Próximos: Detetive no WhatsApp e resposta em áudio para avós.</div>
+  <span class="pg">7/8</span>
 </section>
 
-<!-- 7. CONFORMIDADE -->
-<section class="slide" id="s7">
-  <div class="brand"><svg width="26" height="29" style="color:var(--ink)"><use href="#shield"/></svg>Veraz Jovem</div>
-  <div class="kicker">Segurança e conformidade · barreira de entrada</div>
-  <h1>Feito para as regras de 2026: sem biometria de alunos, <em>sem mensagem privada</em>, sem anúncios.</h1>
-  <div class="body">
-    <div class="rules">
-      <div class="rule"><div class="law"><b>Lei 15.100/2025</b>Celular na escola só para fins estritamente pedagógicos.</div><div class="how"><b>Como cumprimos</b>A etapa escolar roda no laboratório de informática; o celular fica para a missão em casa.</div></div>
-      <div class="rule"><div class="law"><b>ECA Digital · Lei 15.211/2025</b>Em vigor desde 17/03/2026. Veda perfilamento para publicidade a menores (art. 22).</div><div class="how"><b>Como cumprimos</b>Zero anúncios e zero perfil comercial. Nenhum dado pessoal guardado, e a tela "Seus dados" mostra isso.</div></div>
-      <div class="rule"><div class="law"><b>Resolução CNE/CP nº 1/2026</b>Veda vigilância biométrica contínua, inferência de emoções e punição baseada só em detector de IA (art. 41).</div><div class="how"><b>Como cumprimos</b>O laboratório não filma ninguém e ensina por que detectores erram.</div></div>
-      <div class="rule"><div class="law"><b>ECA, art. 59-A · Lei 14.811/2024</b>Quem atua com crianças e recebe recursos públicos: certidões de todos os colaboradores a cada 6 meses.</div><div class="how"><b>Como cumprimos</b>Mentores só via instituições âncora; sala em grupo, com professor e painel de denúncias.</div></div>
-    </div>
+<!-- 8 · EQUIPE E PRÓXIMO PASSO (2:35–3:00) -->
+<section class="slide fim">
+  <p class="kicker">Equipe e próximo passo</p>
+  <h1>Buscamos <em>uma escola parceira</em> para o primeiro piloto.</h1>
+  <div class="ponte">
+    <div><span class="num">130 mil+</span>estudantes tiveram aulas de IA na rede estadual em 2025 (Seduc-PI).</div>
+    <div><span class="num">14</span>municípios com polos da Faculdade PIT a partir de 2027: o piloto começa por eles.</div>
+    <div><span class="num">3</span>verbos, uma jornada: o aluno aprende, checa e leva a proteção para casa.</div>
   </div>
-  <div class="src">Fontes: Planalto (Leis 15.100/2025, 15.211/2025 e 14.811/2024); Resolução CNE/CP nº 1, de 11/11/2026 (DOU de 12/11/2026). Acesso em 20/11/2026.</div>
-  <div class="pg">7</div>
-</section>
-
-<!-- 8. ECOSSISTEMA -->
-<section class="slide" id="s8">
-  <div class="brand"><svg width="26" height="29" style="color:var(--ink)"><use href="#shield"/></svg>Veraz Jovem</div>
-  <div class="kicker">Ecossistema e escala</div>
-  <h1>Não competimos com o estado: somos <em>a ponte segura</em> até o que ele já construiu.</h1>
-  <div class="body eco">
-    <div class="opp">
-      <div class="card"><h4>Faculdade PIT</h4><p>Unidades em 14 municípios do interior a partir de 2027, 60 vagas cada.</p><p class="sub">Cursos em IA, entre outros.</p></div>
-      <div class="card"><h4>Piauí Oportunidades</h4><p>Mais de 1.140 cursos gratuitos, vagas e estágios.</p><p class="sub">Cadastro com conta gov.br.</p></div>
-      <div class="card"><h4>IMPA Tech Nordeste</h4><p>50 vagas em Teresina; inscrições até 23/12.</p><p class="sub">30 por olimpíadas, 20 pelo Enem.</p></div>
-      <div class="card"><h4>Hackers do Bem · ONIA</h4><p>Cibersegurança e olimpíada de IA, gratuitas.</p><p class="sub">Hackers do Bem: EM cursando ou concluído. ONIA: EF II e EM.</p></div>
-    </div>
-    <div class="card" style="background:var(--ink); color:#fff; border:none; display:flex; flex-direction:column; justify-content:center">
-      <div style="font-size:20px; color:var(--sun); font-weight:700; letter-spacing:.12em; text-transform:uppercase">E de volta à comunidade</div>
-      <div class="num big" style="margin-top:18px">358 mil</div>
-      <div style="font-size:22px; color:#c9d3db; margin-top:10px; line-height:1.4">piauienses com 60 anos ou mais já usam a internet. Cada Guardião leva a Missão Família a uma casa.</div>
-    </div>
+  <div class="passos3">
+    <div><span class="dot">1</span><b>Piloto em 1 escola</b>de um município com polo do PIT, no laboratório de informática.</div>
+    <div><span class="dot">2</span><b>Teste com 10 alunos</b>ofertas simuladas, critério de 2 em cada 3 acertos.</div>
+    <div><span class="dot">3</span><b>Ajustar e apresentar</b>resultados à Seduc-PI para ampliar na rede.</div>
   </div>
-  <div class="src">Fontes: Conecta Piauí, 28/04/2026; pi.gov.br, 05/11/2026 e 29/10/2026; Agência Gov, 01/10/2025; oniabrasil.com.br; PNAD Contínua TIC 2025/IBGE via Grande Piauí, 06/08/2026. Acesso em 20/11/2026.</div>
-  <div class="pg">8</div>
-</section>
-
-<!-- 9. NEGÓCIO -->
-<section class="slide" id="s9">
-  <div class="brand"><svg width="26" height="29" style="color:var(--ink)"><use href="#shield"/></svg>Veraz Jovem</div>
-  <div class="kicker">Modelo de negócio</div>
-  <h1>Gratuito para alunos e famílias, sustentado por <em>contrato público</em> e patrocínio sem dados.</h1>
-  <div class="body" style="flex-direction:column; gap:0">
-    <div class="cols3">
-      <div class="card"><span class="tag t-teal">1 · Estado (B2G)</span><h3>CPSI · LC 182/2021</h3>
-        <ul><li>Teste pago de até R$ 1,6 mi, por 12 + 12 meses.</li><li>Validado, fornecimento sem nova licitação por 24 + 24 meses.</li><li>Quem compra: SIA, Seduc, SSP-PI, prefeituras.</li></ul></div>
-      <div class="card"><span class="tag t-sun">2 · Patrocínio ESG</span><h3>Quem perde com fraude</h3>
-        <ul><li>Cooperativas e bancos financiam a escala e as oficinas.</li><li>Sem acesso a nenhum dado de aluno.</li><li>Lei PI 8.847/2025 prevê parcerias com entidades públicas e privadas.</li></ul></div>
-      <div class="card"><span class="tag t-grey">3 · Ilustrativo</span><h3>Quanto custa</h3>
-        <ul><li>R$ 350–500 por escola/mês.</li><li>100 escolas: R$ 420–600 mil/ano, dentro do teto do CPSI.</li><li>Parcerias: a buscar, nenhuma confirmada.</li></ul></div>
-    </div>
-    <div class="banner"><span>Para o jovem e a família: <b>zero anúncios, zero venda de dados</b>.</span><span style="font-size:18px; color:#c9d3db">Fomento inicial: aceleração da Startup Piauí e editais estaduais de inovação</span></div>
+  <div class="equipe">
+    <div><b>Antônio Felipe</b><span>Líder técnico: plataforma, Detetive IA e filtro da mentoria.</span></div>
+    <div><b>Brenno Victor</b><span>Laboratório de IA: detector didático de vídeo e áudio.</span></div>
+    <div><b>Carlos Eduardo</b><span>Motor antigolpe offline e simulador de golpes.</span></div>
   </div>
-  <div class="src">Fontes: Lei Complementar 182/2021, arts. 14 e 15 (Planalto); Lei PI 8.847/2025 (SAPL/ALEPI; SSP-PI). Valores por escola são estimativa ilustrativa da equipe.</div>
-  <div class="pg">9</div>
+  <p class="fecho">Veraz Jovem: <em>protegendo hoje quem vai construir a IA do Piauí amanhã.</em></p>
+  <p class="src">Fontes: pi.gov.br (02/01/2026) · Conecta Piauí (28/04/2026).</p>
+  <span class="pg">8/8</span>
 </section>
 
-<!-- 10. FUTURO -->
-<section class="slide" id="s10">
-  <div class="brand"><svg width="26" height="29" style="color:var(--ink)"><use href="#shield"/></svg>Veraz Jovem</div>
-  <div class="kicker">Elemento futuro e próximos passos</div>
-  <h1>Próximo passo: piloto nas escolas dos novos polos do PIT, com <em>IA rodando no próprio aparelho</em>.</h1>
-  <div class="body" style="flex-direction:column; gap:0">
-    <div class="road">
-      <div class="mile"><div class="dot"></div><div class="when">0–3 meses</div><h3>Piloto</h3><p>Escolas de municípios dos novos polos do PIT, no laboratório de informática.</p></div>
-      <div class="mile"><div class="dot"></div><div class="when">4–12 meses</div><h3>CPSI</h3><p>Contrato de teste com o estado e ponte direta com o Piauí Oportunidades.</p></div>
-      <div class="mile"><div class="dot"></div><div class="when">13–24 meses</div><h3>Rede estadual</h3><p>Expansão para as escolas com aulas de IA e para outras redes.</p></div>
-    </div>
-    <div class="tech">
-      <span class="tag t-teal">IA no aparelho, sem servidor</span>
-      <span class="tag t-teal">Orientador vocacional com o Soberano 1 (SoberanIA, 30 bi de parâmetros), com professor</span>
-      <span class="tag t-teal">Selo assinado em Open Badges 3.0</span>
-      <span class="tag t-teal">Bot de WhatsApp opt-in para os avós</span>
-      <span class="tag t-teal">Proveniência de conteúdo (C2PA) na trilha</span>
-    </div>
-    <div class="closing">Veraz Jovem: protegendo hoje quem vai construir<br><em>a inteligência artificial do Piauí amanhã.</em></div>
-  </div>
-  <div class="src">Fonte: Teletime, 19/05/2026 (lançamento do Soberano 1). Acesso em 20/11/2026.</div>
-  <div class="pg">10</div>
-</section>
-
-<script>
-  // Prévia: abrir com #s3 mostra só o slide 3 (usado para conferência visual).
-  const m = location.hash.match(/^#s(\d+)$/);
-  if (m) document.querySelectorAll('.slide').forEach(s => { if (s.id !== 's' + m[1]) s.style.display = 'none'; else s.style.margin = '0'; });
-</script>
 </body>
 </html>

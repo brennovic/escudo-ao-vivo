@@ -758,3 +758,22 @@ html[data-contraste="alto"] .faixa-prototipo { background: #000; color: #fff; }
   .inicio-card__ilustra { display: none; }
   .inicio-card__acoes--duplo { grid-template-columns: 1fr; }
 }
+
+/* ---------- Celular: moldura compacta (conteúdo começa até ~220 px) ---------- */
+@media (max-width: 560px) {
+  .faixa-prototipo { padding: 4px 10px; font-size: 0.74rem; }
+  .faixa-prototipo__extra, .so-largo { display: none; }
+  .topbar { flex-wrap: nowrap; padding: 6px 10px; gap: 8px; }
+  .topbar__esquerda { flex-wrap: nowrap; gap: 8px; min-width: 0; }
+  .marca { font-size: 1.05rem; gap: 6px; white-space: nowrap; }
+  .marca .logo-marca { width: 28px; height: 28px; }
+  .pseudonimo__nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .topbar__direita { gap: 6px; }
+  .leitura { gap: 6px; }
+  .leitura__botao, .topbar .botao--texto { min-height: 44px; min-width: 44px; padding: 0 10px; }
+  .stepper-barra { padding: 6px 10px 0; }
+  .jornada__nome { display: none; }
+  .jornada__passo--atual .jornada__nome { display: block; }
+  .trofeu-pill { display: none; }
+  .conteudo { padding-top: 6px; }
+}

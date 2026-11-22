@@ -150,7 +150,8 @@ export default function App() {
 
       {/* Faixa 1 — Marinho escuro */}
       <p className="faixa-prototipo" role="note">
-        <span aria-hidden="true">💡</span> Protótipo do Ideathon — mentores e salas são fictícios
+        <span aria-hidden="true">💡</span> Protótipo do Ideathon
+        <span className="faixa-prototipo__extra"> — mentores e salas são fictícios</span>
       </p>
 
       {/* Faixa 2 — Topbar branca full-width */}
@@ -165,14 +166,15 @@ export default function App() {
 
           <span className="pseudonimo" title="Pseudônimo gerado pelo app. Não usamos seu nome.">
             <span className="pseudonimo__avatar" aria-hidden="true">🛡️</span>
-            {progresso.pseudonimo}
+            <span className="pseudonimo__nome">{progresso.pseudonimo}</span>
           </span>
         </div>
 
         <div className="topbar__direita">
           {rota !== "inicio" && (
-            <a className="botao botao--texto" href={hrefDaRota("inicio")}>
-              🏠 Início
+            <a className="botao botao--texto" href={hrefDaRota("inicio")} aria-label="Início">
+              <span aria-hidden="true">🏠</span>
+              <span className="so-largo" aria-hidden="true"> Início</span>
             </a>
           )}
           <ControlesLeitura prefs={prefs} onMudar={setPrefs} />

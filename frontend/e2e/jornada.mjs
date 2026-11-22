@@ -124,8 +124,10 @@ async function checagensDaTela(rota) {
       semRotulo: campos.filter((c) => !rotulado(c)).map((c) => c.outerHTML.slice(0, 60)),
       botoesSemNome: [...document.querySelectorAll("button")].filter((b) => !(b.textContent.trim() || b.getAttribute("aria-label"))).length,
       lang: document.documentElement.lang,
+      topoConteudo: Math.round(document.querySelector("#conteudo").getBoundingClientRect().top + scrollY),
     };
   `);
+  confere(`${rota}: conteúdo começa até 220 px no celular`, r.topoConteudo <= 220, `top=${r.topoConteudo}`);
   confere(`${rota}: um único <h1> "${ROTAS[rota]}"`, r.h1.length === 1 && r.h1[0] === ROTAS[rota], JSON.stringify(r.h1));
   confere(`${rota}: sem rolagem lateral a ${LARGURA} px`, r.largura <= LARGURA, `scrollWidth=${r.largura}`);
   confere(`${rota}: imagens com alt`, r.semAlt === 0, `${r.semAlt} sem alt`);

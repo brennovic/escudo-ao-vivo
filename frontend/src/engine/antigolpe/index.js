@@ -104,6 +104,7 @@ export function analisarMensagem(texto, contexto = {}) {
     pedidos_de_dados: pedidos,
     posso_enviar: posso,
     explicacao,
+    ...(principal?.como_ia_e_usada ? { como_ia_e_usada: principal.como_ia_e_usada } : {}),
     acoes,
     canais,
     aviso: AVISO,

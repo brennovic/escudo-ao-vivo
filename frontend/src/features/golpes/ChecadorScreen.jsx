@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import canaisJson from "../../data/golpes/canais.json";
 import { analisarMensagem } from "../../engine/antigolpe/index.js";
+import { gerarAlertaSeguro } from "./alertaSeguro.js";
 import "./golpes.css";
 
 export const EXEMPLOS = [
@@ -34,7 +35,7 @@ const NIVEL_UI = {
 };
 
 const RESPOSTA_UI = {
-  NAO: { titulo: "Não envie.", classe: "nao" },
+  NAO: { titulo: "Não envie seus dados.", classe: "nao" },
   SO_DEPOIS_DE_CONFIRMAR: { titulo: "Só depois de confirmar.", classe: "confirmar" },
   NAO_HA_PEDIDO_DE_DADOS: { titulo: "A mensagem não pede seus dados.", classe: "sem" },
 };
@@ -67,7 +68,39 @@ export function destacar(texto, trechos) {
   return pedacos;
 }
 
+const ROTEIRO = [
+  "Recebi um pedido suspeito. Você pode me ajudar a confirmar por um contato que já conhecemos?",
+  "Se o pedido for de um familiar, ligue para ele e pergunte qual foi a Palavra-Segredo combinada pessoalmente.",
+].join("\n");
+
+function CartaoCopia({ texto, rotulo, confirmacao }) {
+  const campo = useRef(null);
+  const [status, setStatus] = useState("");
+
+  async function copiar() {
+    try {
+      await navigator.clipboard.writeText(texto);
+      setStatus(confirmacao);
+    } catch {
+      campo.current?.focus();
+      campo.current?.select();
+      setStatus("Texto selecionado. Use a opção Copiar do seu aparelho.");
+    }
+  }
+
+  return (
+    <>
+      <textarea ref={campo} readOnly value={texto} rows={3} aria-label={rotulo} />
+      <button type="button" className="botao botao--secundario" onClick={copiar}>{rotulo}</button>
+      <p className="checador__copia-status" role="status" aria-live="polite">{status}</p>
+    </>
+  );
+}
+
 function Resultado({ r, texto, tituloRef }) {
+  const [alerta, setAlerta] = useState("");
+  const temSinais = r.sinais.length > 0 || r.padroes.length > 0;
+  const confirmarComCirculo = r.posso_enviar.resposta !== "NAO_HA_PEDIDO_DE_DADOS" || r.nivel === "ATENCAO";
   const nivel = NIVEL_UI[r.nivel];
   const resposta = RESPOSTA_UI[r.posso_enviar.resposta];
   const fortes = r.padroes.filter((p) => p.forca === "forte");
@@ -96,6 +129,20 @@ function Resultado({ r, texto, tituloRef }) {
       )}
 
       <p>{r.explicacao}</p>
+
+      {confirmarComCirculo && (
+        <section className="checador__complemento" aria-labelledby="checador-circulo">
+          <h4 id="checador-circulo">Está na dúvida? Confirme com seu Círculo de Confiança</h4>
+          <CartaoCopia texto={ROTEIRO} rotulo="Copiar roteiro" confirmacao="Roteiro copiado!" />
+        </section>
+      )}
+
+      {temSinais && (
+        <details className="checador__complemento">
+          <summary>🤖 Raio-X da IA: como a IA é usada nesse golpe</summary>
+          <p>{r.como_ia_e_usada ?? "A IA pode criar textos, imagens ou vozes convincentes. Os sinais encontrados orientam o que verificar. Confirme o pedido por um contato que você já conhece."}</p>
+        </details>
+      )}
 
       {r.sinais.length > 0 && (
         <>
@@ -136,6 +183,20 @@ function Resultado({ r, texto, tituloRef }) {
           </ul>
         </>
       )}
+      {temSinais && (
+        <div className="checador__complemento">
+          {alerta ? (
+            <>
+              <h4>Prévia do alerta preventivo</h4>
+              <CartaoCopia texto={alerta} rotulo="Copiar alerta seguro" confirmacao="Copiado sem dados pessoais!" />
+            </>
+          ) : (
+            <button type="button" className="botao botao--secundario" onClick={() => setAlerta(gerarAlertaSeguro(r))}>
+              Gerar alerta seguro para a família/escola
+            </button>
+          )}
+        </div>
+      )}
     </section>
   );
 }
@@ -144,6 +205,7 @@ export default function ChecadorScreen({ onConcluir }) {
   const [texto, setTexto] = useState("");
   const [analisado, setAnalisado] = useState("");
   const [resultado, setResultado] = useState(null);
+  const [analiseId, setAnaliseId] = useState(0);
   const [erro, setErro] = useState(false);
   const concluiu = useRef(false);
   const tituloRef = useRef(null);
@@ -153,6 +215,7 @@ export default function ChecadorScreen({ onConcluir }) {
     try {
       const r = analisarMensagem(t);
       setResultado(r);
+      setAnaliseId((id) => id + 1);
       setAnalisado(t);
       if (!concluiu.current) {
         concluiu.current = true;
@@ -231,7 +294,7 @@ export default function ChecadorScreen({ onConcluir }) {
 
       <div aria-live="polite">
         {erro && <p className="aviso-bloco aviso-bloco--erro" role="alert">{ERRO}</p>}
-        {resultado && <Resultado r={resultado} texto={analisado} tituloRef={tituloRef} />}
+        {resultado && <Resultado key={analiseId} r={resultado} texto={analisado} tituloRef={tituloRef} />}
       </div>
     </div>
   );

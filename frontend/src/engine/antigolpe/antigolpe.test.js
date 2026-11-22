@@ -56,7 +56,7 @@ describe("contrato §4.1", () => {
 
   it("tem todos os campos e tipos certos", () => {
     expect(Object.keys(r).sort()).toEqual(
-      ["acoes", "aviso", "canais", "explicacao", "nivel", "padroes", "pedidos_de_dados", "posso_enviar", "rotulo", "sinais", "versao_regras"].sort(),
+      ["acoes", "aviso", "canais", "como_ia_e_usada", "explicacao", "nivel", "padroes", "pedidos_de_dados", "posso_enviar", "rotulo", "sinais", "versao_regras"].sort(),
     );
     expect(r.versao_regras).toBe(VERSAO_REGRAS);
     expect(NIVEIS).toContain(r.nivel);
@@ -160,8 +160,8 @@ describe("regras.json (esquema)", () => {
     }
   });
 
-  it("quiz tem 3 cenários com exatamente uma alternativa certa", () => {
-    expect(quiz.cenarios.map((c) => c.id)).toEqual(["familiar_em_apuros", "emprego_dos_sonhos", "golpe_da_tarefa"]);
+  it("quiz tem 4 cenários com exatamente uma alternativa certa", () => {
+    expect(quiz.cenarios.map((c) => c.id)).toEqual(["familiar_em_apuros", "emprego_dos_sonhos", "golpe_da_tarefa", "audio_clonado"]);
     for (const c of quiz.cenarios) {
       expect(c.opcoes.filter((o) => o.correta).length, c.id).toBe(1);
       for (const o of c.opcoes) expect(o.feedback.length, `${c.id}/${o.id}`).toBeGreaterThan(10);
@@ -183,4 +183,13 @@ describe("normalizar", () => {
     const u = texto.indexOf("urgente");
     expect(recortar(original, mapa, u, u + 7)).toBe("urgênte");
   });
+});
+
+it("propaga a explicação de IA do padrão principal quando identificado", () => {
+  for (const golpe of regras.golpes) {
+    const caso = casos.find((c) => c.esperado.padrao === golpe.id);
+    expect(golpe.como_ia_e_usada).toMatch(/\S/);
+    expect(analisarMensagem(caso.texto).como_ia_e_usada).toBe(golpe.como_ia_e_usada);
+  }
+  expect(analisarMensagem("Oi! Tudo bem?")).not.toHaveProperty("como_ia_e_usada");
 });

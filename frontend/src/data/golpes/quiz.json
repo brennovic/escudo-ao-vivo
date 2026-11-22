@@ -1,42 +1,70 @@
 {
   "versao": "2026-11-21.1",
-  "introducao": "Três mensagens inventadas, parecidas com as que chegam no celular. Escolha o que você faria.",
+  "introducao": "Escolha o que você faria em cada conversa.",
   "cenarios": [
     {
       "id": "familiar_em_apuros",
+      "remetente": "Suposto familiar",
+      "status_contato": "Número desconhecido",
+      "horario": "14:23",
+      "tipo_midia": "texto",
       "titulo": "A mensagem do \"filho\"",
       "mensagem": "Mãe, troquei de número! Salva esse. Preciso de um Pix de R$ 400 agora, depois te explico. Não conta pro pai.",
       "pergunta": "O que a mãe deve fazer?",
       "opcoes": [
-        { "id": "a", "texto": "Fazer o Pix rápido, porque o filho está com pressa.", "correta": false, "feedback": "A pressa é justamente o sinal. Quem aplica o golpe quer que você aja antes de pensar." },
-        { "id": "b", "texto": "Ligar para o número antigo do filho ou perguntar a Palavra-Segredo.", "correta": true, "feedback": "Isso! Número novo + pedido de dinheiro + segredo é o padrão do Familiares em Apuros. Confirmar por outro canal desmonta o golpe." },
-        { "id": "c", "texto": "Responder pedindo uma foto para ter certeza.", "correta": false, "feedback": "Foto pode ser copiada das redes sociais. Confirme pelo número antigo ou pela Palavra-Segredo." }
+        { "id": "a", "texto": "Enviar Pix agora", "correta": false, "feedback": "A pressa é justamente o sinal. Quem aplica o golpe quer que você aja antes de pensar." },
+        { "id": "b", "texto": "Ligar para o número conhecido", "correta": true, "feedback": "Isso! Número novo + pedido de dinheiro + segredo é o padrão do Familiares em Apuros. Confirme o pedido por outro canal antes de agir." },
+        { "id": "c", "texto": "Pedir uma foto pelo chat", "correta": false, "feedback": "Foto pode ser copiada das redes sociais. Confirme pelo número antigo ou pela Palavra-Segredo." }
       ],
       "sinais": ["número novo", "pressa", "pedido de segredo"]
     },
     {
       "id": "emprego_dos_sonhos",
+      "remetente": "Suposto recrutador",
+      "status_contato": "Contato não salvo",
+      "horario": "09:15",
+      "tipo_midia": "texto",
       "titulo": "A vaga perfeita",
       "mensagem": "Parabéns, você foi aprovada para jovem aprendiz sem entrevista! Para garantir a vaga, mande uma selfie com seu RG e pague R$ 60 do uniforme.",
       "pergunta": "Qual é o sinal mais forte de golpe?",
       "opcoes": [
-        { "id": "a", "texto": "Cobrar taxa e pedir selfie com documento antes de qualquer seleção.", "correta": true, "feedback": "Exato. Seleção séria não cobra para você entrar e não pede selfie com documento por mensagem." },
-        { "id": "b", "texto": "Ser vaga de jovem aprendiz.", "correta": false, "feedback": "Vagas de jovem aprendiz existem. O problema é a taxa antes da vaga e o pedido de documento." },
-        { "id": "c", "texto": "Não há sinal: é só uma vaga boa.", "correta": false, "feedback": "Taxa antes da vaga e selfie com RG são sinais fortes. Procure a vaga no site oficial da empresa." }
+        { "id": "a", "texto": "Taxa e selfie com RG antes da seleção", "correta": true, "feedback": "Exato. Seleção séria não cobra para você entrar e não pede selfie com documento por mensagem." },
+        { "id": "b", "texto": "A vaga ser de jovem aprendiz", "correta": false, "feedback": "Vagas de jovem aprendiz existem. O problema é a taxa antes da vaga e o pedido de documento." },
+        { "id": "c", "texto": "Seguir com a vaga pelo chat", "correta": false, "feedback": "Taxa antes da vaga e selfie com RG são sinais fortes. Procure a vaga no site oficial da empresa." }
       ],
       "sinais": ["taxa antes da vaga", "selfie com documento", "vaga sem entrevista"]
     },
     {
       "id": "golpe_da_tarefa",
+      "remetente": "Suposta equipe de tarefas",
+      "status_contato": "Número desconhecido",
+      "horario": "18:42",
+      "tipo_midia": "texto",
       "titulo": "Ganhar curtindo vídeos",
       "mensagem": "Oi! Você ganha R$ 5 por vídeo curtido. Já tem R$ 80 de saldo! Para sacar, faça um depósito de ativação de R$ 100.",
       "pergunta": "O que está acontecendo?",
       "opcoes": [
-        { "id": "a", "texto": "É um trabalho normal na internet.", "correta": false, "feedback": "Ninguém paga para você curtir vídeos e depois cobra para liberar o saldo." },
-        { "id": "b", "texto": "O saldo é isca: pedem depósito para \"liberar\" um dinheiro que não existe.", "correta": true, "feedback": "Isso! É o Golpe da Tarefa: primeiro mostram ganho fácil, depois pedem depósito." },
-        { "id": "c", "texto": "Vale depositar só uma vez para testar.", "correta": false, "feedback": "Depois do primeiro depósito, pedem outro. Não pague para receber." }
+        { "id": "a", "texto": "Aceitar como trabalho comum", "correta": false, "feedback": "Cobrar para liberar um saldo prometido é um sinal de alerta." },
+        { "id": "b", "texto": "Pausar: pediram dinheiro para liberar o saldo", "correta": true, "feedback": "Boa! Isso lembra o Golpe da Tarefa: primeiro mostram ganho fácil, depois pedem depósito." },
+        { "id": "c", "texto": "Enviar um depósito de teste", "correta": false, "feedback": "Depois do primeiro depósito, podem pedir outro. Não pague para receber." }
       ],
       "sinais": ["ganho fácil", "taxa para sacar"]
+    },
+    {
+      "id": "audio_clonado",
+      "titulo": "Uma voz familiar num número novo",
+      "remetente": "Suposto familiar",
+      "status_contato": "Número desconhecido",
+      "horario": "16:08",
+      "tipo_midia": "audio",
+      "mensagem": "Oi, sou eu. Meu celular quebrou e estou falando de outro número. Preciso que você faça um Pix agora, antes que feche. Não dá para falar muito. Depois eu te explico.",
+      "pergunta": "Como você confirmaria quem fez o pedido?",
+      "opcoes": [
+        { "id": "a", "texto": "Enviar Pix pela voz parecida", "correta": false, "feedback": "Uma voz parecida não confirma a identidade. A IA pode imitar a voz de alguém a partir de gravações. Ligue para o número que você já conhece." },
+        { "id": "b", "texto": "Ligar e pedir a Palavra-Segredo", "correta": true, "feedback": "Boa escolha: ligue para o contato que você já conhece e peça a Palavra-Segredo combinada pessoalmente. Assim como no Laboratório de IA, a compressão pode apagar pistas em uma mídia. Confirme o pedido por outro canal." },
+        { "id": "c", "texto": "Pedir outro áudio no mesmo chat", "correta": false, "feedback": "Outro áudio pode repetir a imitação. Confirme com a pessoa por um canal que você já conhece antes de enviar Pix." }
+      ],
+      "sinais": ["número desconhecido", "pressa", "pedido de Pix", "voz parecida sem confirmação"]
     }
   ]
 }
